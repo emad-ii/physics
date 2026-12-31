@@ -19,8 +19,8 @@
 
 | Topic | Proof modules |
 | --- | --- |
-| Reconstruction of the matrix of the eight modes | [FourteenEvents](FourteenEvents.lean) · [Moments](Moments.lean) · [EventMoments](EventMoments.lean) · [SecondTrace](SecondTrace.lean) · [SplitMoments](SplitMoments.lean) |
-| Information hidden from the currents | [HiddenAlgebra](HiddenAlgebra.lean) · [Stress](Stress.lean) · [HiddenResponse](HiddenResponse.lean) · [BeforeReading](BeforeReading.lean) · [CrossChecks](CrossChecks.lean) |
+| Reconstruction of the eight modes | [FourteenEvents](FourteenEvents.lean) · [Moments](Moments.lean) · [EventMoments](EventMoments.lean) · [SecondTrace](SecondTrace.lean) · [SplitMoments](SplitMoments.lean) |
+| Information hidden from the currents, and comparisons within one solution | [HiddenAlgebra](HiddenAlgebra.lean) · [Stress](Stress.lean) · [HiddenResponse](HiddenResponse.lean) · [BeforeReading](BeforeReading.lean) · [CrossChecks](CrossChecks.lean) |
 | Measurements along null directions | [NullData](NullData.lean) · [NullInverse](NullInverse.lean) · [NullEinstein](NullEinstein.lean) · [TraceReading](TraceReading.lean) · [TraceResponse](TraceResponse.lean) · [MatterDuality](MatterDuality.lean) |
 | Changes of observer | [ObserverMetric](ObserverMetric.lean) · [FrameSigns](FrameSigns.lean) · [ObserverData](ObserverData.lean) · [ObserverInverse](ObserverInverse.lean) · [ObserverResponse](ObserverResponse.lean) |
 | Reconstruction of the tidal field | [TidalSample](TidalSample.lean) · [TidalScan](TidalScan.lean) · [TidalOrbit](TidalOrbit.lean) · [TidalObservers](TidalObservers.lean) · [ModeReading](ModeReading.lean) |

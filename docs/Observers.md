@@ -68,7 +68,7 @@ Its three imaginary skew entries, five real trace-free entries and one trace acc
 
 ## Energy and scalar curvature
 
-When the field and Ricci differences agree, let $E=T_{00}$ be the thermal expectation of $M$ divided by its [temperature factor](../Derivations/ThermalTrace.lean#L73-L79). Put $C=\mathrm{Ric}_{00}+3k^2$ at comparison scale $k$. The [sum of the three second derivatives](../Derivations/ObserverData.lean#L98) and the [response identity](../Derivations/ObserverResponse.lean#L63) give
+When the field and Ricci differences agree, let $E$ be the thermal expectation of the quadratic operator with coefficient $M$, [divided by its temperature factor](../Derivations/ThermalTrace.lean#L73-L79). It equals $T_{00}$ at every temperature. Put $C=\mathrm{Ric}_{00}+3k^2$ at comparison scale $k$. The [sum of the three second derivatives](../Derivations/ObserverData.lean#L98) and the [response identity](../Derivations/ObserverResponse.lean#L63) give
 
 $$
 \sum_{i=1}^3 L''_{e_i}(0)=8E=2(\mathrm{Scal}+4\,\mathrm{Ric}_{00}),
@@ -83,7 +83,7 @@ If the base observer measures $-3k^2$, then $C=0$ and the response trace is $-4E
 
 ## Two modes and the direction of time
 
-Take two modes with gaps differing by one, a clock $H$ and a comparison scale $k$. Their order fixes $m=\pm2H$. Put $q(t)=(1+e^{mt})^{-1}$ and $W=q-2H^2q(1-q)$. The transition frame has metric $-dt^2+4(dx^2+dy^2+dz^2)/[q(t)(1+x^2+y^2+z^2)^2]$, and $L_n$ now measures its Ricci tensor. The [moving observer formula](../Derivations/ObserverResponse.lean#L113) is
+Take two modes with gaps differing by one, a clock $H$ and a comparison scale $k$. Their order fixes $m=\pm2H$. Put $q(t)=(1+e^{mt})^{-1}$ and $W=q-2H^2q(1-q)$. On $\mathbb R^4$ the transition frame has metric $-dt^2+4(dx^2+dy^2+dz^2)/[q(t)(1+x^2+y^2+z^2)^2]$, and $L_n$ now measures its Ricci tensor. The [moving observer formula](../Derivations/ObserverResponse.lean#L113) is
 
 $$
 L_n(s)+3k^2=3[k^2-H^2(1-q^2)]+2W\sinh^2s.
@@ -91,7 +91,7 @@ $$
 
 At [$H=k=0$](../Derivations/ObserverResponse.lean#L157) the right side is $\sinh^2s$, which vanishes only at rest. At [$H=k=1/\sqrt{2}$](../Derivations/ObserverResponse.lean#L145) it is $q^2(3/2+2\sinh^2s)$, strictly positive at every finite time.
 
-[Reversing the order of the modes](../Derivations/MetricTime.lean#L182) reverses the rate in the same solution. At $t=0$ the two rates $m$ and $-m$ give the same metric and mixed Einstein tensor. At the spatial origin one metric component is $A_m(t)=4(1+e^{mt})$. Its initial derivative is $4m$. In the given proper-time coordinate, [its value and derivative at any time](../Derivations/MetricTime.lean#L118-L124) fix the entire history,
+[Reversing the order of the modes](../Derivations/MetricTime.lean#L182) reverses the rate in the same solution. At $t=0$ the two rates $m$ and $-m$ give the same metric and mixed Einstein tensor. At the spatial origin one metric component is $A_m(t)=4(1+e^{mt})$. Its initial derivative is $4m$. In the given proper-time coordinate, [its value and derivative at any time](../Derivations/MetricTime.lean#L120) fix the entire history,
 
 $$
 m=\frac{A'_m(t)}{A_m(t)-4},\qquad

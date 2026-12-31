@@ -6,7 +6,7 @@ The [six corollaries](../CASCADE.md#the-six-corollaries) give the vacuum solutio
 
 ## Two measurements of one signal
 
-Let $a_i,a_j$ lower two modes whose gaps differ by one and put $X=a_i^\dagger a_j$. Let $P$ and $A$ be the [projections](../Derivations/GravityFlow.lean#L33-L38) onto eigenvalue $1$ of $i(X-X^\dagger)$ and $X+X^\dagger$. Hold $P$ fixed and evolve the signal projection $A$ with the field flow to the [clock angle](../Derivations/Settling.lean#L39-L40) $\arctan\sinh(Ht)$. The [operator identities](../Derivations/QuantumSource.lean#L31-L37) hold before taking expectations.
+Let $a_1,a_2$ lower two modes whose gaps differ by one and put $X=a_1^\dagger a_2$. Let the probe $P$ and the signal $A$ be the [projections](../Derivations/GravityFlow.lean#L33-L38) onto eigenvalue $1$ of $i(X-X^\dagger)$ and $X+X^\dagger$. Hold $P$ fixed and evolve $A$ with the field flow to the [clock angle](../Derivations/Settling.lean#L39-L40) $\arctan\sinh(Ht)$. The [operator identities](../Derivations/QuantumSource.lean#L31-L37) hold before taking expectations.
 
 $$
 P A^2 P=qP,\qquad (P A P)^2=q^2P,\qquad

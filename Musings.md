@@ -74,7 +74,7 @@ $$
 
 In units with $c=\hbar=k_B=1$, [this ratio](Physics/Cascade/FreeFall.lean#L392-L396) is the same at every positive scale. I can infer the temperature from the curvature, or the curvature from the temperature.
 
-The geometry and scalar field correlations come from different equations. Displacements at the scale of the curvature act on every one of these correlations, and [their commutator has coefficient $-H^2$](Physics/Cascade/Consequences.lean#L112-L115). Through the weights of adjacent modes, the fermion vacuum selects [one member of the scalar family](Determination.lean#L680-L683).
+The geometry and scalar field correlations come from different equations. Displacements at the scale of the curvature act on every one of these correlations, and [their commutator has coefficient $-H^2$](Physics/Cascade/Consequences.lean#L112-L115). Through the weights of adjacent levels, the fermion vacuum selects [one member of the scalar family](Determination.lean#L680-L683).
 
 ## Observation and experiment
 
@@ -121,7 +121,7 @@ The [heat capacity identity](docs/ThermalReconstruction.md) for every mode and p
 
 ## Mass, frequency and curvature
 
-The scalar field correlation has a [positive shift](Physics/Cascade/Mass.lean#L27-L31) $s$, which stands where a squared mass would. When its diagonal matches the products of adjacent fermion weights, the [selected shift is 2](Determination.lean#L680-L683). At nonzero $H$ the corresponding term is $2H^2$, [one sixth of the scalar curvature](Derivations/MassReading.lean#L130-L136). This is familiar from a [conformally coupled massless field](https://arxiv.org/abs/gr-qc/9707062).
+Up to a positive factor, the scalar field correlation on the unit four-sphere is $(-\Delta+s)^{-1}$, with a [positive shift](Physics/Cascade/Mass.lean#L27-L31) $s$ where a squared mass would stand. When its diagonal matches the products of adjacent fermion weights, the [selected shift is 2](Determination.lean#L680-L683). At nonzero $H$ the corresponding term is $2H^2$, [one sixth of the scalar curvature](Derivations/MassReading.lean#L130-L136). This is familiar from a [conformally coupled massless field](https://arxiv.org/abs/gr-qc/9707062).
 
 The Weyl field on the unit three-sphere has a [lowest absolute frequency of $3/2$](Physics/Cascade/Consequences.lean#L238-L245). Couple it to its mirror image with a constant $m$ and [the squared operator is $D^2+m^2$](Physics/Cascade/Mass.lean#L22-L29). Start with the first component alone. The [initial rate of the second](Derivations/MassReading.lean#L20-L23) is $-im$ times the first. All solutions return together, up to the same phase, [exactly when $m=0$](Derivations/MassReading.lean#L91-L95). An individual mode can still return on its own.
 

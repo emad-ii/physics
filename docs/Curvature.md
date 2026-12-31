@@ -6,7 +6,7 @@ In vacuum, the spatial derivatives of curvature fix its covariant time derivativ
 
 | Operation | Information lost | Recovery |
 | --- | --- | --- |
-| Take the equal-event current of the eight modes | Nine real coordinates of a Hermitian coefficient | [Spatial derivatives of both field factors at one event](../Derivations/FibreDynamics.lean#L71-L74) |
+| Take the equal-event current of the eight modes | Nine real coordinates of a Hermitian coefficient | [Spatial covariant derivatives of both field factors at one event](../Derivations/FibreDynamics.lean#L29) |
 | Replace a frame at a point by its metric | The Lorentz frame | [An observer and spatial axes](Observers.md#the-information-lost-in-a-metric) |
 | Contract the four-dimensional curvature to Ricci | Ten independent Weyl components | Ten tidal measurements |
 
