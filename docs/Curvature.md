@@ -6,7 +6,7 @@ In vacuum, the spatial derivatives of curvature fix its covariant time derivativ
 
 | Operation | Information lost | Recovery |
 | --- | --- | --- |
-| Take the equal-event current of the eight modes | Nine real coordinates of a Hermitian coefficient | [Measurements at separated field times](../Derivations/FibreDynamics.lean#L81) |
+| Take the equal-event current of the eight modes | Nine real coordinates of a Hermitian coefficient | [Spatial derivatives of both field factors at one event](../Derivations/FibreDynamics.lean#L71-L74) |
 | Replace a frame at a point by its metric | The Lorentz frame | [An observer and spatial axes](Observers.md#the-information-lost-in-a-metric) |
 | Contract the four-dimensional curvature to Ricci | Ten independent Weyl components | Ten tidal measurements |
 
@@ -79,7 +79,7 @@ On a local vacuum solution $\mathrm{Ric}=3H^2g$. [Covariant differentiation](../
 
 ## The light cone and the two polarizations
 
-Put $N_e=w_eK$ in the homogeneous derivative equations for a nonzero covector $w$. Transversality and the cyclic equation imply $w^2K=0$. The converse holds for every nonzero null $w$. [The field determinant](../Derivations/ModeReading.lean#L25) gives the same characteristic condition,
+Put $N_e=w_eK$ in the homogeneous derivative equations for a nonzero covector $w$. Transversality and the cyclic equation imply $w^2K=0$. Every nonzero null $w$ has a nonzero solution $K$. [The field determinant](../Derivations/ModeReading.lean#L25) gives the same characteristic condition,
 
 $$
 \exists K\ne0\text{ solving the symbol}
@@ -109,4 +109,4 @@ is an [exact vacuum solution](../Derivations/VacuumWave.lean#L249) on the whole 
 * With $A(u)=-au$ and $B(u)=-bu$, the curvature at the origin vanishes while its two [tidal rates](../Derivations/VacuumWave.lean#L311) are arbitrary. For example, $R_{0101}=a(t-z)$ gives $\partial_t R_{0101}=-\partial_z R_{0101}=a$. More generally [any two axial modes](../Derivations/WaveSymbol.lean#L146) $K,N$ occur as $R=K+(t-z)N$.
 * Compare flat space with $B=0$ and $A(u)=0$ for $u\le0$, $A(u)=\exp(-1/u)$ for $u>0$. The [two solutions](../Derivations/VacuumWave.lean#L331) agree in frame, connection and curvature on the entire half-space $t-z\le0$. At every positive time they differ in the first tidal measurement on the central line.
 
-The common boundary is null. On the spacelike slice $t=0$ the wave is already present at negative $z$. That spatial information is missing from the observer’s past along the line.
+The common boundary is null. On the slice $t=0$ the wave is already present at negative $z$. That spatial information is missing from the observer’s past along the line.

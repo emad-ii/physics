@@ -6,7 +6,7 @@ These are my thoughts on what that structure might mean for physics.
 
 ## Two ways in
 
-You can begin with a consistent inference. In any system where you can make one, the six corollaries follow, and with them the law.
+You can begin with a consistent inference. In any system where you can make one, [the six corollaries](CASCADE.md#the-six-corollaries) follow, and with them the law.
 
 Or you can begin with Lean. Its logic supplies “True, therefore True”. In that case [the theorem stands on its own](Derivations.lean#L262-L265). Lean reports its [three standard axioms](Checks.lean#L582-L593).
 
@@ -20,11 +20,11 @@ Take a system with one context and one sentence. The context is consistent and t
 
 I read the six as what can be done. They begin with the patterns that can occur, the pairing that fits their scores and the dimension where there is a single set of vacuum solutions. Given the ones before it, each step leaves exactly one possibility.
 
-The [formulation](Formulation.lean) states the equations the law must satisfy. It uses real numbers, matrices, derivatives and Hilbert spaces. The proof needs very little information from the system of inference itself.
+The [formulation](Formulation.lean) states the equations the law must satisfy. They cover a frame and its connection, the reflection-positive correlations of a scalar field, the commutators of displacements and boosts, and the evolution and thermal states of a Weyl field. They use real numbers, matrices, derivatives and Hilbert spaces. The proof needs very little information from the system of inference itself.
 
-Suppose we keep the equations that assemble the law and vary which of the six steps we use. There are 64 subsets to try. [All six are necessary](Derivations/Entries.lean#L133-L141) to recover the whole table together with its law. Steps 2 through 6 are enough for [the law alone](Derivations/Entries.lean#L220-L226). At each scale [128 first entries](Derivations/Entries.lean#L327-L343) give that same law. The first step connects the table to the inference system and fixes the entry.
+**Why these six steps?** Leave any one out and [another table fits the other five](Derivations/Entries.lean#L133-L141). Add a further condition and it [already holds on the one solution, or nothing satisfies it](Derivations/Entries.lean#L37-L45). Write step 3 with [one rule for every dimension](Derivations/Corollaries.lean#L315-L320), or describe [equilibrium through its fluctuations](Derivations/ThermalReconstruction.lean#L334-L336), and the same solution comes back. Is there a quite different route to the same law? I’d like to know.
 
-For any further property of the table and its law, I need only [check it on that one solution](Derivations/Entries.lean#L37-L45).
+**What does the inference do?** Steps 2 through 6 give [the same law in every system](Derivations/Entries.lean#L214-L226). At each scale they allow [128 first entries](Derivations/Entries.lean#L327-L343), all with that law. The first step connects the table to the inference system. Without a consistent inference the first two steps [cannot both hold](Derivations/Entries.lean#L143-L145) and there is no table. With one, [exactly one table remains](Derivations/Entries.lean#L347-L364).
 
 ## Geometry from patterns of answers
 
@@ -50,7 +50,7 @@ The same equal weights appear at high temperature. For any finite list of at lea
 
 Different equations can have the same solutions, so it is more useful to count the sets of solutions than the equations.
 
-An equation might be satisfied by every field, or by none. In step 3, those are the two possibilities in three dimensions. In four dimensions the equations agree on one set, containing some fields and excluding others. However those two cases are counted, four is the only dimension with one set.
+An equation might be satisfied by every field, or by none. In step 3, those are the two possibilities in three dimensions. In four dimensions the equations agree on one set, containing some fields and excluding others. Four has exactly one set however those two cases are counted, and it is the only dimension that does.
 
 The comparison used in four dimensions can be written [in the same form in every positive dimension](Derivations/FourDimensions.lean#L54-L66). [Only in four](Derivations/FourDimensions.lean#L898-L900) do the equations agree on one vacuum set containing a field whose curvature goes beyond the constant-curvature form. The same is true of the [explicit responses](Derivations/FourDimensions.lean#L902-L904) alone. Both results hold at every real scale. With that comparison in the six steps, [the solution is the same](Derivations/Corollaries.lean#L315-L320).
 
@@ -60,7 +60,7 @@ Below four, the common solutions have the constant-curvature form at each point.
 
 The law includes every local solution of Einstein’s vacuum equations at its scale, a whole family of scalar field correlations and many states of the quantum fields. The [same geometry](Determination.lean#L607-L618) can occur with each of those correlations.
 
-A fermion mode can be empty or occupied. I was surprised to find the [exclusion principle](Physics/Cascade/Consequences.lean#L308-L310) in the same structure.
+A fermion mode can only be empty or hold one fermion. This is the [exclusion principle](Physics/Cascade/Consequences.lean#L308-L310).
 
 ## From mathematics to physics
 
@@ -74,7 +74,7 @@ $$
 
 In units with $c=\hbar=k_B=1$, [this ratio](Physics/Cascade/FreeFall.lean#L392-L396) is the same at every positive scale. I can infer the temperature from the curvature, or the curvature from the temperature.
 
-The geometry and scalar field correlations come from different equations and [have the same curvature scale](Physics/Cascade/Consequences.lean#L112-L115). The fermion vacuum then selects [one member of the scalar family](Determination.lean#L680-L683).
+The geometry and scalar field correlations come from different equations. Displacements at the scale of the curvature act on every one of these correlations, and [their commutator has coefficient $-H^2$](Physics/Cascade/Consequences.lean#L112-L115). Through the weights of adjacent modes, the fermion vacuum selects [one member of the scalar family](Determination.lean#L680-L683).
 
 ## Observation and experiment
 
@@ -97,7 +97,7 @@ In this law the metric is an output. The [second corollary](Physics/Cascade/Equa
 | The motion $D$ of the modes to its square | [The sign of each frequency](Physics/Cascade/Consequences.lean#L232-L237) | $D$ itself |
 | The frame at an event to the metric | [A Lorentz transformation](Derivations/ObserverMetric.lean#L24-L27). There are [six continuous directions](Derivations/FrameSigns.lean#L138-L142) and two signs, time orientation and handedness. | The frame itself |
 | Curvature to Ricci | [10 of 20 numbers](Derivations/TidalSample.lean#L199-L202) | [Ten tidal measurements](Derivations/TidalObservers.lean#L113-L117) |
-| All of space to one observer’s line, at $H=0$ | [A wave that has yet to arrive](Derivations/VacuumWave.lean#L329-L337) | The rest of space |
+| All of space to one observer’s past, at $H=0$ | [A wave that has yet to arrive](Derivations/VacuumWave.lean#L329-L337) | The rest of space |
 
 [Weyl used frames](https://arxiv.org/abs/hep-ph/9609230) to bring the electron into general relativity in 1929, and [Einstein–Cartan theory](https://arxiv.org/abs/gr-qc/0606062) keeps them. A [standard definition of spacetime](https://arxiv.org/abs/gr-qc/0609119) specifies a time orientation as well as a metric. There is also a [proposal involving fermions](https://arxiv.org/abs/1206.3903) for distinguishing frames with the same metric.
 
@@ -121,7 +121,7 @@ The [heat capacity identity](docs/ThermalReconstruction.md) for every mode and p
 
 ## Mass, frequency and curvature
 
-The scalar field correlation has a [positive shift](Physics/Cascade/Mass.lean#L27-L31). When its diagonal matches the products of adjacent fermion weights, the [selected shift is 2](Determination.lean#L680-L683). At nonzero $H$ the corresponding term is $2H^2$, [one sixth of the scalar curvature](Derivations/MassReading.lean#L130-L136). This is familiar from a [conformally coupled massless field](https://arxiv.org/abs/gr-qc/9707062).
+The scalar field correlation has a [positive shift](Physics/Cascade/Mass.lean#L27-L31) $s$, which stands where a squared mass would. When its diagonal matches the products of adjacent fermion weights, the [selected shift is 2](Determination.lean#L680-L683). At nonzero $H$ the corresponding term is $2H^2$, [one sixth of the scalar curvature](Derivations/MassReading.lean#L130-L136). This is familiar from a [conformally coupled massless field](https://arxiv.org/abs/gr-qc/9707062).
 
 The Weyl field on the unit three-sphere has a [lowest absolute frequency of $3/2$](Physics/Cascade/Consequences.lean#L238-L245). Couple it to its mirror image with a constant $m$ and [the squared operator is $D^2+m^2$](Physics/Cascade/Mass.lean#L22-L29). Start with the first component alone. The [initial rate of the second](Derivations/MassReading.lean#L20-L23) is $-im$ times the first. All solutions return together, up to the same phase, [exactly when $m=0$](Derivations/MassReading.lean#L91-L95). An individual mode can still return on its own.
 
@@ -165,15 +165,15 @@ The transition between two adjacent modes can also act as a source. In the movin
 
 | Problem | Mathematical result | Further investigation |
 | --- | --- | --- |
-| Four dimensions, one of them time | [One rule for every dimension](Derivations/FourDimensions.lean#L91-L100) selects [four](Derivations/FourDimensions.lean#L899-L900). The [tangent metric](Physics/Frame/Geometry.lean#L31-L36) and the [determinant from the eight modes](Physics/Cascade/EightGeometry.lean#L333) give the same signature $(-,+,+,+)$. | Which other comparisons give the same answer? |
-| The Standard Model | Eight modes give the [gauge group and charges](Physics/Cascade/Gauge.lean#L642-L652), three families and [cancellation of the charge traces](Determination.lean#L755-L758). | Which fields realize these representations, and how do the strong and weak fields evolve with sources? |
+| Four dimensions, one of them time | [One rule for every dimension](Derivations/FourDimensions.lean#L91-L100), with one time direction in each, selects [four](Derivations/FourDimensions.lean#L899-L900). The [tangent metric](Physics/Frame/Geometry.lean#L31-L36) and the [determinant from the eight modes](Physics/Cascade/EightGeometry.lean#L333) give the same signature $(-,+,+,+)$. | Which other comparisons give the same answer? |
+| The Standard Model | Eight modes give the [gauge group and charges](Physics/Cascade/Gauge.lean#L642-L652), three families and [cancellation of the charge traces](Determination.lean#L755-L758). | Which fields realize these representations? Do the [81 opposite roots](CASCADE.md#charges-and-families) belong to their antiparticles? How do the strong and weak fields evolve with sources? |
 | Dark energy | On a [smooth connected region](Derivations/FixedLambda.lean#L33-L37) the vacuum equation [forces the cosmological term to be constant](Derivations/FixedLambda.lean#L199-L201). | Why are the matter and dark energy densities comparable today? |
 | Vacuum energy | At a given scale and metric, the [vacuum equation](Physics/Cascade/Geometry.lean#L26-L28) fixes the Ricci tensor. [Waves with the same Ricci tensor](Derivations/VacuumWave.lean#L208-L213) can have different tidal forces. | How does the energy of a quantum state contribute to curvature? |
-| Quantum gravity | [Classical vacuum curvature and the commutator of displacement generators](Physics/Cascade/Consequences.lean#L100-L115) determine the same scale. | What would a quantum state of geometry be in this description? |
+| Quantum gravity | At the scale $H$ of the classical vacuum curvature, the [commutator of two displacements](Physics/Cascade/Consequences.lean#L100-L115) has coefficient $-H^2$. | What would a quantum state of geometry be in this description? |
 | Measurement | The field evolution is reversible. Successive [Bayesian updates](Physics/Cascade/Consequences.lean#L367-L372) of a probability table combine into one. | How does one outcome become a record? |
 | Black hole information | The [field evolution](Physics/Quantum/Field.lean#L404-L412) has an inverse. Two vacuum solutions can [agree along one observer’s entire past](Derivations/VacuumWave.lean#L329-L338) and differ later. | What can an observer recover as a black hole evaporates? |
 | Dark matter | The [family representation](Determination.lean#L745-L750) contains six neutral singlets. | Could any of them carry mass, gravitate and have the right abundance? |
-| Matter over antimatter | The representation carries [clocks and a signed pairing](Determination.lean#L731-L744). The field evolution [keeps every occupation fixed](Derivations/ResolvedTransport.lean#L38-L41). | Where did the imbalance come from? |
+| Matter over antimatter | The field evolution [keeps every occupation fixed](Derivations/ResolvedTransport.lean#L38-L41), so it cannot create an imbalance. | Where did the imbalance come from? |
 
 ## Coda
 

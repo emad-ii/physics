@@ -125,7 +125,7 @@ Thus [restoring step 1](Derivations/Entries.lean#L347-L364) gives exactly one co
 
 ### Recovery from later entries
 
-[Steps 4–6](Derivations/Entries.lean#L186-L194) already constrain the earlier entries. Step 6 requires a geometry and a scalar field correlation. Step 4 supplies a geometry only in dimension four, where the vacuum set is unique. Step 5 admits a correlation exactly for [the reflection of axis zero](Derivations/Corollaries.lean#L191-L200). The [lifts in step 6](Physics/Cascade/Equations.lean#L901-L907) encode the boosts of the determined pair by their columns.
+[Steps 4–6](Derivations/Entries.lean#L186-L194) already constrain the earlier entries. Step 6 requires a geometry and a scalar field correlation. Step 4 supplies a geometry only in dimension four, where the vacuum set is unique. Step 5 admits a correlation exactly for [the reflection of axis zero](Derivations/Corollaries.lean#L191-L200), which reverses the average of the five labels and keeps their differences. The [lifts in step 6](Physics/Cascade/Equations.lean#L901-L907) encode the boosts of the determined pair by their columns.
 
 With the reflection fixed by step 5, require the proposed boosts, with a factor of $i$ on axis zero, to lie in $\mathfrak{so}(5,\mathbb C)$ and preserve that correlation, with the proposed planes given by their commutators. The [five-label pairing matrix is then $cI$](Derivations/PairReturn.lean#L105-L115), and the [proposed planes are $c^2$ times those of entry 6](Derivations/PairReturn.lean#L48-L52). [Equality of the planes](Derivations/PairReturn.lean#L130-L134) leaves $c=\pm1$. The [time component $g_{00}=-1$](Derivations/PairReturn.lean#L118-L125) fixes $c=1$.
 
@@ -143,7 +143,7 @@ The law includes a family of geometries. At a fixed scale, the [frame, connectio
 | One law across systems | [`Physics.commonLaw`](Determination.lean#L936-L938) supplies both [`Physics.Result.oneLaw`](Determination.lean#L860-L861) and [`Physics.oneLaw`](Solution.lean#L13-L18) in [Solution.lean](Solution.lean). |
 | Consequences of every solution | [`Physics.Derived`](Derivations.lean#L56-L58) specifies the conclusions and the hypotheses of each implication. [`Physics.derivedFromRun`](Derivations.lean#L224-L225) proves them for every solution. |
 | Comparisons with further data | [`Physics.Conditional`](Derivations.lean#L267-L271) gives five such comparisons. The [limits](Limits.lean) and the [calculation of signed exchange](Reflection/Consolidation.lean) have their own hypotheses. |
-| Verification | [Independent statements](Checks.lean) and [kernel replay](Replay.lean) |
+| Verification | [Statement checks](Checks.lean) and [kernel replay](Replay.lean) |
 
 ## The law itself
 
@@ -165,7 +165,7 @@ def determinedLaw : AllScales := (atScale, fun _ => resolved)
 | `ground` | The pairing and reflection that give the [Lorentz metric on the tangent space](Physics/Frame/Geometry.lean#L31-L36) |
 | `Observables.massiveCovariances 5` | The full family of [scalar field correlations](Physics/Scalar/Selection.lean#L419-L427) |
 | `-(H^2)` | The [coefficient of the displacement commutator](Physics/Cascade/Consequences.lean#L112-L115), giving $\Lambda=-3(-H^2)=3H^2$ |
-| `standard` | The [ordered planes](Physics/Frame/Planes.lean#L346-L348) on which those commutators act |
+| `standard` | The [ordered planes](Physics/Frame/Planes.lean#L346-L348) given by the commutators of the boosts |
 | `einstein ground (-(H^2))` | All [local solutions of Einstein’s vacuum equations](Physics/Frame/Geometry.lean#L53-L59) at that curvature scale |
 | `Equilibrium.answer` | [Weyl evolution, the fermion vacuum and occupation measurements](Physics/Frame/Configuration.lean#L569-L574) |
 | `resolved` | The [evolution of the field algebra and its thermal state](Physics/Thermal/Boundary.lean#L414-L426) at each positive temperature |
@@ -183,7 +183,7 @@ Each of the [six equations](Determination.lean#L526-L532) [fixes one entry uniqu
 | [5 · Correlations](#5-scalar-field-correlations) | The reflection from step 3 | All nontrivial reflection-positive scalar field correlations in the specified class |
 | [6 · Curvature](#6-curvature-scale-and-ordered-planes) | The geometries from step 4 and correlations from step 5 | The common coefficient and the ordered planes |
 
-Steps 4 and 5 follow from step 3 in either order. They meet at step 6, where curvature and the commutator fix the same coefficient. The [assembly equations](Physics/Cascade/Equations.lean#L1238-L1249) then [give one law](Determination.lean#L56-L58). Below the numbered boxes, the arrows group consequences by the structures they use.
+Steps 4 and 5 follow from step 3 in either order. They meet at step 6, where the curvature gives $h^2$ and the commutator of two displacements at that scale gives the coefficient $-h^2$. The [assembly equations](Physics/Cascade/Equations.lean#L1238-L1249) then [give one law](Determination.lean#L56-L58). Below the numbered boxes, the arrows group consequences by the structures they use.
 
 ```mermaid
 flowchart TD
@@ -247,7 +247,7 @@ A yes/no predicate on a context and a sentence is sound if a yes implies that th
 
 ### 2. Pairing and reflection
 
-At each width of three or more, the [score equations](Physics/Cascade/Opening.lean#L18-L40) put weight only on patterns that occur. Write each answer as $\epsilon_j=\pm1$. For coefficients $x_j$ the cost is the weighted average of $\ell(\sum_j x_j\epsilon_j)$. The score at position $i$ uses the same cost after adding a common shift to all coefficients and subtracting one from $x_i$.
+At each width of three or more, [step 2](Determination.lean#L510-L514) puts weight only on patterns that occur and requires the [score equations](Physics/Cascade/Opening.lean#L18-L40). Write each answer as $\epsilon_j=\pm1$. For coefficients $x_j$ the cost is the weighted average of $\ell(\sum_j x_j\epsilon_j)$. The score at position $i$ uses the same cost after adding a common shift to all coefficients and subtracting one from $x_i$.
 
 The weights sum to one. Invariance under every reversal of answers makes them uniform. Given a consistent inference, this symmetry is equivalent to preserving the weight when [a single predicate is replaced by its opposite](Derivations/Opposite.lean#L38-L39). On consistent inferences the two predicates give opposite answers.
 
@@ -265,7 +265,7 @@ A response gives a vacuum equation. Its vacuum set consists of the fields that s
 
 Above four dimensions the original comparison has [two responses that disagree](Derivations/Corollaries.lean#L90-L93) at $h\ne0$. At $h=0$ its [set of allowed responses is empty](Derivations/Corollaries.lean#L101-L102). With the linear response alone, [each of those dimensions would also have one vacuum set](Checks.lean#L215-L223) at every $h\ne0$.
 
-Entry 3 has an equivalent form. Use [one class of responses](Derivations/FourDimensions.lean#L54-L66) in every dimension. The [uniform criterion](Physics/Dimension/Uniqueness.lean#L38-L43) requires at least one response, agreement on the vacuum set and a common solution whose curvature at some point lies outside the constant-curvature family. Keep the same requirement on the pair. The two forms agree on [every table](Derivations/Corollaries.lean#L284-L287). Using the uniform form throughout [gives the same table and law](Derivations/Corollaries.lean#L309-L320).
+Entry 3 has an equivalent form. Use [one class of responses](Derivations/FourDimensions.lean#L54-L66) in every dimension. In dimension $n+1$ a response is a pair of $n$-forms with frame indices, built at each point from the frame, torsion and curvature. Both are covariant under the proper orthochronous Lorentz transformations of $(-,+,\ldots,+)$. At zero curvature the first detects every nonzero torsion. At zero torsion the second reads some curvature and vanishes at constant curvature $h^2$. The [uniform criterion](Physics/Dimension/Uniqueness.lean#L38-L43) requires at least one response, agreement on the vacuum set and a common solution whose curvature at some point lies outside the constant-curvature family. Keep the same requirement on the pair. The two forms agree on [every table](Derivations/Corollaries.lean#L284-L287). Using the uniform form throughout [gives the same table and law](Derivations/Corollaries.lean#L309-L320).
 
 * [Below four](Derivations/FourDimensions.lean#L561-L570), each common solution has the constant-curvature form at every point.
 * [In four dimensions](Derivations/FourDimensions.lean#L253-L260), the two constructions give the same responses and vacuum relation. The curvature criteria agree on vacuum solutions.
@@ -287,7 +287,7 @@ On the unit four-sphere consider [correlations whose inverse is a polynomial in 
 
 ### 6. Curvature scale and ordered planes
 
-One sample [fixes the coefficient and planes](Physics/Cascade/Consequences.lean#L100-L103). It consists of one curvature measurement and the commutators of displacements for every ordered pair of axes. At any point of a local solution, [the scalar curvature gives the magnitude of the scale](Physics/Cascade/Geometry.lean#L29-L32) $|h|=\sqrt{\mathrm{Scal}/12}$. The commutator coefficient is $-h^2$, so $\Lambda=3h^2$. For every $h\ne0$ the law at $h$ equals the law at [exactly one positive scale](Determination.lean#L303-L311), $H=|h|$. At zero the table includes [flat Minkowski space](Physics/Cascade/Consequences.lean#L116-L121). The unique completion at zero uses the [spinor equation defined through nearby scales](Physics/Cascade/Consequences.lean#L224-L231).
+One sample [fixes the coefficient and planes](Physics/Cascade/Consequences.lean#L100-L103). It consists of one curvature measurement, one displacement commutator and the commutators of the boosts for every ordered pair of axes. At any point of a local solution, [the scalar curvature gives the magnitude of the scale](Physics/Cascade/Geometry.lean#L29-L32) $|h|=\sqrt{\mathrm{Scal}/12}$. The commutator coefficient is $-h^2$, so $\Lambda=3h^2$. For every $h\ne0$ the law at $h$ equals the law at [exactly one positive scale](Determination.lean#L303-L311), $H=|h|$. At zero the table includes [flat Minkowski space](Physics/Cascade/Consequences.lean#L116-L121). The unique completion at zero uses the [spinor equation defined through nearby scales](Physics/Cascade/Consequences.lean#L224-L231).
 
 For $H>0$, the [temperature $T$ of the de Sitter vacuum in free fall](Physics/Cascade/FreeFall.lean#L466-L468) and the [curvature at the same scale](Physics/Cascade/FreeFall.lean#L392-L396) give two ratios independent of $H$.
 
@@ -301,13 +301,13 @@ $$
 
 ### Eight modes and the light cone
 
-Among the initial segments of the negative modes, the [eight Weyl modes](Physics/Cascade/Affine.lean#L413) give the [unique cutoff](Physics/Cascade/Affine.lean#L918-L922) at which the field value and its three frame derivatives at one point can be chosen freely and determine the field. The eight split into **the five and the three**. Combine time evolution with a rotation that keeps the marked plane fixed. The [first return of the five amplitudes](Physics/Cascade/Clocks.lean#L71-L78) occurs at $t=4\pi/3$. The three acquire the phase [$(-1+i\sqrt{3})/2$](Physics/Cascade/Occupation.lean#L729).
+Among the initial segments of the negative modes, the [eight Weyl modes](Physics/Cascade/Affine.lean#L413) give the [unique cutoff](Physics/Cascade/Affine.lean#L918-L922) at which the field value and its three frame derivatives at one point can be chosen freely and determine the field. The eight split into **the five and the three**. Evolve for time $t$ and rotate so that the plane of amplitudes read at one point stays fixed. The [first return of the five amplitudes](Physics/Cascade/Clocks.lean#L71-L78) occurs at $t=4\pi/3$. The three acquire the phase [$(-1+i\sqrt{3})/2$](Physics/Cascade/Occupation.lean#L729).
 
 The coefficient matrix of the eight modes has 64 complex entries. Complete current histories determine [55 independent coordinates](Physics/Cascade/EightCurrent.lean#L440-L449). [Fourteen events](Derivations/FourteenEvents.lean#L178-L205), each a phase and a point of the unit three-sphere, suffice. Each event supplies four complex numbers, so thirteen events can reveal at most 52 coordinates. [Fourteen is minimal](Derivations/FourteenEvents.lean#L202-L206).
 
 The matrices with zero density and current at every event form a nine-dimensional space **hidden from the currents**. Each such matrix has the form [`K(D)` for a unique three-by-three matrix `D`](Determination.lean#L793-L795).
 
-The largest planes on which all nine directions compress to zero are [parametrized by $U(2)$](Physics/Cascade/EightGeometry.lean#L317-L335). For two distinct events $U$ and $V$, their five-mode evaluations agree on a unique line of inputs exactly when $\det(U-V)=0$. This is the light cone condition. At equal times, the denominator of the scalar vacuum kernel is [a determinant of the same event matrices](Physics/Cascade/EightGeometry.lean#L334-L338).
+The largest planes on which all nine directions compress to zero are [parametrized by $U(2)$](Physics/Cascade/EightGeometry.lean#L317-L335). A vector $v\in\mathbb C^2$ labels a triplet, which the two constant modes complete to five. For two distinct events $U$ and $V$ these five have equal values at both exactly when $Uv=Vv$. Such $v\ne0$ exist exactly when $\det(U-V)=0$, and they lie on one line. This is the light cone condition. At equal times, the denominator of the scalar vacuum kernel is [a determinant of the same event matrices](Physics/Cascade/EightGeometry.lean#L334-L338).
 
 ### The five and the three
 
@@ -323,7 +323,7 @@ The field of the neutral part, the net charge and [nine measurements after one q
 
 ### Charges and families
 
-The [240 roots of the $E_8$ lattice](Physics/Cascade/Consequences.lean#L189-L193) comprise [112 two-slot weights and 128 even occupation patterns](Physics/Cascade/Clocks.lean#L154-L162). The clock picks out [three levels of 27](Physics/Cascade/Clocks.lean#L225-L231) at $-5,1,4$.
+The [240 roots of the $E_8$ lattice](Physics/Cascade/Consequences.lean#L189-L193) comprise [112 two-slot weights and 128 even occupation patterns](Physics/Cascade/Clocks.lean#L154-L162). The clock picks out [three levels of 27](Physics/Cascade/Clocks.lean#L225-L231) at $-5,1,4$, the values equal to $1$ modulo $3$. The negatives of these 81 roots lie at $5,-1,-4$ and have the opposite weights.
 
 There are 15 matrix units from the three to the five. For each of the six matchings, the [signed exchange](Physics/Cascade/EightBridge.lean) maps these units onto the 15 inputs of the neutral pairing. The 270 cubic triples split as $90+60+60+60$. The [signed action](Physics/Cascade/SignedAction.lean) on the [51 kernel coordinates](Physics/Cascade/Kernel.lean) gives [three families and six singlets](Determination.lean#L745-L750) with weights after the exchange $3(\mathbf{10}\oplus\overline{\mathbf{5}})\oplus6\mathbf{1}$.
 
@@ -438,9 +438,9 @@ For the common law, determination and limits, use `lake build +Solution:olean +L
 
 For one result, build just its module and dependencies. For example, `lake build +Derivations.Entries:olean` checks the subsets of the six steps and the count of 128 first entries per scale. `lake build +Derivations.StepSixMatter:olean` checks the moving observer comparison. The optional `lake env lean -j1 --run Replay.lean --step-six` replays those 26 results and their dependencies.
 
-For all further results, use `lake build +Derivations:olean +Reflection.Consolidation:olean`. After both builds, `lake env lean --run Replay.lean --inventory` reports the declarations and files used by the proof terms. Use `lake run verify` for the full kernel replay.
+For all further results, use `lake build +Derivations:olean +Reflection.Consolidation:olean`. After both builds, `lake env lean --run Replay.lean --inventory` counts the declarations and files used by the proof terms. Use `lake run verify` for the full kernel replay.
 
-The full verifier builds the library, checks independent statements and follows declaration types and bodies. It replays the proofs and dependencies in an empty Lean kernel. It checks the individual fields of the determination and the independence of `Physics.oneLaw` and `Physics.determination` from the derivation and reflection modules. It allows only `propext`, `Classical.choice` and `Quot.sound`.
+The full verifier builds the library, checks the statements in [Checks.lean](Checks.lean) and follows declaration types and bodies. It replays the proofs and dependencies in an empty Lean kernel. It checks the individual fields of the determination and the independence of `Physics.oneLaw` and `Physics.determination` from the derivation and reflection modules. It allows only `propext`, `Classical.choice` and `Quot.sound`.
 
 For each [selected theorem](Replay.lean#L702-L716), the kernel accepts the original proof, rejects it as a proof of `False` and rejects a proof that references a missing declaration. The list includes [all 32 quantum source proofs](Replay.lean#L36-L53), [the entry counts and measurement results](Replay.lean#L56-L80), [the reconstruction and thermal results](Replay.lean#L105-L114), [the 26 observer comparison results](Replay.lean#L83-L92) and [the 51 thermal reconstruction results](Replay.lean#L130-L156).
 

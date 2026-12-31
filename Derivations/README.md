@@ -8,7 +8,7 @@
 
 | Topic | Proof modules |
 | --- | --- |
-| Determination of the table and law | [Corollaries](Corollaries.lean) · [Entries](Entries.lean) · [128 first entries per scale](Entries.lean#L327-L343) · [PairReturn](PairReturn.lean) · [LawReturn](LawReturn.lean) |
+| Determination of the table and law | [Corollaries](Corollaries.lean) · [Entries](Entries.lean) · [128 first entries per scale without step 1](Entries.lean#L327-L343) · [PairReturn](PairReturn.lean) · [LawReturn](LawReturn.lean) |
 | Weights and the pairing | [Opposite](Opposite.lean) · [Weights](Weights.lean) · [Alike](Alike.lean) |
 | Four dimensions | [FourDimensions](FourDimensions.lean) · [OneVacuum](OneVacuum.lean) |
 | Thermal states and their defining equations | [ThermalReturn](ThermalReturn.lean) · [ThermalTrace](ThermalTrace.lean) · [HorizonFlow](HorizonFlow.lean) · [HorizonModes](HorizonModes.lean) |
@@ -19,7 +19,7 @@
 
 | Topic | Proof modules |
 | --- | --- |
-| Reconstruction of the eight modes | [FourteenEvents](FourteenEvents.lean) · [Moments](Moments.lean) · [EventMoments](EventMoments.lean) · [SecondTrace](SecondTrace.lean) · [SplitMoments](SplitMoments.lean) |
+| Reconstruction of the matrix of the eight modes | [FourteenEvents](FourteenEvents.lean) · [Moments](Moments.lean) · [EventMoments](EventMoments.lean) · [SecondTrace](SecondTrace.lean) · [SplitMoments](SplitMoments.lean) |
 | Information hidden from the currents | [HiddenAlgebra](HiddenAlgebra.lean) · [Stress](Stress.lean) · [HiddenResponse](HiddenResponse.lean) · [BeforeReading](BeforeReading.lean) · [CrossChecks](CrossChecks.lean) |
 | Measurements along null directions | [NullData](NullData.lean) · [NullInverse](NullInverse.lean) · [NullEinstein](NullEinstein.lean) · [TraceReading](TraceReading.lean) · [TraceResponse](TraceResponse.lean) · [MatterDuality](MatterDuality.lean) |
 | Changes of observer | [ObserverMetric](ObserverMetric.lean) · [FrameSigns](FrameSigns.lean) · [ObserverData](ObserverData.lean) · [ObserverInverse](ObserverInverse.lean) · [ObserverResponse](ObserverResponse.lean) |
@@ -46,7 +46,7 @@
 | Mutual sources | [Waves](Waves.lean) · [Feedback](Feedback.lean) · [GaugeFeedback](GaugeFeedback.lean) · [Joint](Joint.lean) · [MassivePair](MassivePair.lean) |
 | Evolution of the gauge field and doublet | [YangMills](YangMills.lean) · [GaugePulse](GaugePulse.lean) · [ChargedFlow](ChargedFlow.lean) · [DoubletFlow](DoubletFlow.lean) |
 | Clocks and projections | [ClockProjection](ClockProjection.lean) · [Settling](Settling.lean) · [Rotation](Rotation.lean) · [RotatedPair](RotatedPair.lean) · [RotatedTransport](RotatedTransport.lean) |
-| Information preserved by projection | [AmbientOrbit](AmbientOrbit.lean) · [BeforeProjection](BeforeProjection.lean) · [FluidProjection](FluidProjection.lean) · [SlotOrbit](SlotOrbit.lean) · [SpinOrbit](SpinOrbit.lean) · [Precession](Precession.lean) |
+| Information kept and lost by projection | [AmbientOrbit](AmbientOrbit.lean) · [BeforeProjection](BeforeProjection.lean) · [FluidProjection](FluidProjection.lean) · [SlotOrbit](SlotOrbit.lean) · [SpinOrbit](SpinOrbit.lean) · [Precession](Precession.lean) |
 | Operator evolution | [Operators](Operators.lean) · [FibreDynamics](FibreDynamics.lean) · [Coherence](Coherence.lean) · [RelativeFlow](RelativeFlow.lean) · [SignedEvolution](SignedEvolution.lean) |
 | Transport equations and limits | [Transport](Transport.lean) · [ResolvedTransport](ResolvedTransport.lean) · [AdvectedFlow](AdvectedFlow.lean) · [CollisionOrbit](CollisionOrbit.lean) · [KineticFlow](KineticFlow.lean) · [SignedLimit](SignedLimit.lean) |
 
