@@ -23,7 +23,8 @@ def roots : Array Name := #[
   `Limits.Slow.solution_iff, `Limits.Slow.spin_to_slow]
 
 def reflectionRoots : Array Name := #[
-  `Return.closed_iff, `Return.first_order, `Return.Operators.simultaneous,
+  `Return.closed_iff, `Return.first_order, `Return.FiniteOrbit.word_pair_iff,
+  `Return.FiniteOrbit.word_single_fails, `Return.Operators.simultaneous,
   `Return.Operators.no_leakage, `Return.same_operation, `Return.sign_needed,
   `Return.Grading.generated, `Return.Grading.census, `Return.Grading.universal,
   `Return.Grading.insufficient, `SignedWords.Exchange.classification, `SignedWords.counterexample,

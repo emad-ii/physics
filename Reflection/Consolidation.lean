@@ -5,6 +5,7 @@ public import Reflection.Reflection
 public import Reflection.Trade
 public import Reflection.Signal
 public import Reflection.Coordinates
+public import Reflection.FiniteOrbit
 
 @[expose] public section
 
