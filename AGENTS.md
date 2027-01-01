@@ -2,7 +2,7 @@
 
 | Path | Contents |
 | --- | --- |
-| [Formulation.lean](Formulation.lean) | Definitions for the standalone statement |
+| [Formulation.lean](Formulation.lean) | The terms of the standalone statement, using only Mathlib |
 | [Solution.lean](Solution.lean) | `Physics.oneLaw` |
 | [Bridge/](Bridge/) | Maps between the two formulations |
 | [Physics/](Physics/) | Definitions and proofs by subject |
