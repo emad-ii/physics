@@ -324,10 +324,8 @@ private theorem fill {A : Words} (h : Restricts A) (a : A 3 = Finset.univ)
   rw [e] at u
   exact u
 
-theorem triple_iff : Attainable S (fun _ : Fin 3 => true) ↔ S.MU := by
-  refine ⟨?_, fun m => all_of_mu S m _⟩
-  rintro ⟨g, c, T, sound, pattern⟩
-  exact ⟨(g,c), sound 0 g c ((pattern 0).mp rfl)⟩
+theorem triple_iff : Attainable S (fun _ : Fin 3 => true) ↔ S.MU :=
+  ⟨fun a => Equilibrium.Context.mu_of_true S a 0 rfl, fun m => all_of_mu S m _⟩
 
 theorem first_iff (y : Reduced S) :
     run S y.val ↔ Attainable S (fun _ : Fin 3 => true) ∧

@@ -1,6 +1,7 @@
 module
 
 public import Physics.Dimension.Uniqueness
+public import Physics.Inference.Records
 
 @[expose] public section
 
@@ -101,14 +102,11 @@ end
 
 section
 
-
 namespace Dynamics.OneStructure
 noncomputable section
 open Single Single.Dimension MeasureTheory FieldTheory.Vacuum.PolynomialSymmetry
 open FieldTheory.Foundation
 
-abbrev Index (d : ℕ) := Fin (d+3)
-abbrev M (d : ℕ) := Matrix (Index d) (Index d) ℝ
 abbrev Waves (d : ℕ) := Lp ℂ 2 (roundMeasure (E := EuclideanSpace ℝ (Index d)))
 abbrev Operator (d : ℕ) := Waves d →L[ℂ] Waves d
 abbrev Start (h : Cal) (d : ℕ) :=
@@ -205,53 +203,6 @@ theorem one_cascade :
 
 end
 end Dynamics.OneStructure
-end
-
-section
-namespace Dynamics.Opening
-noncomputable section
-open FieldTheory.Foundation
-open scoped BigOperators Matrix
-
-variable {d : ℕ}
-local notation "I" => Fin (d+3)
-local notation "V" => (I → ℝ)
-local notation "Mat" => Matrix I I ℝ
-
-def sign (f : I → Bool) (i : I) : ℝ := if f i then 1 else -1
-
-def toggle (i : I) (f : I → Bool) : I → Bool :=
-  fun k => if k = i then !(f k) else f k
-
-def toggleAt (i : I) : Equiv.Perm (I → Bool) :=
-  let inv : Function.Involutive (toggle i) := by
-    intro f
-    funext j
-    by_cases h : j = i <;> simp [toggle, h]
-  ⟨toggle i, toggle i, inv, inv⟩
-
-def reading (i j : I) : ℝ :=
-  (∑ f : I → Bool, sign f i * sign f j) / (Fintype.card (I → Bool) : ℝ)
-
-theorem reading_delta (i j : I) : reading i j = if i = j then 1 else 0 := by
-  unfold reading
-  by_cases e : i = j
-  · subst j
-    have sq (f : I → Bool) : sign f i * sign f i = 1 := by
-      unfold sign
-      split <;> norm_num
-    simp [sq]
-  · have flip (f : I → Bool) :
-        sign (toggleAt i f) i * sign (toggleAt i f) j = -(sign f i * sign f j) := by
-      change sign (toggle i f) i * sign (toggle i f) j = _
-      cases h : f i <;> cases k : f j <;> simp [sign, toggle, Ne.symm e, h, k]
-    have sum := Equiv.sum_comp (toggleAt i) (fun f => sign f i * sign f j)
-    simp only [flip, Finset.sum_neg_distrib] at sum
-    have zero : (∑ f : I → Bool, sign f i * sign f j) = 0 := by linarith
-    rw [zero, zero_div, ite_eq_right e]
-
-end
-end Dynamics.Opening
 end
 
 section

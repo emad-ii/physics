@@ -1,53 +1,10 @@
 module
 
+public import Physics.Inference.Records
 public import Physics.Dimension.Uniqueness
 public import Physics.Scalar.HeatFlow
 
 @[expose] public section
-
-section
-namespace Foundation.Root
-
-universe u v
-
-structure Consequence (L : Type u) (Ctx : Type v) where
-  consistent : Ctx → Prop
-  valid : Ctx → L → Prop
-
-namespace Consequence
-
-variable {L : Type u} {Ctx : Type v} (S : Consequence L Ctx)
-
-def CI (instance_ : Ctx × L) : Prop :=
-  S.consistent instance_.1 ∧ S.valid instance_.1 instance_.2
-
-def MU : Prop := ∃ instance_, S.CI instance_
-
-end Consequence
-
-end Foundation.Root
-end
-
-section
-namespace Equilibrium.Context
-open Foundation.Root
-universe u v
-variable {L : Type u} {G : Type v} (S : Consequence L G)
-
-def Attainable {n : Nat} (f : Fin n → Bool) : Prop :=
-  ∃ (g : G) (c : L) (T : Fin n → G → L → Prop),
-    (∀ i a b, T i a b → S.CI (a,b)) ∧ (∀ i, f i = true ↔ T i g c)
-
-theorem all_of_mu (m : S.MU) {n} (f : Fin n → Bool) : Attainable S f := by
-  obtain ⟨⟨g,c⟩,h⟩ := m
-  exact ⟨g,c,fun i a b => f i = true ∧ S.CI (a,b),fun _ _ _ t => t.2,
-    fun _ => ⟨fun e => ⟨e,h⟩,fun t => t.1⟩⟩
-
-def premise (x : G × L) : Prop := S.consistent x.1
-def step (x y : G × L) : Prop := S.valid x.1 y.2
-
-end Equilibrium.Context
-end
 
 section
 namespace Equilibrium.Context
@@ -57,33 +14,6 @@ open FieldTheory.Vacuum.ModeReadings
 universe u v
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 set_option maxHeartbeats 1500000
-
-theorem bridge_mu : FieldTheory.Foundation.MU (premise S) (step S) ↔ S.MU := by
-  constructor
-  · rintro ⟨x,y,h⟩
-    exact ⟨(x.1,y.2),h⟩
-  · rintro ⟨x,h⟩
-    exact ⟨x,x,h⟩
-
-theorem bridge_flags {n} (f : Fin n → Bool) :
-    InferenceOpening.attainable (premise S) (step S) f ↔ Attainable S f := by
-  constructor
-  · rintro ⟨x,y,T,ok,bits⟩
-    exact ⟨x.1,y.2,fun i a b => T i (a,x.2) (y.1,b),
-      fun i a b h => ok i (a,x.2) (y.1,b) h,bits⟩
-  · rintro ⟨g,c,T,ok,bits⟩
-    exact ⟨(g,c),(g,c),fun i x y => T i x.1 y.2,
-      fun i x y h => ok i x.1 y.2 h,bits⟩
-
-def patterns (n : ℕ) : Finset (Fin n → Bool) := by
-  classical
-  exact Finset.univ.filter (Attainable S)
-
-theorem bridge_patterns (n : ℕ) :
-    patterns S n = InferenceOpening.patterns (premise S) (step S) n := by
-  classical
-  ext f
-  simp only [patterns,InferenceOpening.patterns,Finset.mem_filter,bridge_flags]
 
 def beginsAt (h : Cal) (k : ℕ) (x : Start h k) : Prop :=
   InferenceOpening.matchesScores (patterns S (k+3)) x.1 ∧

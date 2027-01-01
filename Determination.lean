@@ -92,18 +92,9 @@ private theorem cube_eq (m : S.MU) : Equilibrium.Context.patterns S = cube := by
   simp only [Equilibrium.Context.patterns, Finset.mem_filter, Finset.mem_univ, true_and]
   exact Equilibrium.Context.all_of_mu S m f
 
-private theorem scored (d : ℕ) (p : M d × M d) :
-    InferenceOpening.matchesScores (Equilibrium.Context.patterns S (d+3)) p ↔ S.MU ∧ p = pair d := by
-  constructor
-  · intro q
-    have m : S.MU := by
-      rw [Equilibrium.Context.bridge_patterns] at q
-      exact (Equilibrium.Context.bridge_mu S).mp (necessary (Equilibrium.Context.premise S) (Equilibrium.Context.step S) q.2)
-    rw [cube_eq S m] at q
-    exact ⟨m, (Physics.each_pair d p).mp q⟩
-  · rintro ⟨m,rfl⟩
-    rw [cube_eq S m]
-    exact (Physics.each_pair d _).mpr rfl
+theorem scored (d : ℕ) (p : M d × M d) :
+    InferenceOpening.matchesScores (Equilibrium.Context.patterns S (d+3)) p ↔ S.MU ∧ p = pair d :=
+  Equilibrium.Context.scored S d p
 
 def joint (d : ℕ) (C : Comparison) (z : (M d × M d) × Set C.Field) : Prop :=
   InferenceOpening.matchesScores (Equilibrium.Context.patterns S (d+3)) z.1 ∧ realized C z.2
@@ -330,7 +321,7 @@ private theorem admissible (H : ℝ) :
     obtain ⟨n,p,C,g,r,a,u⟩ := Physics.has_row H
     exact ⟨n,p,C,g,r,a,(physical_iff S H n p C g r a).mpr ⟨h,by rw [rows,cube_eq S m]; exact u⟩⟩
 
-private theorem exact_answer (z : Candidate) :
+theorem exact_answer (z : Candidate) :
     z ∈ physicalModels S ↔ S.MU ∧ z = fixedLaw := by
   have eq (h : Cal) (n p C g r a) : geometric S h.val n p C g r a ↔
       Equilibrium.Heat.comparison (Equilibrium.Context.premise S) (Equilibrium.Context.step S) h n p C g r a := by
@@ -480,19 +471,17 @@ private theorem compare (A : Words) (ha : support (source S) A) (P : Pairs) :
     ext f
     simpa [Equilibrium.Context.patterns,source] using ha n f
   subst A
+  unfold compatible scoring
+  apply forall_congr'
+  intro d
+  rw [Score.supported_iff]
   constructor
-  · intro h d
-    obtain ⟨w,loss,c,mem,m⟩ := h d
-    obtain ⟨hw,_,_,pair⟩ := (Physics.Score.facts _ _ _ _).mp m
-    have full := Finset.eq_univ_of_forall fun f => mem f (by rw [hw]; positivity)
-    rwa [full]
-  · intro h d
-    have live := ((scored S d _).mp (h d)).1
-    have ok := h d
+  · rintro ⟨full,ok⟩
+    rwa [Finset.eq_univ_of_forall full]
+  · intro ok
+    have live := ((scored S d _).mp ok).1
     rw [cube_eq S live] at ok ⊢
-    refine ⟨fun _ => 1/(Fintype.card (Fin (d+3) → Bool) : ℝ), fun t => t^2,
-      1/((d+3:ℕ):ℝ),fun f _ => Finset.mem_univ f, (Physics.Score.facts ..).mpr ?_⟩
-    exact ⟨fun f => rfl,fun t => by ring,rfl,ok⟩
+    exact ⟨fun f => Finset.mem_univ f,ok⟩
 
 private theorem invariant (h : ℝ) (d : ℕ) :
     stable (formulation h d) ↔ ∃! V, realized (formulation h d) V := by
@@ -513,7 +502,7 @@ private theorem equations (h : ℝ) (J : Set Node) (cl : Prefix J) (x : Trial) :
   exact ⟨fun q i hi => (same i hi fun e => q .words e).mp (q i hi),
     fun q i hi => (same i hi fun e => q .words e).mpr (q i hi)⟩
 
-private theorem chain (y : (ℝ → Trial) × AllScales) :
+theorem chain (y : (ℝ → Trial) × AllScales) :
     run S y ↔ S.MU ∧ y = (values, determinedLaw) := by
   have eq : (∀ h i, step (source S) h i (y.1 h)) ↔ solved (source S) y.1 := by
     apply forall_congr'

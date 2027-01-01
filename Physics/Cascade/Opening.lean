@@ -1,9 +1,8 @@
 module
 
-public import Physics.Inference.Scores
+public import Physics.Inference.Records
 
 @[expose] public section
-
 
 namespace Physics.Score
 noncomputable section
@@ -69,7 +68,7 @@ private theorem recovered {w : W → ℝ} {loss : ℝ → ℝ} (hw : Balanced w)
   simp only [paired hw, h, row, uniform hw, score, ← Finset.mul_sum]
   ring
 
-private theorem centered {c : ℝ} {A : M d}
+theorem centered {c : ℝ} {A : M d}
     (h : AtTheRecord.Complete (fun x : V => score (fun j => x j + c)) (fun x => A *ᵥ x)) :
     c = 1/((d+3:ℕ):ℝ) := by
   let a := 1/((d+3:ℕ):ℝ)
@@ -145,6 +144,18 @@ theorem facts : Facts := by
       simpa only [add_sub_cancel_right] using q
     · rw [shift bal h,hc]
       exact co
+
+theorem supported_iff (allow : W → Prop) (p : M d × M d) :
+    (∃ w loss c, (∀ f, w f ≠ 0 → allow f) ∧ Matches p w loss c) ↔
+      (∀ f, allow f) ∧ InferenceOpening.matchesScores Finset.univ p := by
+  constructor
+  · rintro ⟨w,loss,c,mem,m⟩
+    obtain ⟨hw,_,_,ok⟩ := (facts p w loss c).mp m
+    exact ⟨fun f => mem f (by rw [hw]; positivity),ok⟩
+  · rintro ⟨full,ok⟩
+    refine ⟨fun _ => 1/(Fintype.card (Fin (d+3) → Bool) : ℝ),fun t => t^2,
+      1/((d+3:ℕ):ℝ),fun f _ => full f,(facts ..).mpr ?_⟩
+    exact ⟨fun _ => rfl,fun _ => by ring,rfl,ok⟩
 
 end
 end Physics.Score

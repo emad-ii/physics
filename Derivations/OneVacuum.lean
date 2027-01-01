@@ -175,7 +175,7 @@ theorem none_low (hn : n ≤ 1) {B : Biv n} {V : Vec n} (h : Admissible H B V) :
   · rfl
   · simp [show K b.1 b.2 (e p) (e p) = 0 by linarith [r b.1 b.2 (e p) (e p)]]
 
-private theorem on_curved {i j : Fin n} {V : Vec n} {k f : ℝ} (hV : ∀ e a,
+theorem on_curved {i j : Fin n} {V : Vec n} {k f : ℝ} (hV : ∀ e a,
       V a (datum 0 (const (k^2)) e) = f * (rows a (datum 0 (const (k^2)) e)).det) :
     (uniform n H).vacuum (tors i j,V) ⟨curved n k,curved_regular n k⟩ ↔ f = 0 := by
   constructor
@@ -304,7 +304,7 @@ def countStep (s : Source) (h : ℝ) : Node → Trial → Prop
       HEq (x .index).2 (x .scores (x .index).1)
   | i, x => Entailment.step s h i x
 
-private theorem countStep_iff (s : Source) (h : ℝ) (i : Node) (x : Trial) :
+theorem countStep_iff (s : Source) (h : ℝ) (i : Node) (x : Trial) :
     countStep s h i x ↔ Entailment.step s h i x := by
   cases i
   case index =>
@@ -316,7 +316,7 @@ theorem stable_complete (y : (ℝ → Trial) × AllScales) :
     (∀ h i, countStep (source S) h i (y.1 h)) ∧ Assembles y.1 y.2 ↔
       S.MU ∧ y = (values,determinedLaw) := by
   simp only [countStep_iff]
-  exact (Physics.determination.entailment S).complete y
+  exact Entailment.chain S y
 
 end Physics.Corollaries
 end

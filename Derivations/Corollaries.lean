@@ -14,25 +14,17 @@ open FieldTheory.Cartan FieldTheory.Cartan.HigherTorsionDetection FieldTheory.Ca
 universe u v
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 
-
-theorem everyPattern : S.MU ↔ ∀ n (f : Fin n → Bool), Attainable S f := by
-  refine ⟨fun m _ f => Equilibrium.Context.all_of_mu S m f, fun all => ?_⟩
-  obtain ⟨g,l,T,sound,bits⟩ := all 1 fun _ => true
-  exact ⟨(g,l),sound 0 g l ((bits 0).mp rfl)⟩
+theorem everyPattern : S.MU ↔ ∀ n (f : Fin n → Bool), Attainable S f :=
+  Equilibrium.Context.everyPattern S
 
 def Fits (d : ℕ) (p : M d × M d) : Prop :=
   ∃ w loss c, (∀ f, w f ≠ 0 → Attainable S f) ∧ Score.Matches p w loss c
 
 theorem onePairing (d : ℕ) (p : M d × M d) : Fits S d p ↔ S.MU ∧ p = pair d := by
-  have scores {w loss c} := Physics.determination.{0,0}.score p w loss c
-  constructor
-  · rintro ⟨w,loss,c,mem,ok⟩
-    obtain ⟨hw,_,_,q⟩ := scores.mp ok
-    obtain ⟨g,l,T,sound,bits⟩ := mem (fun _ => true) (by rw [hw]; positivity)
-    exact ⟨⟨(g,l),sound 0 g l ((bits 0).mp rfl)⟩,(each_pair d p).mp q⟩
-  · rintro ⟨m,e⟩
-    exact ⟨_,fun t => t^2,_,fun f _ => (everyPattern S).mp m _ f,
-      scores.mpr ⟨fun _ => rfl,fun t => by ring,rfl,(each_pair d p).mpr e⟩⟩
+  rw [Fits,Score.supported_iff]
+  exact and_congr
+    ⟨fun full => Equilibrium.Context.mu_of_true S (full fun _ => true) 0 rfl,
+      fun m => Equilibrium.Context.all_of_mu S m⟩ (each_pair d p)
 
 theorem scores (h : ℝ) (x : Trial) (w : x .words = patterns S) :
     Entailment.step (source S) h .scores x ↔ ∀ d, Fits S d (x .scores d) := by
@@ -49,7 +41,7 @@ theorem fourDimensions (h : ℝ) (d : ℕ) :
     (∃! z : (M d × M d) × Set (formulation h d).Field,
       Fits S d z.1 ∧ realized (formulation h d) z.2) ↔ S.MU ∧ d + 2 = 4 :=
   (existsUnique_congr fun z => and_congr_left' ((onePairing S d z.1).trans
-    ((Physics.determination.{u,v}.systems S).2.2 d z.1).symm)).trans
+    (Physics.scored S d z.1).symm)).trans
     ((Physics.determination.{u,v}.continuation S h).native d)
 
 theorem twoDimensions (h : ℝ) (r) : ¬(formulation h 0).admissible r := by
@@ -100,7 +92,6 @@ theorem planes {p : M 2 × M 2} (fit : Fits S 2 p) (h : ℝ) (q : ℝ × Planes)
     show {C | ScalarTest (pair 2) C} = values h .operators from Set.ext scalar_eq,
     show rotations (pair 2) = standard from funext₂ boostBracket]
   exact (Meeting.all_iff h q).trans (brackets_iff h q)
-
 
 theorem first (h : ℝ) (x : Trial) :
     Entailment.step (source S) h .words x ↔ x .words = patterns S :=
@@ -244,7 +235,6 @@ theorem uniformIndex (s : Source) (h : ℝ) (x : Trial) :
   · intro d Q keep
     exact (robust h _ Q keep).mpr (.inl (by omega))
 
-
 def uniformStep (s : Source) (h : ℝ) : Node → Trial → Prop
   | .index, x => Pass (Uniform.uniform ((x .index).1+1) h) ∧
       HEq (x .index).2 (x .scores (x .index).1)
@@ -260,8 +250,7 @@ theorem uniform_complete (y : (ℝ → Trial) × AllScales) :
     (∀ h i, uniformStep (source S) h i (y.1 h)) ∧ Assembles y.1 y.2 ↔
       S.MU ∧ y = (values,determinedLaw) := by
   simp only [uniformStep_iff]
-  exact (Physics.determination.entailment S).complete y
-
+  exact Entailment.chain S y
 
 def implication : Consequence Prop Prop := ⟨fun p => ¬(p → False),fun p q => p → q⟩
 

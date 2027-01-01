@@ -872,7 +872,7 @@ def lift (C : Cov) (i : J) (X : Alg 5) : Prop :=
     ∀ k l, k ≠ 0 → l ≠ 0 → X.val k l = 0) ∧
   ∀ f g : NorthTest, measured C (action X.val f) g = -measured C f (action X.val g)
 
-private theorem lift_iff (C : Cov) (i : J) (X : Alg 5) :
+theorem lift_iff (C : Cov) (i : J) (X : Alg 5) :
     lift C i X ↔ realizes C (boostMatrix ground i) X := by
   rw [lift, realizes, boostMatrix, from_ground]
   apply and_congr_left
@@ -946,7 +946,7 @@ private theorem support_iff (A : Words) : support allWords A ↔ A = cube := by
 theorem each_pair (d : ℕ) (p : M d × M d) :
     InferenceOpening.matchesScores (cube (d + 3)) p ↔ p = pair d :=
   ((BinaryComparison.determination (d := d)).2.2.2 p).trans
-    ((Compatibility.same_start ⟨1,one_pos⟩ p).trans (readings_iff ⟨1,one_pos⟩ d p))
+    (Compatibility.first_iff p)
 
 private theorem scoring_iff (P : Pairs) : scoring cube P ↔ P = pair :=
   ⟨fun q => funext fun d => (each_pair d _).mp (q d),
@@ -964,7 +964,7 @@ private theorem index_iff (h : ℝ) (P : Pairs) (z : Chosen) :
     cases e
     exact ⟨(uniqueVacuum h 2).mpr rfl, HEq.rfl⟩
 
-private theorem accepted_iff (h : ℝ) (v : Patch) :
+theorem accepted_iff (h : ℝ) (v : Patch) :
     accepted h 2 v ↔ einstein ground (-(h ^ 2)) v := by
   constructor
   · rintro ⟨_, f, rfl, b, hb, hv⟩

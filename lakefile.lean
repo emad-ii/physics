@@ -47,6 +47,48 @@ private def proofImports : IO (Array String) := do
   if names.isEmpty then throw <| IO.userError "No Mathlib imports"
   return names.qsort (· < ·)
 
+private def statements (src : String) : IO (Array String) := do
+  let [_,body] := src.splitOn "\nnamespace Physics\n" | throw <| IO.userError "Expected namespace Physics"
+  let mut headers := #[]
+  for decl in (body.splitOn "\ntheorem ").tail do
+    let header :: _ :: _ := decl.splitOn " := by\n" | throw <| IO.userError "Malformed challenge theorem"
+    headers := headers.push header
+  return headers
+
+private def checkSources : IO (Array String) := do
+  let challenge ← IO.FS.readFile "Challenge.lean"
+  let formulation ← IO.FS.readFile "Formulation.lean"
+  unless challenge.startsWith (formulation ++ "\nnamespace Physics\n") do
+    throw <| IO.userError "Challenge.lean must start with Formulation.lean"
+  let headers ← statements challenge
+  let names := headers.map fun h => "Physics." ++ (h.takeWhile (· != ' ')).toString
+  let config ← IO.ofExcept <| Lean.Json.parse (← IO.FS.readFile "comparator.json")
+  unless !names.isEmpty && config == Lean.Json.mkObj [
+      ("challenge_module", .str "Challenge"), ("solution_module", .str "Solution"),
+      ("theorem_names", Lean.toJson names),
+      ("permitted_axioms", Lean.toJson #["propext", "Quot.sound", "Classical.choice"])] do
+    throw <| IO.userError "comparator.json must describe the challenge and its permitted axioms"
+  unless headers == (← statements (← IO.FS.readFile "Solution.lean")) do
+    throw <| IO.userError "Solution.lean and Challenge.lean must state the same theorems in order"
+  discard proofImports
+  return names
+
+private def checkTypes (names : Array String) : IO Unit := do
+  let (challenge,_) ← Lean.readModuleData ".lake/build/lib/lean/Challenge.olean"
+  let (solution,_) ← Lean.readModuleData ".lake/build/lib/lean/Solution.olean"
+  for name in names do
+    let some a := challenge.constants.find? (·.name == name.toName)
+      | throw <| IO.userError s!"Missing challenge {name}"
+    let some b := solution.constants.find? (·.name == name.toName)
+      | throw <| IO.userError s!"Missing solution {name}"
+    unless a.levelParams == b.levelParams && a.type.equal b.type do
+      throw <| IO.userError s!"Different compiled types for {name}"
+
+script checkChallenge do
+  let names ← checkSources
+  IO.println s!"Checked {names.size} challenge statements and proof imports"
+  return 0
+
 script cacheDeps do
   let names ← proofImports
   IO.println s!"Preparing {names.size} direct Mathlib imports"
@@ -54,7 +96,7 @@ script cacheDeps do
   child.wait
 
 script verify do
-  discard proofImports
+  let names ← checkSources
   for args in #[
       #["--rehash", "build", "+Challenge:olean"],
       #["--rehash", "build", "+Solution:olean", "+Derivations:olean", "+Limits:olean",
@@ -64,4 +106,5 @@ script verify do
     let child ← IO.Process.spawn {cmd := "lake", args}
     let code ← child.wait
     if code != 0 then return code
+    if args.contains "+Solution:olean" then checkTypes names
   return 0
