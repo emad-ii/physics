@@ -76,8 +76,6 @@ theorem polynomial {s : ℝ} {A : V} (g : Aᴴ * A = (s:ℂ) • (1:F)) :
       Matrix.fromBlocks_smul]
 
 open Polynomial (X C) in
-/-- A scalar Gram matrix determines the spectrum of the squared Hermitian block
-    for every pair of finite index types with at least as many rows as columns. -/
 private theorem block_square_charpoly {I J : Type} [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J] {A : Matrix J I ℂ} {t : ℂ}
     (g : Aᴴ * A = t • (1 : Matrix I I ℂ)) (le : Fintype.card I ≤ Fintype.card J) :

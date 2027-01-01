@@ -78,8 +78,6 @@ def Spectrum (S : M) : Prop :=
   let G := (skew S)ᴴ * skew S
   G.charpoly = X^51 * (X-1)^20 * (X-2)^10
 
-/-- The skew block construction duplicates each nonzero Gram eigenvalue.
-    The difference of the two dimensions contributes the extra zero roots. -/
 private theorem block_charpoly {I J : Type} [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J] (A : Matrix J I ℂ) (le : Fintype.card I ≤ Fintype.card J) :
     let K := Matrix.fromBlocks (0 : Matrix I I ℂ) (-Aᵀ) A (0 : Matrix J J ℂ)
