@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Topology.Order.AtTopBotIxx
 public import Physics.Cascade.Geometry
 public import Physics.Cascade.Mass
 public import Physics.Cascade.Pairing
@@ -12,7 +13,7 @@ namespace Physics
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
 open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
+open Single
 open Dynamics.SolutionLaw Equilibrium.Heat Equilibrium.ThermalTable MeasureTheory Filter
 open scoped ComplexOrder Topology
 set_option maxHeartbeats 2000000

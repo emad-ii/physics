@@ -8,7 +8,7 @@ public import Derivations.Dirac
 namespace Physics.SignedMass
 noncomputable section
 open Pairing EightBridge BeforeProjection Equilibrium.Round
-open Single hiding Output axis L
+open Single hiding axis L
 open scoped Kronecker Matrix ComplexOrder
 open FieldTheory.Vacuum.WeylBasis
 open FieldTheory.Scalar.RoundBasis FieldTheory.Scalar.RoundClosed

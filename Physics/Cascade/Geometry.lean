@@ -59,7 +59,7 @@ theorem geometryFacts : GeometryFacts determinedLaw := by
     · intro p
       exact ⟨p.1, fun r hr => (Physics.RealContinuation.fourEquation h r hr ⟨v,p.1⟩).mpr p⟩
     · rintro ⟨hv,ok⟩
-      let r := (CanonicalResponse.bivector,CanonicalVector.vector h)
+      let r := Physics.Uniform.witness h
       exact (Physics.RealContinuation.fourEquation h r (Physics.RealContinuation.canonicalMatched h) ⟨v,hv⟩).mp
         (ok r (Physics.RealContinuation.canonicalMatched h))
   · intro h

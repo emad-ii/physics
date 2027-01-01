@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Topology.Order.AtTopBotIxx
 public import Physics.Thermal.Boundary
 public import Physics.Thermal.Statistics
 
@@ -18,9 +17,9 @@ set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
 
 open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
+open Single
 open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
+open FrameBoost FrameBoost.Transport
 
 def TraceLaw (φ : St) : Prop := φ 1 = 1 ∧ ∀ x y, φ (x*y) = φ (y*x)
 
@@ -213,9 +212,9 @@ set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
 
 open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
+open Single
 open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
+open FrameBoost FrameBoost.Transport
 
 open Equilibrium.ThermalTable
 
@@ -284,127 +283,6 @@ theorem prob_any (e : ι ↪ Mode) (φ : St) (hn : φ 1 = 1) : Prob (table φ e)
 
 end
 end Equilibrium.Heat
-end
-
-section
-namespace Equilibrium.Heat
-noncomputable section
-open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
-open scoped ComplexOrder Topology
-open Filter
-local notation "A" => FieldAlgebra
-local notation "St" => State FieldAlgebra
-set_option maxHeartbeats 1300000
-set_option synthInstance.maxHeartbeats 150000
-
-open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
-open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
-
-open FieldTheory.Foundation Equilibrium.ThermalTable
-
-variable {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
-
-structure Consequences (z : Candidate) : Prop where
-  complete : ∀ w, w ∈ answers valid entails ↔ MU valid entails ∧ w = z
-  retention : ∀ h n p C g r, InferenceOpening.question valid entails h n p C g r ↔
-    ∃! a, comparison valid entails h n p C g r a
-  original : Equilibrium.answersTo (InferenceOpening.question valid entails) = {z.1}
-  flow : ∀ h α, HeatFlow (z.1 h).report.1 α ↔ α = (z.2 h).flow
-  states : ∀ h (b : Temp) φ, KMS (z.2 h).flow b.val φ ↔ φ = (z.2 h).family b
-  intrinsic : ∀ h w φ, Balanced (z.2 h).flow w φ ↔
-    ∃! b : Temp, w = boltzmann b.val ∧ φ = (z.2 h).family b
-  schedules : ∀ q : Mode → ℝ, (∀ i, 0 ≤ q i) → ∃! φ, Fits q φ
-  injection : ∀ h, Function.Injective (z.2 h).family
-  coldLimit : ∀ h x, Tendsto (fun b => (z.2 h).family b x) atTop
-    (𝓝 ((z.1 h).report.2.1 x))
-  hotLimit : ∀ h φ, TraceLaw φ ↔ ∀ x, Tendsto (fun b => (z.2 h).family b x) atBot (𝓝 (φ x))
-  uniqueTrace : ∃! φ, TraceLaw φ
-  fields : ∀ h (b : Temp) i, (z.2 h).family b (number i) = (fermi b.val i : ℂ)
-  measurement : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode),
-    (∀ n, IsStarProjection (block e n) ∧ block e n ≠ 0) ∧
-    (∀ m n, m ≠ n → block e m * block e n = 0) ∧ (∑ n, block e n) = 1 ∧
-    (∀ φ : St, φ 1 = 1 → Prob (table φ e))
-  finiteTables : ∀ h (b : Temp) {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode),
-    TableFacts b.val e (table ((z.2 h).family b) e)
-  extremes : ∀ h {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode) n,
-    ((z.1 h).report.2.1 (block e n) = if n = (fun _ => false) then 1 else 0) ∧
-    (∀ φ, TraceLaw φ → table φ e n = 1 / (2:ℝ)^Fintype.card ι)
-  zeroth : ∀ i b d s, 0 < s →
-    ((1-s)*fermi b i + s*fermi d i = fermi b i ↔ b = d)
-  exchange : ∀ {ι : Type} [Fintype ι] s (E : ι → ℝ) J,
-    (left (swapMix s J) = mix s (left J) (right J) ∧
-     right (swapMix s J) = mix s (right J) (left J)) ∧
-     energy E (left (swapMix s J)) + energy E (right (swapMix s J)) =
-       energy E (left J) + energy E (right J)
-  finiteWarm : ∀ i p, 0 ≤ p → ∀ l, l ≠ [] → 0 < after i p l
-  composition : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] b (E : ι → ℝ) (F : κ → ℝ) i j,
-    gibbs b (fun x : ι × κ => E x.1 + F x.2) (i,j) = gibbs b E i * gibbs b F j
-  update : ∀ {ι κ δ : Type} [Fintype ι] [Fintype κ] [Nonempty κ] [Fintype δ]
-    (r : κ ↪ ι) g l, Full g → (∀ j, 0 < l j) → ∀ (u : δ ↪ κ) w,
-    posterior (posterior g r l) u w = posterior g (u.trans r) (fun j => l (u j)*w j)
-
-private theorem conclusions (mu : MU valid entails) :
-    Consequences valid entails fixedLaw where
-  complete := exact_class valid entails
-  retention := Equilibrium.Heat.unchanged valid entails
-  original := InferenceOpening.determination valid entails mu
-  flow := fun h => flow_iff ((Equilibrium.complete h Equilibrium.answer).mpr rfl).1
-  states := fun _ b => kms_iff b.property
-  intrinsic := by
-    intro h w φ
-    change Balanced fieldEvolution w φ ↔
-      ∃! b : Temp, w = boltzmann b.val ∧ φ = state b.val
-    rw [classify]
-    constructor
-    · rintro ⟨b,⟨hb,hb'⟩,one⟩
-      exact ⟨⟨b,hb⟩,hb',fun c hc => Subtype.ext (one _ ⟨c.property,hc⟩)⟩
-    · rintro ⟨b,hb,one⟩
-      exact ⟨b.val,⟨b.property,hb⟩,fun c hc => congrArg Subtype.val (one ⟨c,hc.1⟩ hc.2)⟩
-  schedules := schedule
-  injection := fun _ _ _ e => Subtype.ext (many e)
-  coldLimit := fun _ => cold_end
-  hotLimit := by
-    intro h φ
-    rw [endpoint]
-    apply forall_congr'
-    intro x
-    exact (tendsto_comp_coe_Ioi_atBot (a := (0:ℝ)) (f := fun b => state b x)
-      (l := 𝓝 (φ x))).symm
-  uniqueTrace := ⟨state 0,(trace_iff _).mpr rfl,fun φ => (trace_iff φ).mp⟩
-  fields := fun _ b => occupation b.val
-  measurement := fun e => ⟨fun n => ⟨block_proj e n,block_nonzero e n⟩,
-    fun _ _ hn => disjoint e hn,exhaustive e,prob_any e⟩
-  finiteTables := by
-    intro _ b _ _ _ e
-    exact table_facts e b
-  extremes := by
-    intro h ι _ _ e n
-    refine ⟨cold_block e n,fun φ hp => ?_⟩
-    rw [(trace_iff φ).mp hp,uniform]
-  zeroth := same_gap
-  exchange := fun s E J => ⟨ThermalTable.exchange s J,balance_joint s E J⟩
-  finiteWarm := fun i _ hp l => (finite_contact i hp l).2
-  composition := product_law
-  update := fun r _ _ hg hl => successive r hg hl
-
-end
-end Equilibrium.Heat
-
-namespace Equilibrium
-open FieldTheory.Foundation Heat
-
-theorem thermalDetermination {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
-    (mu : MU valid entails) :
-    Heat.answers valid entails = {Heat.fixedLaw} ∧
-      Heat.Consequences valid entails Heat.fixedLaw := by
-  refine ⟨?_,Heat.conclusions valid entails mu⟩
-  ext z
-  rw [Heat.exact_class, and_iff_right mu]
-  exact Iff.rfl
-
-end Equilibrium
 end
 
 section

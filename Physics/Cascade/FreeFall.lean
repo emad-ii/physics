@@ -10,7 +10,7 @@ public import Physics.Cascade.Geometry
 namespace Physics.FreeFall
 noncomputable section
 open Set Filter Topology Complex
-open Single hiding Report
+open Single
 open scoped Real RealInnerProductSpace
 
 def W (H : ℝ) (τ : ℂ) : ℂ := -((H:ℂ)^2 / (16*(π:ℂ)^2)) / sinh (H*τ/2)^2

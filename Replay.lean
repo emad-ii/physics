@@ -35,6 +35,22 @@ def comparisonRoots : Array Name := #[
     `Physics.Comparison.run_iff, `Physics.Comparison.complete, `Physics.Comparison.presents_at,
     `Physics.Comparison.models_iff, `Physics.Comparison.positive_iff]
 
+def distinctionRoots : Array Name := #[
+    `Physics.SoundDistinction.whole, `Physics.SoundDistinction.four, `Physics.SoundDistinction.time,
+    `Physics.SoundDistinction.operator_iff, `Physics.Mutual.product, `Physics.MetricCore.upToSign,
+    `Physics.SingleReading.offsets, `Physics.SingleReading.zero_iff, `Physics.SingleReading.rigid,
+    `Physics.Mutual.unique_candidate, `Physics.Mutual.inference, `Physics.OwnPlanes.lock,
+    `Physics.OwnPlanes.uniform_iff, `Physics.OwnPlanes.direction, `Physics.Temperature.factorized,
+    `Physics.Temperature.calibrated]
+
+def directRoots : Array Name := #[
+    `Physics.Direct.complete, `Physics.Direct.inference, `Physics.Direct.temperature,
+    `Physics.Direct.no_finite, `Physics.OwnPlanes.change_iff, `Physics.Direct.row_iff,
+    `Physics.Direct.row_report, `Physics.Direct.models,
+    `Physics.Direct.oneLaw, `Physics.Direct.challenge, `Physics.ThermalClosure.classification,
+    `Physics.OwnPlanes.repeated, `Physics.Recovery.complete, `Physics.Recovery.original,
+    `Physics.Recovery.returned, `Physics.Recovery.consequences]
+
 def cascadeRoots : Array Name := #[
     `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw]
 
@@ -209,8 +225,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 105 do
-    throw <| IO.userError s!"expected 105 proof modules, found {modules.size}"
+  unless modules.size == 104 do
+    throw <| IO.userError s!"expected 104 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -300,7 +316,7 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`geometry, `gauge, `families, `turns, `spin, `solutions, `car, `generator, `spectrum,
       `realized, `parity, `period, `least, `fields, `scalar, `zeroth, `differential, `finiteTables, `finiteWarm]
   let _ ← stats env owners "full cubes" #[direct]
-    #[`Foundation.Root.Consequence.MU, `Physics.physicalModels, `Equilibrium.Heat.answers]
+    #[`Foundation.Root.Consequence.MU, `Physics.physicalModels]
   let evidence := owners.keysArray.filter fun n =>
     #[`Physics.Entailment.chain, `Physics.physical_iff].contains (privateToUserName n)
   unless evidence.size == 2 do throw <| IO.userError "missing uniqueness proofs"
@@ -323,7 +339,7 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       `Equilibrium.answer, `Single.ground, `Equilibrium.Heat.resolved, `Dynamics.SolutionLaw.weyl,
       `Observables.massiveCovariances, `Single.standard, `InferenceOpening.matchesScores,
       `InferenceOpening.score, `FieldTheory.Cartan.FourDimensions.Admissible]
-  let opening := #[`Equilibrium.Context.attainable_iff, `Equilibrium.Context.all_of_mu,
+  let opening := #[`Physics.SoundDistinction.whole, `Equilibrium.Context.attainable_iff, `Equilibrium.Context.all_of_mu,
     `Equilibrium.Context.mu_of_true, `Equilibrium.Context.everyPattern,
     `Equilibrium.Context.bridge_mu, `Equilibrium.Context.bridge_flags]
   for n in opening do
@@ -335,6 +351,41 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     | throw <| IO.userError "missing cascade proof of oneLaw"
   unless directLaw.levelParams == cascadeLaw.levelParams && directLaw.type.equal cascadeLaw.type do
     throw <| IO.userError "the two proofs of oneLaw have different statements"
+  let some (.thmInfo c) := env.find? `Physics.Direct.challenge
+    | throw <| IO.userError "missing proof by sound distinction"
+  unless directLaw.levelParams == c.levelParams && directLaw.type.equal c.type do
+    throw <| IO.userError "different statement for the proof by sound distinction"
+  let avoid := #[`Physics.oneLaw, `Physics.Cascade.oneLaw, `Physics.exact_answer, `Physics.Comparison.complete,
+    `Physics.Comparison.run, `Physics.Entailment.run, `Physics.Meeting.lift,
+    `Physics.builds, `Physics.Trial, `Physics.values, `Physics.pair]
+  let independent := avoid ++ #[`Foundation.Root.Consequence.MU, `Physics.scored, `InferenceOpening.matchesScores]
+  let _ ← stats env owners "finite comparison" #[`Physics.Mutual.candidate]
+    (independent ++ #[`Single.ground, `Single.standard, `Equilibrium.Heat.resolved,
+      `FieldTheory.Foundation.thetaMatrix, `Palomar.Planar.mirror, `Physics.Mutual.uniform5,
+      `Physics.ThermalClosure.probePower, `Physics.ThermalClosure.invisible])
+  let _ ← stats env owners "law inputs" #[`Physics.Direct.fitsLaw]
+    (independent ++ #[`Physics.determinedLaw, `Single.ground, `Single.standard, `Equilibrium.Heat.resolved,
+      `FieldTheory.Foundation.thetaMatrix, `Palomar.Planar.mirror, `Single.ScalarTest, `Physics.Mutual.uniform5,
+      `Physics.ThermalClosure.probePower, `Physics.ThermalClosure.invisible, `Physics.PlaneWeights.hotTable])
+  let route ← stats env owners "determination by sound distinction" #[`Physics.Direct.complete] independent
+  for n in #[`Physics.SoundDistinction.four, `Physics.SoundDistinction.operator_iff, `Physics.SoundDistinction.time,
+      `Physics.OwnPlanes.lock, `Physics.Mutual.product, `Physics.SingleReading.rigid, `Physics.MetricCore.upToSign, `Equilibrium.Heat.extends_iff] do
+    unless route.contains n do throw <| IO.userError s!"missing comparison {n}"
+  let heat ← stats env owners "required temperature" #[`Physics.Direct.temperature] independent
+  for n in #[`Physics.Temperature.factorized, `Physics.Temperature.forces,
+      `Physics.OwnPlanes.direction, `Physics.Direct.atParameter_iff] do
+    unless heat.contains n do throw <| IO.userError s!"missing temperature proof {n}"
+  let recovery ← stats env owners "all widths" #[`Physics.Recovery.complete]
+    #[`Physics.scored, `Physics.Comparison.complete, `Physics.Entailment.run]
+  for n in #[`Physics.Direct.complete, `Physics.OwnPlanes.direction, `Physics.OwnPlanes.visible_iff,
+      `Physics.ThermalClosure.classification, `Physics.ThermalClosure.everyReading] do
+    unless recovery.contains n do throw <| IO.userError s!"missing common profile {n}"
+  let result ← stats env owners "challenge by sound distinction" #[`Physics.Direct.challenge]
+    (avoid ++ #[`Physics.cube, `Physics.scored, `Physics.projected, `Physics.each_pair, `Physics.has_row, `Physics.raw])
+  for n in #[`Physics.Direct.complete, `Palomar.models_iff, `Physics.Direct.row_iff, `Physics.Direct.row_report,
+      `Physics.Direct.internal, `Physics.Direct.models, `Physics.Direct.oneLaw, `Equilibrium.Context.scored,
+      `Physics.eq_of_coverage] do
+    unless result.contains n do throw <| IO.userError s!"missing link {n}"
   unless owners[`Physics.oneLaw]? == some `Solution do throw <| IO.userError "unexpected oneLaw owner"
   let inputs ← stats env owners "challenge inputs"
     #[`Palomar.Candidate, `Palomar.physicalModels] #[`Palomar.Consequence.MU, `Physics.commonLaw]
@@ -361,7 +412,7 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
     (conclusions ++ #[`Palomar.oneLaw_iff, `Physics.exact_answer, `Physics.raw_answer,
-      `Equilibrium.Heat.exact_class])
+      `Equilibrium.Context.case_iff, `Physics.Direct.complete, `Physics.Direct.challenge, `Physics.Recovery.complete])
   for n in #[`Palomar.field_pair_eq, `Palomar.models_iff, `Physics.Comparison.step_iff,
              `Physics.Comparison.complete, `Physics.Comparison.models_iff, `Physics.eq_of_coverage,
              `Physics.Comparison.presents_at, `Physics.Comparison.positive_iff,
@@ -375,11 +426,11 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let all ← stats env owners "determination and limits" roots
   let _ ← stats env owners "native common law" #[`Physics.commonLaw] #[`Physics.determination]
   unless main.contains `Physics.commonLaw do throw <| IO.userError "determination bypasses commonLaw"
-  for n in derivedRoots ++ gaugeRoots do
+  for n in derivedRoots ++ gaugeRoots ++ distinctionRoots do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected derived theorem {n}"
     let some owner := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
     unless (`Derivations).isPrefixOf owner do throw <| IO.userError s!"unexpected owner of {n}"
-  for n in cascadeRoots ++ scopeRoots ++ equations do
+  for n in cascadeRoots ++ directRoots ++ scopeRoots ++ equations do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
     unless owners[n]? == some `Cascade do throw <| IO.userError s!"unexpected owner of {n}"
   unless results.size == 41 && results.toList.eraseDups.length == 41 && results.all (fun row => !row.isEmpty) do
@@ -493,7 +544,7 @@ def verify (inventory : Bool) : IO Unit := do
     return
   let selected ← closure env owners.keysArray
   let tests := #[`Physics.oneLaw, `Palomar.oneLaw_iff, `Physics.physical] ++ roots ++
-    challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
+    challengeStages ++ comparisonRoots ++ distinctionRoots ++ directRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
     equations ++ derivedRoots ++ results.flatten
   replayChecked selected tests.toList.eraseDups.toArray
 

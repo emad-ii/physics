@@ -7,7 +7,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.FunProp
 public import Mathlib.Tactic.Ring
 public import Physics.Cartan.Equivariance
-public import Physics.Cartan.Response
 public import Physics.Frame.Planes
 
 @[expose] public section
@@ -449,13 +448,6 @@ structure Admissible (H : ℝ) (B : RawBiv) (V : RawVec) : Prop where
     (∀ a i j d, bianchiRow K a i j d = 0) ∧
     ∃ s a, VectorContraction.rawVolume (restrictVec V) K s a ≠ 0
   calibrated : CalibratedAxes V H
-
-theorem canonical (H : ℝ) :
-    Admissible H CanonicalResponse.bivector (CanonicalVector.vector H) :=
-  ⟨CanonicalResponse.bivector_natural, CanonicalVector.vector_natural H,
-    CanonicalResponse.bivector_proper, CanonicalVector.vector_proper H,
-    CanonicalResponse.bivector_detects, CanonicalVector.vector_nonzero H,
-    CanonicalVector.vector_calibrated H⟩
 
 theorem common_einstein (H : ℝ) (B : RawBiv) (V : RawVec) (h : Admissible H B V)
     (E : FieldVacuum.Frame) (Γ : FieldVacuum.Connection) {U : Set FieldVacuum.Point}

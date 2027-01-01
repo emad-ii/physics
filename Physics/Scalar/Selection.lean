@@ -327,36 +327,6 @@ section
 namespace Observables
 universe u v w z
 
-def compatible
-    {A : Type u} {B : Type v} {C : Type w} {D : Type z}
-    (r : A → Prop) (s : A → B → Prop)
-    (g : A → B → C → Prop) (q : A → B → C → D → Prop) :
-    Set (A × B × C × D) :=
-  { x | let (a, b, c, d) := x
-        r a ∧ s a b ∧ g a b c ∧ q a b c d }
-
-theorem exactCascade
-    {A : Type u} {B : Type v} {C : Type w} {D : Type z}
-    {r r' : A → Prop} {s s' : A → B → Prop}
-    {g g' : A → B → C → Prop} {q q' : A → B → C → D → Prop}
-    (hr : ∀ a, r a ↔ r' a)
-    (hs : ∀ a b, r' a → (s a b ↔ s' a b))
-    (hg : ∀ a b c, r' a → s' a b → (g a b c ↔ g' a b c))
-    (hq : ∀ a b c d, r' a → s' a b → g' a b c → (q a b c d ↔ q' a b c d)) :
-    compatible r s g q = compatible r' s' g' q' := by
-  ext ⟨a, b, c, d⟩
-  change (r a ∧ s a b ∧ g a b c ∧ q a b c d) ↔
-    (r' a ∧ s' a b ∧ g' a b c ∧ q' a b c d)
-  constructor
-  · rintro ⟨ra, sb, gc, qd⟩
-    have ra' := (hr a).mp ra
-    have sb' := (hs a b ra').mp sb
-    have gc' := (hg a b c ra' sb').mp gc
-    exact ⟨ra', sb', gc', (hq a b c d ra' sb' gc').mp qd⟩
-  · rintro ⟨ra, sb, gc, qd⟩
-    exact ⟨(hr a).mpr ra, (hs a b ra).mpr sb,
-      (hg a b c ra sb).mpr gc, (hq a b c d ra sb gc).mpr qd⟩
-
 open FieldTheory.Scalar.ReflectedCasimir FieldTheory.Scalar.ReflectedAdjoint
   FieldTheory.Scalar.ReflectedLieAction FieldTheory.Scalar.NorthDensity FieldTheory.Scalar.RoundParity
   FieldTheory.RealForm in
