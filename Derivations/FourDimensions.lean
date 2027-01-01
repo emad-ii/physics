@@ -4,14 +4,22 @@ public import Physics.Cascade.Equations
 
 @[expose] public section
 
+/-! The dimension comparison with one definition for every dimension. `Single.Dimension` specifies
+fields and responses separately in two, three, four and higher dimensions. Here the definition used
+in four dimensions is written for every D = n + 1. It singles out four at every real scale.
+From five dimensions on, the responses quadratic in curvature exclude the rest. -/
 open FieldTheory.Cartan FieldTheory.Cartan.Naturality Single.Dimension
 open scoped ContDiff
 noncomputable section
 namespace Physics.Uniform
 
+/-! ## One class of responses for every dimension D = n + 1
+`n` is the number of slots of the (D-1)-form. Every definition below is the four-dimensional one
+with `Fin 4` replaced by `Fin (n+1)` and `Fin 3` by `Fin n`. -/
 variable {n : ℕ}
 abbrev Pt (n : ℕ) := Fin (n+1) → ℝ
 abbrev Joint (n : ℕ) := Fin (n+1) ⊕ (Fin (n+1) × Fin (n+1)) → ℝ
+/-- frame one-forms, torsion two-forms and curvature two-forms on n slots -/
 abbrev Datum (n : ℕ) := Input (Fin n) (Pt n) (Joint n)
 abbrev Biv (n : ℕ) := Fin (n+1) → Fin (n+1) → Datum n → ℝ
 abbrev Vec (n : ℕ) := Fin (n+1) → Datum n → ℝ
@@ -22,6 +30,7 @@ def sg (a : Fin (n+1)) : ℝ := if a = 0 then -1 else 1
 def gm (a b : Fin (n+1)) : ℝ := if a = b then sg a else 0
 def const (c : ℝ) : Cur n := fun a b i j => c * (gm a i * gm b j - gm a j * gm b i)
 
+/-- The value is an alternating n-form in the slots: it commutes with pullback. -/
 def Natural (F : Datum n → ℝ) : Prop :=
   ∀ d : Input (Option (Fin n)) (Pt n) (Joint n), (∀ i, d.two i i = 0) →
     (∀ i j, d.two i j = -d.two j i) →
@@ -35,10 +44,13 @@ def move (M : Fin (n+1) → Fin (n+1) → ℝ) (d : Datum n) : Datum n :=
    fun k l => Sum.elim (fun a => ∑ i, M a i * d.two k l (.inl i))
      (fun a => ∑ i, ∑ j, (M a.1 i * M a.2 j) * d.two k l (.inr (i,j)))⟩
 
+/-- The frame, a torsion and a curvature read on the frame axes e. -/
 def datum (T : Tor n) (R : Cur n) (e : Fin n → Fin (n+1)) : Datum n :=
   ⟨fun k => Pi.single (e k) 1, fun p q => Sum.elim (fun c => T c (e p) (e q))
     (fun b => sg b.1 * sg b.2 * R b.1 b.2 (e p) (e q))⟩
 
+/-- The admissible responses at scale H, written once for every n: a two-index form B that detects
+torsion, and a vector form V that reads some curvature and vanishes at constant curvature H². -/
 structure Admissible (H : ℝ) (B : Biv n) (V : Vec n) : Prop where
   bivector_natural : ∀ a b, Natural (B a b)
   vector_natural : ∀ a, Natural (V a)
@@ -53,6 +65,7 @@ structure Admissible (H : ℝ) (B : Biv n) (V : Vec n) : Prop where
     ∃ e a, V a (datum 0 K e) ≠ V a (datum 0 0 e)
   calibrated : ∀ e a, V a (datum 0 (const (H^2)) e) = 0
 
+/-! Fields: a moving frame and a connection on an open set of ℝ^(n+1). -/
 structure Patch (n : ℕ) where
   E : Pt n → (Pt n ≃L[ℝ] Pt n)
   Γ : Pt n → Tor n
@@ -72,6 +85,9 @@ def regular (v : Patch n) : Prop :=
   (∀ x ∈ v.U, ∀ i, ContDiffAt ℝ 2 (ax v.E i) x) ∧
   (∀ x ∈ v.U, DifferentiableAt ℝ (fun y => (v.E y).symm.toContinuousLinearMap) x)
 
+/-- The comparison in dimension n + 1 for an arbitrary class C of responses. In vacuum both
+forms vanish on every list of frame axes. A field counts as curved when its curvature
+at some point is not a multiple of the constant-curvature form. -/
 def compare (n : ℕ) (C : Biv n × Vec n → Prop) : Comparison where
   Response := Biv n × Vec n
   Field := {v : Patch n // regular v}
@@ -83,10 +99,12 @@ def compare (n : ℕ) (C : Biv n × Vec n → Prop) : Comparison where
 
 def uniform (n : ℕ) (H : ℝ) : Comparison := compare n fun r => Admissible H r.1 r.2
 
+/-! ## Dimension four -/
 open Physics.RealContinuation FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 def patchEquiv : Patch 3 ≃ Single.Patch := ⟨fun v => ⟨v.E,v.Γ,v.U⟩, fun v => ⟨v.E,v.Γ,v.U⟩, fun _ => rfl, fun _ => rfl⟩
 open FieldTheory.Cartan.Contractions
 
+/-- Reading an alternating form on all frame axes. -/
 theorem read {F : Datum n → ℝ} (nF : Natural F) (T : Tor n) (R : Cur n)
     (ts : ∀ a i j, T a i j = -T a j i) (rs : ∀ a b i j, R a b i j = -R a b j i) :
     ∃ A : (Carrier (Fin n)) [⋀^(Fin n)]→ₗ[ℝ] ℝ, ∀ e,
@@ -220,6 +238,7 @@ theorem vacuumFour (H : ℝ) (C) (r : Biv 3 × Vec 3) (hr : Admissible H r.1 r.2
     · obtain ⟨A,hA⟩ := read (hr.vector_natural a) _ _ ts rs
       exact (volumes _ A hA).mp (fun s => congrFun (congrFun k s) a) e
 
+/-- `Pass` holds in dimension four for every nonempty class of admissible responses, at every H. -/
 theorem four_pass (H : ℝ) (C : Biv 3 × Vec 3 → Prop) (live : ∃ r, C r)
     (sub : ∀ r, C r → Admissible H r.1 r.2) : Pass (compare 3 C) := by
   obtain ⟨⟨r,hr⟩,_,v,⟨x,hx,no⟩,ok⟩ := (dimensionCriterion H 2).mpr rfl
@@ -229,6 +248,8 @@ theorem four_pass (H : ℝ) (C : Biv 3 × Vec 3 → Prop) (live : ∃ r, C r)
     fun W h => (vacuumFour H C W (sub W h) _).mpr e⟩
   rw [← FieldVacuum.curvature_congr v.val.E e.1.1 e.2.1 hx]; exact q
 
+/-- The uniform class at n = 3 is the one already used at D = 4: same responses, same regular
+fields, same vacuum relation and same curved vacuum fields. -/
 theorem uniform_four (H : ℝ) (r : Biv 3 × Vec 3) (v : (uniform 3 H).Field) :
     ((uniform 3 H).admissible r ↔ (fourDimensional H).admissible r) ∧
     ((uniform 3 H).admissible r → ((uniform 3 H).vacuum r v ↔
@@ -243,28 +264,38 @@ theorem uniform_four (H : ℝ) (r : Biv 3 × Vec 3) (v : (uniform 3 H).Field) :
   have q := FieldVacuum.curvature_congr v.val.E g.1.1 g.2.1 hx
   exact not_congr ⟨fun e => q.symm.trans e,fun e => q.trans e⟩
 
+/-! ## Explicit responses for every number of slots -/
 section Explicit
 open HigherDimensionWitness HigherNaturality HigherTorsionDetection
 variable (n) in
+/-- frame labels as rows of the determinant -/
 def lab : Fin (n+1) ≃ Option (Fin n) := finSuccEquiv n
 def int (u : Pt n) : IntVec (Fin n) := fun p => u ((lab n).symm p)
 
+/-- the test axis a and the n frame forms -/
 def rows (a : Fin (n+1)) (d : Datum n) : IntBiv (Fin n) :=
   Matrix.of fun p => p.elim (unitRow (lab n a)) fun i => int (d.one i)
+/-- the skew part of the curvature two-forms minus H² times the frame wedge -/
 def shifted (H : ℝ) (a : Fin (n+1)) (d : Datum n) : Fin n → Fin n → IntBiv (Fin n) := fun i j =>
   Matrix.of (fun p q => (d.two i j (.inr ((lab n).symm p,(lab n).symm q)) -
     d.two i j (.inr ((lab n).symm q,(lab n).symm p)))/2) - H^2 • coframeWedge (rows a d) (rows a d) i j
 
+/-- one torsion factor -/
 def tors (i j : Fin n) : Biv n := fun a b d =>
   torsionChannel (rows a d) (unitRow (lab n b)) (fun p q => int fun c => d.two p q (.inl c)) i j
+/-- one curvature factor -/
 def lin (H : ℝ) (i j : Fin n) : Vec n := fun a d => firstChannel (rows a d) (shifted H a d) i j
+/-- two curvature factors, on four slots -/
 def quad (H : ℝ) (i j k l : Fin n) : Vec n := fun a d => secondChannel (rows a d) (shifted H a d) i j k l
 
+/-- The explicit responses: curvature linearly, and with a quadratic term whenever four distinct
+slots exist. The same formula applies for all n. -/
 def Explicit (H : ℝ) (r : Biv n × Vec n) : Prop :=
   (∃ i j, i ≠ j ∧ r = (tors i j, lin H i j)) ∨
   ∃ i j k l, i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l ∧ k ≠ l ∧
     r = (tors i j, lin H i j - quad H i j k l)
 
+/-! Values on constant curvature. -/
 theorem raise (b i : Fin (n+1)) : sg b * gm b i = (Pi.single i 1 : Pt n) b := by
   unfold gm sg
   by_cases h : b = i
@@ -308,6 +339,7 @@ theorem tors_zero (i j : Fin n) (a b R e) : tors i j a b (datum 0 R e) = 0 := by
   unfold tors; rw [z]
   simp [torsionChannel, firstChannel, contractPair, wedge]
 end Explicit
+/-! ## A frame of constant curvature k² with zero torsion, in every dimension and for every k -/
 def speed (k : ℝ) (x : Pt n) : ℝ := 1 + k * x 0
 def cE (k : ℝ) (x : Pt n) : Pt n ≃L[ℝ] Pt n :=
   if h : speed k x ≠ 0 then ContinuousLinearEquiv.smulLeft (Units.mk0 _ h) else ContinuousLinearEquiv.refl ℝ _
@@ -436,6 +468,7 @@ theorem curvature_left (v : Patch n) (h : regular v) {x} (hx : x ∈ v.U) :
   · ring
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [r j b k, r i b k, r i k a, r j k a, r k b a]; ring
+/-! ## Dimensions one, two and three: curvature is constant -/
 theorem small_const (hn : n ≤ 1) (R : Cur n) (l : ∀ a b i j, R a b i j = -R b a i j)
     (r : ∀ a b i j, R a b i j = -R a b j i) : ∃ c, R = const c := by
   have dl (a i j) : R a a i j = 0 := by linarith [l a a i j]
@@ -522,6 +555,9 @@ theorem lin_two (H : ℝ) (T : Tor 2) (R : Cur 2) (rs : ∀ a b i j, R a b i j =
     | (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]; rw [ls, cl]; first | rw [e12] | rw [e20] | rw [e01])
 end Three
 
+/-! ## Four is the only dimension -/
+/-- Up to dimension three: whatever responses are compared, as long as one linear response is among
+them in dimension three, no common solution is curved. -/
 theorem below (H : ℝ) (hn : n < 3) (C : Biv n × Vec n → Prop) (has : ∀ r, Explicit H r → C r) :
     ¬ Pass (compare n C) := by
   rintro ⟨_,_,v,⟨x,hx,no⟩,ok⟩
@@ -533,6 +569,8 @@ theorem below (H : ℝ) (hn : n < 3) (C : Biv n × Vec n → Prop) (has : ∀ r,
   · exact no _ (lin_two H _ _ r l (show (0:Fin 2) ≠ 1 by decide) fun e a =>
       (ok _ (has _ (.inl ⟨0,1,by decide,rfl⟩)) x hx e).2 a)
 
+/-- From dimension five on, a response linear in curvature and one with a quadratic term have
+different vacuum sets, for every H. -/
 theorem disagree (H : ℝ) {i j k l : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k)
     (hjl : j ≠ l) (hkl : k ≠ l) (C : Biv n × Vec n → Prop) :
     ∃ v, (compare n C).vacuum (tors i j, lin H i j - quad H i j k l) v ∧
@@ -564,6 +602,8 @@ theorem above (H : ℝ) (hn : 3 < n) (C : Biv n × Vec n → Prop) (has : ∀ r,
   exact fun c => no ((c _ _ (has _ (.inr ⟨i,j,k,l,hij,hik,hil,hjk,hjl,hkl,rfl⟩))
     (has _ (.inl ⟨i,j,hij,rfl⟩)) v).mp yes)
 
+/-- The uniform comparison singles out four. C may be any class of
+responses that contains the explicit ones and, in dimension four, consists of admissible ones. -/
 theorem only_four (H : ℝ) (n : ℕ) (C : Biv n × Vec n → Prop) (has : ∀ r, Explicit H r → C r)
     (sub : n + 1 = 4 → ∀ r, C r → Admissible H r.1 r.2) : Pass (compare n C) ↔ n + 1 = 4 := by
   rcases lt_trichotomy n 3 with h | rfl | h
@@ -571,6 +611,7 @@ theorem only_four (H : ℝ) (n : ℕ) (C : Biv n × Vec n → Prop) (has : ∀ r
   · exact ⟨fun _ => rfl,fun _ => four_pass H C ⟨_,has _ (.inl ⟨0,1,by decide,rfl⟩)⟩ (sub rfl)⟩
   · exact ⟨fun p => (above H h C has p.2.1).elim,fun e => by omega⟩
 
+/-! ## The explicit responses are admissible for every number of slots -/
 section Members
 open HigherDimensionWitness HigherNaturality HigherTorsionDetection
 variable (n) in
@@ -628,6 +669,7 @@ theorem natural_tors {i j : Fin n} (h : i ≠ j) (a b) : Natural (tors i j a b) 
   simp only [LinearMap.compr₂_apply, bil_apply]
   rfl
 
+/-! The proper Lorentz action. -/
 open scoped Matrix
 def act (M : Fin (n+1) → Fin (n+1) → ℝ) : IntBiv (Fin n) :=
   (Matrix.of M)ᵀ.submatrix (lab n).symm (lab n).symm
@@ -659,6 +701,7 @@ theorem act_row (M : Fin (n+1) → Fin (n+1) → ℝ) (a : Fin (n+1)) :
     unitRow (lab n a) ᵥ* act M = fun q => M ((lab n).symm q) a := by
   funext q
   simp [unitRow, act, Matrix.vecMul]
+/-- moving the data and the probe together multiplies the rows by one matrix -/
 theorem act_rows (M : Fin (n+1) → Fin (n+1) → ℝ) (a : Fin (n+1)) (d : Datum n) :
     (rows a (move M d)).updateRow none (fun q => M ((lab n).symm q) a) = rows a d * act M := by
   ext p q
@@ -683,6 +726,7 @@ theorem shifted_skew (H : ℝ) (a : Fin (n+1)) (d : Datum n) (i j p q) : shifted
     Matrix.smul_apply, wedge, Matrix.of_apply, smul_eq_mul]
   ring
 
+/-! The channels are linear in the probe row. -/
 def detL (Y : IntBiv (Fin n)) : IntVec (Fin n) →ₗ[ℝ] ℝ :=
   (Matrix.detRowAlternating (n := Option (Fin n)) (R := ℝ)).toMultilinearMap.toLinearMap Y none
 theorem detL_apply (Y : IntBiv (Fin n)) (u) : detL Y u = (Y.updateRow none u).det := rfl
@@ -806,6 +850,7 @@ theorem const_facts (c : ℝ) : (∀ a b i j, const (n:=n) c a b i j = -const c 
 
 theorem const_nil : const (n:=n) 0 = 0 := by funext a b i j; simp [const]
 
+/-- Every explicit response is admissible, in every dimension. -/
 theorem explicit_admissible (H : ℝ) (r : Biv n × Vec n) (hr : Explicit H r) : Admissible H r.1 r.2 := by
   have base {i j : Fin n} (h : i ≠ j) : 2 ≤ n := by
     have := i.isLt; have := j.isLt
@@ -849,9 +894,12 @@ theorem explicit_admissible (H : ℝ) (r : Biv n × Vec n) (hr : Explicit H r) :
       rw [lin_const H _ _ _ _ hij, quad_const H _ _ _ _ hij hik hil hjk hjl hkl]; ring
 end Members
 
+/-! ## Consequences -/
+/-- The same conditions on responses in every dimension single out four. -/
 theorem uniform_only_four (H : ℝ) (n : ℕ) : Pass (uniform n H) ↔ n + 1 = 4 :=
   only_four H n _ (explicit_admissible H) fun _ _ h => h
 
+/-- For the class of the explicit responses alone, four is again the only dimension. -/
 theorem explicit_only_four (H : ℝ) (n : ℕ) : Pass (compare n (Explicit H)) ↔ n + 1 = 4 :=
   only_four H n _ (fun _ h => h) fun _ => explicit_admissible H
 end Physics.Uniform

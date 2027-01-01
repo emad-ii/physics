@@ -4,6 +4,7 @@ public import Physics.Inference.Records
 
 @[expose] public section
 
+/-! ## Recovering the score from the symmetry of yes/no answers and a pairing -/
 namespace Physics.Score
 noncomputable section
 open Dynamics.OneStructure Dynamics.Opening BinaryComparison FieldTheory.Foundation
@@ -13,6 +14,7 @@ local notation "I" => Fin (d+3)
 local notation "V" => (I → ℝ)
 local notation "W" => (I → Bool)
 
+/-- Weights that sum to one and are invariant under reversing any set of answers. -/
 def Balanced (w : W → ℝ) : Prop :=
   (∑ f, w f) = 1 ∧ ∀ mask f : W, w (fun i => xor (mask i) (f i)) = w f
 
@@ -22,6 +24,8 @@ def cost (w : W → ℝ) (loss : ℝ → ℝ) (x : V) :=
 def shifted (w : W → ℝ) (loss : ℝ → ℝ) (c : ℝ) (x : V) (i : I) :=
   cost w loss ((fun j => x j + c) - label i)
 
+/-- A real symmetric pairing represents the costs of displacements.
+The unit fixes the scale. The common translation is unknown. -/
 def Matches (p : M d × M d) (w : W → ℝ) (loss : ℝ → ℝ) (c : ℝ) : Prop :=
   Balanced w ∧ loss 1 + loss (-1) = 2 ∧
   (∃ B : V → V → ℝ, (∀ x y, B x y = B y x) ∧

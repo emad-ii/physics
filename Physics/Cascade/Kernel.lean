@@ -13,6 +13,7 @@ set_option synthInstance.maxSize 1024
 def orderedForm (i j : Fin 3) : Matrix Addr Addr ℂ :=
   fun u v => contraction i j (vertex i j u) (vertex i j v)
 
+/-- The two leaves of each star have a common coordinate after sign normalization. -/
 def anchor : Addr → Option Addr
   | .inl _ => none
   | .inr (.inl ((0,2),l)) => some (.inr (.inl ((2,0),l)))
@@ -21,6 +22,8 @@ def anchor : Addr → Option Addr
 
 def keep (f : Addr → ℂ) (u : Addr) : ℂ := (anchor u).elim 0 f
 
+/-- Take the 46 isolated vertices and one leaf of each of the five stars,
+in the same order as the transported list of roots. -/
 def free : List Addr :=
   (indices.filter fun u => (neighbors u).isEmpty) ++
     (List.finRange 5).map fun l => .inr (.inl ((2,0),l))
@@ -64,6 +67,9 @@ private theorem equations (f : Addr → ℂ) :
       rw [h]
       cases index r <;> simp [keep,anchor]
 
+/-- The sign change is diagonal and involutive. A vector belongs to the
+kernel precisely when its signed coordinates are reconstructed by `keep`.
+Each copied coordinate has its anchor's transported weight. -/
 def OrderedKernel : Prop := ∀ i j : Fin 3, i ≠ j →
   let w := label ∘ transported i j ∘ vertex i j
   ∃ d : Addr → ℂ, (∀ u, d u ^ 2 = 1) ∧

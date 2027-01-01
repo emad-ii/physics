@@ -45,6 +45,7 @@ def invisibleMap : Three →ₗ[ℂ] Eight where
     ext i j
     fin_cases i <;> fin_cases j <;> simp [K,low,Matrix.trace_smul] <;> ring
 
+/-- Subtract the unique matrix hidden from the currents that sets the three-by-three block to zero. -/
 def normalize : Eight →ₗ[ℂ] Blocks where
   toFun M := blocks (M - K (spare M))
   map_add' M N := by

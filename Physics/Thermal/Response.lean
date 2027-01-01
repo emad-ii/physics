@@ -114,6 +114,9 @@ end Equilibrium.Heat
 end
 
 section
+/-! The derivative at zero of conjugation by exp(isB). For a state fixed by the field evolution and
+a continuous input f, the first-order response at time t is i times the integral from 0 to t of f(u)
+times the commutator kernel at t − u. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -215,6 +218,7 @@ end Equilibrium.Heat
 end
 
 section
+/-! The comparison written out for every inference system, with or without a valid step. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -234,6 +238,7 @@ open FieldTheory.Foundation Equilibrium.ThermalTable MeasureTheory
 
 variable {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
 
+/-- Expand the entire comparison, including systems with no step. -/
 theorem case_iff (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
     (g : Geometry) (r : Report) (a : Profile) :
     comparison valid entails h n p C g r a ↔

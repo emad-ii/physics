@@ -18,9 +18,22 @@ theorem same_start (h : Single.Cal) (p : M × M) :
     first p ↔ Dynamics.OneStructure.readings h d p := by
   rw [first_iff,Dynamics.OneStructure.readings_iff]
 
+/-- Recover the two matrix entries directly from the readings. -/
+theorem same_start_of_gram (h : Single.Cal) (p : M × M) :
+    first p ↔ Dynamics.OneStructure.readings h d p := by
+  have gram : (∀ i j, p.1 i j = Dynamics.Opening.reading i j) ↔ p.1 = 1 := by
+    constructor
+    · intro e
+      ext i j
+      rw [e i j,Dynamics.Opening.reading_delta,Matrix.one_apply]
+    · intro e i j
+      rw [e,Matrix.one_apply,Dynamics.Opening.reading_delta]
+  rw [first, gram, matrix_iff, Dynamics.OneStructure.readings_iff, Prod.ext_iff]
+
 open Single hiding Report
 open Single.Dimension Dynamics.OneStructure Dynamics.SignedExtension
 
+/-- All data live in their own dimension before transport. -/
 def beginAt (h : Cal) (k : ℕ) (x : Start h k) : Prop :=
   first x.1 ∧ x.2.1 ∈ Observables.acceptedCovariances (0 : Index k) ∧
     ∃ b : (reference h k).Response,
@@ -30,6 +43,8 @@ theorem same_beginning (h : Cal) (k : ℕ) (x : Start h k) :
     beginAt h k x ↔ begins h k x := by
   rw [beginAt, begins, same_start h x.1]
 
+/-- Preserve the paired matrices, scalar field correlation and local geometry simultaneously. No
+label count or calibrating value is fixed here. -/
 def fromRecords (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (v : Patch) : Prop :=
   ∃ (k : ℕ) (x : Start h k) (hd : Pass (reference h k)),
     n = k+3 ∧ beginAt h k x ∧
@@ -54,6 +69,7 @@ theorem fromRecords_iff (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (v : Patc
     exact ⟨2,x,fourPass h,(label_iff h n).mp hn,
       (same_beginning h 2 x).mpr ((starts_iff h x).mpr ⟨hp,hC,hv⟩),rfl,rfl,rfl⟩
 
+/-- The record and configuration comparisons hold for the same tuples. -/
 theorem same_question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry) :
     (fromRecords h n p C g.patch ∧ readCoefficient h C g.coefficient ∧
        readPlanes p C g.planes) ↔ kinematics h n p C g := by
@@ -72,6 +88,9 @@ open Compatibility Dynamics.SolutionLaw
 open FieldTheory.Vacuum.ModeReadings
 open scoped ComplexOrder
 
+/-- First come the relations on the label count, matrices, scalar field correlation, bracket
+coefficient, planes and local geometry, then the relations on velocity and state. In the last
+line the weight of u equals the state’s value on `field u * star (field u)`. -/
 def question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
     (g : Geometry) (r : Report) : Prop :=
   (fromRecords h n p C g.patch ∧
@@ -79,11 +98,16 @@ def question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
   (fits (solution h) r.1 ∧ reads Set.univ r.2.1 ∧
     ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
 
+/-- For any relation Q, the laws that describe exactly its full set of completions, with at
+least one completion at every scale. -/
 def answersTo (Q : Cal → ℕ → (Mat × Mat) → Cov → Geometry → Report → Prop) :
     Set (Cal → Law) :=
   {L | (∀ h, ∃ n p C g r, Q h n p C g r) ∧
        (∀ h n p C g r, Q h n p C g r ↔ (L h).covers n p C g r)}
 
+/-- There is exactly one law. Its entries are the label count, pairing and reflection, all
+scalar field correlations, bracket coefficient, rotation planes, all local solutions of Einstein’s
+vacuum equations, and the free chiral triple. -/
 theorem lawOfPhysics :
     answersTo question =
       {fun h : Cal => (⟨5, ground, Observables.massiveCovariances 5, -(h.val ^ 2),
@@ -131,6 +155,7 @@ def question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
   (fits (solution h) r.1 ∧ Equilibrium.reads Set.univ r.2.1 ∧
     ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
 
+/-- The complete comparison is pointwise exact, also when MU fails. -/
 private theorem same (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
     (g : Geometry) (r : Report) :
     question valid entails h n p C g r ↔
@@ -160,6 +185,8 @@ private theorem exact_answer (L : Cal → Equilibrium.Law) :
     rw [eq mu]
     exact baseReport.mpr e
 
+/-- Whenever the system admits a consistent inference,
+`Equilibrium.selectedLaw` is the unique answer. -/
 theorem determination (mu : MU valid entails) :
     Equilibrium.answersTo (question valid entails) = {Equilibrium.selectedLaw} := by
   ext L

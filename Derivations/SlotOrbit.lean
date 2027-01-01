@@ -4,6 +4,9 @@ public import Derivations.SignedMass
 
 @[expose] public section
 
+/-! The six contractions are compared in the common coordinates of the three complementary modes. A
+matrix that commutes with the six matrices `gramLine i j`, i ≠ j, is diagonal, and one that also
+commutes with the six maps `order i j` is a scalar. -/
 namespace Physics.SlotOrbit
 noncomputable section
 open EightBridge BeforeProjection SignedMass
@@ -61,6 +64,8 @@ theorem diagonal (b : EightBridge.Facts) (X : Three) :
     · rw [← h.1,← h.2]
     simp
 
+/-- Every matrix unit, diagonal or off-diagonal, is a product of one matrix `gramLine i j`, one map
+`order k l` and one matrix `gramLine m n`, each at a pair of distinct indices. -/
 theorem units (b : EightBridge.Facts) (f g : Fin 3) :
     ∃ i j k l m n, i ≠ j ∧ k ≠ l ∧ m ≠ n ∧
       gramLine i j * order k l * gramLine m n = Matrix.single f g 1 := by

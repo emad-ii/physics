@@ -11,10 +11,12 @@ require mathlib from git
 lean_lib Physics where
   globs := #[.submodules `Physics]
 
-lean_lib Determination
-lean_lib Limits
-lean_lib Derivations where
-  globs := #[.submodules `Derivations]
+@[default_target] lean_lib Determination
+@[default_target] lean_lib Limits
+@[default_target] lean_lib Derivations where
+  globs := #[.one `Derivations, .submodules `Derivations]
+@[default_target] lean_lib Reflection where
+  globs := #[.submodules `Reflection]
 lean_lib Formulation
 lean_lib Challenge
 lean_lib Bridge where
@@ -22,6 +24,7 @@ lean_lib Bridge where
 @[default_target] lean_lib Solution
 @[default_target] lean_lib Cascade
 
+/-- Parse every proof header and exclude challenge placeholders and tooling imports. -/
 private def proofImports : IO (Array String) := do
   let mut names : Array String := #[]
   let (challengeImports,_,challengeMsgs) ← Lean.Elab.parseImports (← IO.FS.readFile "Challenge.lean") (some "Challenge.lean")
@@ -29,9 +32,9 @@ private def proofImports : IO (Array String) := do
   for i in challengeImports do
     unless i.module == `Init || (`Mathlib).isPrefixOf i.module do
       throw <| IO.userError s!"Non-Mathlib import in Challenge: {i.module}"
-  let roots := #["Formulation", "Solution", "Cascade", "Determination", "Limits"]
+  let roots := #["Formulation", "Solution", "Cascade", "Determination", "Limits", "Derivations"]
   let files := (← System.FilePath.walkDir "Physics") ++ (← System.FilePath.walkDir "Bridge") ++
-    (← System.FilePath.walkDir "Derivations") ++
+    (← System.FilePath.walkDir "Derivations") ++ (← System.FilePath.walkDir "Reflection") ++
     roots.map (fun name => System.FilePath.mk (name ++ ".lean"))
   for f in files do
     if f.extension != some "lean" then continue
@@ -89,17 +92,20 @@ script checkChallenge do
   IO.println s!"Checked {names.size} challenge statements and proof imports"
   return 0
 
+/-- Optional first-run acceleration with the official Mathlib cache. -/
 script cacheDeps do
   let names ← proofImports
   IO.println s!"Preparing {names.size} direct Mathlib imports"
   let child ← IO.Process.spawn {cmd := "lake", args := #["exe", "cache", "get"] ++ names}
   child.wait
 
+/-- Compare the seven challenge types, check the public API and replay all proof modules. -/
 script verify do
   let names ← checkSources
   for args in #[
       #["--rehash", "build", "+Challenge:olean"],
-      #["--rehash", "build", "+Solution:olean", "+Cascade:olean"],
+      #["--rehash", "build", "+Solution:olean", "+Cascade:olean", "+Derivations:olean",
+        "+Limits:olean", "+Reflection.Consolidation:olean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "Checks.lean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "--run", "Replay.lean"]] do
     let child ← IO.Process.spawn {cmd := "lake", args}

@@ -5,6 +5,8 @@ public import Physics.Quantum.Bosons
 @[expose] public section
 
 section
+/-! Uniform estimates all the way to unbounded spectral frequencies.
+No finite frequency cutoff is imposed. -/
 namespace Equilibrium.Round
 noncomputable section
 open Single Equilibrium.Heat Filter Topology MeasureTheory
@@ -116,6 +118,8 @@ theorem decay_bound (x t : ℝ) (hx : 0 ≤ x) : ‖decay x (max t 0)‖ ≤ 1 :
   rw [decay,Real.norm_of_nonneg (Real.exp_pos _).le]
   exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg (le_max_right ..) hx))
 
+/-- Nonpositive arguments get the identity extension. All conclusions below
+about the Cauchy problem concern nonnegative time only. -/
 def heat (t : ℝ) : Cov := multiplier (fun x => decay x (max t 0)) 1 zero_le_one
   (fun k => decay_bound _ t (eigenvalue_nonneg k))
 
@@ -169,6 +173,8 @@ set_option synthInstance.maxHeartbeats 200000
 
 local notation "Space5" => Single.Field
 
+/-- For each `f` the map `t ↦ heat t f` is continuous in the Hilbert norm on all of `ℝ`, including
+at zero. -/
 theorem strong (f : Space5) : Continuous (fun t => heat t f) := by
   let b := (completedBasis 5).repr
   have point (s : ℝ) (i : Mode 5) : b (heat s f) i =
@@ -300,6 +306,7 @@ set_option synthInstance.maxHeartbeats 200000
 
 local notation "Space5" => Single.Field
 
+/-- Two different spectral points exist on this Hilbert space. -/
 theorem two_points : ∃ i j : Mode 5, eigenvalue i = 0 ∧ 0 < eigenvalue j := by
   have aux (x : Space5) (hx : x ≠ 0) : ∃ k, coeff x k ≠ 0 := by
     by_contra! h
@@ -321,6 +328,9 @@ theorem two_points : ∃ i j : Mode 5, eigenvalue i = 0 ∧ 0 < eigenvalue j := 
   rw [hz] at hg
   exact_mod_cast (mul_eq_zero.mp hg.symm).resolve_right hi
 
+/-- The line `p.1 * (x + p.2)`, where `p.1` is the inverse amplitude and `p.2` the positive shift.
+The relation `readsPair` requires its reciprocal to equal two diagonal matrix elements of `C`, one
+at eigenvalue zero and one at a positive eigenvalue. -/
 def line (p : Cal × Cal) (x : ℝ) : ℝ := p.1.val * (x + p.2.val)
 def readsPair (C : Cov) (p : Cal × Cal) : Prop :=
   ∃ i j : Mode 5, eigenvalue i = 0 ∧ 0 < eigenvalue j ∧
@@ -406,6 +416,8 @@ theorem parameters {C : Cov} (hc : C ∈ Observables.massiveCovariances 5) :
   refine ⟨fun e => ?_, fun h => (probes_exact h _).mpr rfl⟩
   rwa [(probes_exact hp q).mp e]
 
+/-- A strong solution on the half-line, encoded by any extension to ℝ.
+No derivative at zero or semigroup law enters this definition. -/
 def solves (C : Cov) (f : Space5) (u : ℝ → Space5) : Prop :=
   u 0 = f ∧ ContinuousWithinAt u (Set.Ici 0) 0 ∧
   ∀ t : ℝ, 0 < t → ∃ v, (u t,v) ∈ generator C ∧ HasDerivAt u (-v) t
@@ -434,6 +446,8 @@ set_option synthInstance.maxHeartbeats 200000
 
 local notation "Space5" => Single.Field
 
+/-- Uniqueness among all strong solutions, even when the proposed
+solution is not presented by linear maps. -/
 theorem only {C : Cov} (hc : C ∈ Observables.massiveCovariances 5)
     {f : Space5} {u : ℝ → Space5} (hu : solves C f u) :
     Set.EqOn u (fun r => heat r f) (Set.Ici 0) := by
@@ -504,6 +518,7 @@ set_option synthInstance.maxHeartbeats 200000
 
 local notation "Space5" => Single.Field
 
+/-- Paths are functions on the closed half-line t ≥ 0. -/
 abbrev Path := Set.Ici (0:ℝ) → Space5
 
 def trajectory (C : Cov) (f : Space5) (u : Path) : Prop :=

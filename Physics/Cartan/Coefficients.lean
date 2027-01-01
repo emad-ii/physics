@@ -18,15 +18,19 @@ public import Mathlib.Tactic.Ring
 @[expose] public section
 
 section
+/-! Two-point interpolation for response coefficients, with no regularity
+hypothesis on the function being interpolated. -/
 
 namespace FieldTheory.Cartan.Interpolation
 
 variable {I : Type*} [DecidableEq I]
 
+/-- Affineness in an individual scalar entry, with all other entries fixed. -/
 def SeparatelyAffine (f : (I → ℝ) → ℝ) : Prop :=
   ∀ x i t, f (Function.update x i t) =
     (1 - t) * f (Function.update x i 0) + t * f (Function.update x i 1)
 
+/-- Only the entries in S vary; the proof interpolates them one at a time. -/
 theorem interpolate_on (f : (I → ℝ) → ℝ) (affine : SeparatelyAffine f)
     (S : Finset I) (fixed : I → ℝ) :
     ∃ p : MvPolynomial I ℝ, ∀ x, MvPolynomial.eval x p =
@@ -57,6 +61,8 @@ theorem interpolate_on (f : (I → ℝ) → ℝ) (affine : SeparatelyAffine f)
       simp
     · simp [Function.update, hji, y]
 
+/-- In finitely many entries, separate affineness forces polynomiality.
+Only two values per entry ever need to be read. -/
 theorem polynomial_of_separately_affine [Fintype I]
     (f : (I → ℝ) → ℝ) (h : SeparatelyAffine f) :
     ∃ p : MvPolynomial I ℝ, ∀ x, MvPolynomial.eval x p = f x := by
@@ -68,6 +74,8 @@ section Weight
 open MvPolynomial
 open scoped BigOperators
 
+/-- The weighted degree of the exponent vector d: the sum of w i * d i over its support. In the
+wedge expansion below, w i is 1 when a given carrier slot occurs in entry i and 0 otherwise. -/
 def weightedDegree (w : I → ℕ) (d : I →₀ ℕ) : ℕ :=
   ∑ i ∈ d.support, w i * d i
 
@@ -89,6 +97,8 @@ private theorem scale_coeff (w : I → ℕ) (d : I →₀ ℕ) (p : MvPolynomial
   | add p q hp hq =>
     simp [hp, hq, mul_add]
 
+/-- One scaling test (by two) in each carrier slot kills every monomial
+whose total incidence in that slot is not exactly one. -/
 theorem coefficient_has_weight_one (w : I → ℕ) (p : MvPolynomial I ℝ)
     (h : ∀ x : I → ℝ, eval (fun i => (2 : ℝ) ^ w i * x i) p = 2 * eval x p)
     (d : I →₀ ℕ) (hd : p.coeff d ≠ 0) : weightedDegree w d = 1 := by
@@ -119,6 +129,8 @@ end FieldTheory.Cartan.Interpolation
 end
 
 section
+/-! One extra carrier direction is enough to recover row linearity, by testing a multilinear output
+on a sum of two vectors. -/
 
 namespace FieldTheory.Cartan.Naturality
 
@@ -129,16 +141,21 @@ variable [Fintype I] [DecidableEq I]
 variable [AddCommGroup U] [AddCommGroup V] [AddCommGroup W]
 variable [Module ℝ U] [Module ℝ V] [Module ℝ W]
 
+/-- Coordinate data for the one-form h and the combined two-forms (T,R). -/
 structure Input (J U V : Type*) where
   one : J → U
   two : J → J → V
 
 abbrev Carrier (I : Type*) := Option I → ℝ
 
+/-- Pullback along a list of vectors. The two-form slots are evaluated bilinearly; antisymmetry of d
+is a separate hypothesis in the theorems that need it. -/
 def pullback (d : Input (Option I) U V) (x : I → Carrier I) : Input I U V :=
   ⟨fun i => ∑ j, x i j • d.one j,
     fun i j => ∑ a, ∑ b, (x i a * x j b) • d.two a b⟩
 
+/-- The rule F agrees with the multilinear map eval on the pullback of d along every list of carrier
+vectors. -/
 def Matches (F : Input I U V → W) (d : Input (Option I) U V)
     (eval : MultilinearMap ℝ (fun _ : I => Carrier I) W) : Prop :=
   ∀ x, F (pullback d x) = eval x
@@ -147,11 +164,16 @@ def axis (a : Option I) : Carrier I := Pi.single a 1
 
 def originalAxes : I → Carrier I := fun i => axis (some i)
 
+/-- On the coordinate axes, pullback selects one
+coefficient of h or a pair of coefficients of T and R. -/
 theorem pullback_axes (d : Input (Option I) U V) (x : I → Option I) :
     pullback d (fun i => axis (x i)) =
       ⟨fun i => d.one (x i), fun i j => d.two (x i) (x j)⟩ := by
   simp [pullback, axis, Pi.single_apply, mul_ite, ite_smul]
 
+/-- Replacing one row leaves all entries disjoint from that slot unchanged.
+The incident entries receive the same linear combination, and alternation
+annuls the entry with the selected slot in both positions. -/
 theorem pullback_mixed_row (d : Input (Option I) U V)
     (hdiag : ∀ q, d.two q q = 0)
     (hcross : ∀ q, d.two (some q) none = -d.two none (some q))
@@ -175,6 +197,8 @@ theorem pullback_mixed_row (d : Input (Option I) U V)
         ite_smul, add_smul, Finset.sum_add_distrib, add_mul, mul_add,
         mul_ite, ite_mul, hdiag, hcross, mul_comm c e]
 
+/-- Fix all entries disjoint from i, and freely replace the one-form value
+and the list of two-form values incident to i. -/
 def replaceRow (fixed : Input I U V) (i : I) (r : U × (I → V)) : Input I U V :=
   ⟨fun j => if j = i then r.1 else fixed.one j,
     fun j k => if j = i then if k = i then 0 else r.2 k
@@ -212,6 +236,9 @@ private theorem replace_from_extension (fixed : Input I U V)
     by_cases hj : j = i <;> by_cases hk : k = i <;>
       simp [extendRows, replaceRow, hj, hk, smul_neg, add_comm]
 
+/-- Equivariance under all carrier pullbacks implies linearity
+in each full row of the input data when the disjoint entries
+of the other rows are held fixed. The argument is algebraic. -/
 theorem row_linearity (F : Input I U V → W)
     (natural : ∀ d : Input (Option I) U V,
       (∀ q, d.two q q = 0) →
@@ -250,6 +277,7 @@ end FieldTheory.Cartan.Naturality
 end
 
 section
+/-! Independent entries of one alternating carrier array. -/
 
 namespace FieldTheory.Cartan.Coordinates
 
@@ -382,6 +410,8 @@ private theorem replace_read (fixed d : Input I (U → ℝ) (V → ℝ))
           simpa [readRow, hj] using (hskew j i).symm
         · exact (ite_eq_right hj).trans ((ite_eq_right hk).trans (h₂ j k hj hk).symm)
 
+/-- Every scalar coordinate of a natural response on arbitrarily many labelled 1- and
+2-form components is separately affine in the independent scalar inputs. -/
 theorem natural_separately_affine [Fintype I] (F : Input I (U → ℝ) (V → ℝ) → ℝ)
     (natural : ∀ d : Input (Option I) (U → ℝ) (V → ℝ),
       (∀ q, d.two q q = 0) →
@@ -411,6 +441,7 @@ theorem natural_separately_affine [Fintype I] (F : Input I (U → ℝ) (V → �
   rw [he 0, he 1]
   rfl
 
+/-- Entry incidence in one carrier slot. Two-form entries use two distinct slots. -/
 def incidence (i : I) (a : Entry I U V) : ℕ :=
   match a with
   | .inl p => if i = p.1 then 1 else 0
@@ -455,6 +486,10 @@ private theorem decode_scale (x : Entry I U V → ℝ) (i : I) :
         simp only [decode]
         split_ifs <;> simp [incidence, Ne.symm hj, Ne.symm hk]
 
+/-- Natural scalar responses on finite families of one- and alternating two-forms are
+polynomial on independent entries, and every nonzero monomial uses
+each carrier slot once. This is the disjoint-incidence reduction prior to
+identifying alternating monomials with wedges. -/
 theorem natural_polynomial [Fintype I] [Fintype U] [Fintype V] (F : Input I (U → ℝ) (V → ℝ) → ℝ)
     (natural : ∀ d : Input (Option I) (U → ℝ) (V → ℝ),
       (∀ q, d.two q q = 0) →
@@ -478,6 +513,7 @@ end FieldTheory.Cartan.Coordinates
 end
 
 section
+/-! The polynomial and alternating stages applied to the same response. -/
 
 namespace FieldTheory.Cartan.WedgeExpansion
 
@@ -487,6 +523,8 @@ open scoped BigOperators
 
 variable {I U V : Type*} [LinearOrder I]
 
+/-- Alternation determines the complementary
+entries from the independent coefficients. -/
 def encode (d : Input I (U → ℝ) (V → ℝ)) : Entry I U V → ℝ
   | .inl (i,u) => d.one i u
   | .inr (p,v) => d.two p.val.1 p.val.2 v
@@ -512,6 +550,8 @@ variable [Fintype I]
 variable [Fintype U] [Fintype V] [DecidableEq U] [DecidableEq V]
 
 omit [Fintype U] [Fintype V] [DecidableEq U] [DecidableEq V] in
+/-- For a monomial that uses each carrier slot exactly once, the number of slots equals the sum of
+the degrees of its factors: one for a one-form entry, two for a two-form entry. -/
 
 theorem total_carrier_degree (m : Entry I U V →₀ ℕ)
     (hm : ∀ i, weightedDegree (incidence i) m = 1) :
@@ -545,6 +585,8 @@ end FieldTheory.Cartan.WedgeExpansion
 end
 
 section
+/-! A natural response with three carrier slots has at most one two-form factor in each monomial.
+For a fixed one-form input it is therefore affine in the two-form entries. -/
 
 namespace FieldTheory.Cartan.ResponseCollapse
 
@@ -638,12 +680,15 @@ private theorem monomial_affine (m : Entry3 U W →₀ ℕ)
     simp only [hprod]
     ring
 
+/-- The finite carrier restriction of the naturality condition. -/
 def Natural (F : Input (Fin 3) (U → ℝ) (W → ℝ) → ℝ) : Prop :=
   ∀ d : Input (Option (Fin 3)) (U → ℝ) (W → ℝ),
     (∀ q, d.two q q = 0) →
     (∀ q p, d.two q p = -d.two p q) →
     ∃ eval : MultilinearMap ℝ (fun _ : Fin 3 => Carrier (Fin 3)) ℝ, Matches F d eval
 
+/-- Carrier naturality alone makes each scalar component affine in the
+combined torsion and curvature entries with the one-form input fixed. -/
 theorem affine_two_form (F : Input (Fin 3) (U → ℝ) (W → ℝ) → ℝ)
     (natural : Natural F)
     (x : Fin 3 × U → ℝ) (y z : Right W → ℝ) (r s : ℝ) :
@@ -662,6 +707,8 @@ theorem affine_two_form (F : Input (Fin 3) (U → ℝ) (W → ℝ) → ℝ)
   ring
 
 omit [Fintype U] [Fintype W] [DecidableEq U] [DecidableEq W] in
+/-- The same naturality implies oddness under negating the coframe alone:
+all three carrier arguments change sign, while the two-form pullback is even. -/
 theorem odd_coframe (F : Input (Fin 3) (U → ℝ) (W → ℝ) → ℝ)
     (natural : Natural F)
     (x : Fin 3 × U → ℝ) (y : Right W → ℝ) :
@@ -715,6 +762,9 @@ def evalPair (F : Input (Fin 3) (U → ℝ) (A ⊕ B → ℝ) → ℝ)
     (x : Fin 3 × U → ℝ) (t : Right A → ℝ) (r : Right B → ℝ) : ℝ :=
   F (decode (readings x (join t r)))
 
+/-- Let V and E be natural, V even and E odd under reversing the coframe and torsion together. Then
+V does not depend on curvature. If E also vanishes at zero torsion and curvature r₀, then E does not
+depend on torsion, and at curvature r₀ + k it equals its increment from curvature zero to k. -/
 theorem separate_calibrated_channels
     (V E : Input (Fin 3) (U → ℝ) (A ⊕ B → ℝ) → ℝ)
     (nV : Natural V) (nE : Natural E)
@@ -774,6 +824,8 @@ end FieldTheory.Cartan.ResponseCollapse
 end
 
 section
+/-! Extract the mixed coefficient from raw response evaluations using
+sparse coframe and two-form slots. No derivative of the response is used. -/
 
 namespace FieldTheory.Cartan.CoefficientExtraction
 
@@ -837,6 +889,8 @@ private theorem sparse_replace_two (h : U) (v v' : V) :
   · funext i j
     fin_cases i <;> fin_cases j <;> simp [outgoing]
 
+/-- Testing once on three independent carrier slots extracts a bilinear
+coefficient, already with the normalization of wedge evaluation. -/
 def coefficientBilinear (F : Data (U := U) (V := V) → ℝ) (nF : NaturalAlt F) :
     U →ₗ[ℝ] V →ₗ[ℝ] ℝ where
   toFun h :=
@@ -1055,6 +1109,8 @@ private theorem center_add
   unfold centered
   linarith
 
+/-- The three cyclic terms exhaust every centered response. The same
+bilinear coefficient occurs on all three: the cyclic relabelings are even. -/
 theorem centered_eq_cyclic
     (F : Data (U := G → ℝ) (V := J → ℝ) → ℝ) (nF : NaturalAlt F)
     (h : Fin 3 → G → ℝ) (v : Fin 3 → Fin 3 → J → ℝ)
@@ -1117,6 +1173,8 @@ theorem naturalAlt_map (P : U →ₗ[ℝ] U') (Q : V →ₗ[ℝ] V') (F : Data (
       exact (congrArg Q (hs i j)).trans (map_neg Q _))
   exact ⟨A, fun x => (congrArg F (pullback_map P Q d x)).symm.trans (hA x)⟩
 
+/-- The coefficient of F ∘ mapData P Q at h and v is the coefficient of F at P h and Q v, because
+the internal maps preserve the sparse placement of the carrier slots. -/
 theorem coefficient_map (P : U →ₗ[ℝ] U') (Q : V →ₗ[ℝ] V')
     (F : Data (U := U') (V := V') → ℝ) (h : U) (v : V) :
     coefficient (F ∘ mapData P Q) h v = coefficient F (P h) (Q v) := by

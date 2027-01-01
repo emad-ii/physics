@@ -15,6 +15,7 @@ abbrev Eight := Matrix (Fin 8) (Fin 8) ℂ
 abbrev Three := Matrix (Fin 3) (Fin 3) ℂ
 abbrev Columns := Matrix (Fin 2) (Fin 8) ℂ
 
+/-- The columns of Affine.eight with the common time phase removed. -/
 def T (r : ℂ) (z : Pair) : Columns := fun i =>
   ![r * (clifford 0 *ᵥ z) i,r * (clifford 1 *ᵥ z) i,r * (clifford 2 *ᵥ z) i,
     (1 : Two) i 0,(1 : Two) i 1,

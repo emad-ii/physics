@@ -6,6 +6,8 @@ public import Determination
 
 @[expose] public section
 
+/-! Exact transport of native response sets, measurements of scalar field correlations on smooth
+functions and reflected actions. -/
 
 noncomputable section
 namespace Palomar
@@ -14,6 +16,7 @@ namespace Cartan
 open FieldTheory.Cartan FieldTheory.Cartan.RawRestrictions
 open FieldTheory.Cartan.ProperEquivariance
 
+/-- Identity on coordinates, including nonalternating data. -/
 def inputs {I U V : Type} : Input I U V ≃ Naturality.Input I U V where
   toFun d := ⟨d.one,d.two⟩
   invFun d := ⟨d.one,d.two⟩
@@ -137,6 +140,7 @@ theorem vacuum_stock (H : ℝ) (d : ℕ) (r : (problem H d).response) (f : (prob
   match d with
   | 0 | 1 | 2 | _+3 => exact Iff.rfl
 
+/-- The two definitions agree on every set of fields, including the empty set. -/
 theorem realized_stock (H : ℝ) (d : ℕ) (V : Set (problem H d).field) :
     realized (problem H d) V ↔
       Physics.realized (formulation H d) ((fields H d).setCongr V) := by
@@ -229,6 +233,7 @@ theorem iterate_stock (f : Space → ℂ) (j : ℕ) : iterate f j = iter f j := 
   | zero => rfl
   | succ j h => rw [iterate,iter,h]; rfl
 
+/-- Equality already holds on the smooth graph, before closure or inversion. -/
 theorem graph_stock {n} (c : Fin n → ℝ) : graph c = smoothGraph (d := 5) c := by
   ext q
   constructor
@@ -340,6 +345,7 @@ theorem commute {A B : Mat} {X Y : Alg 5}
   change X.val * Y.val - Y.val * X.val = _
   rw [e,f,commutator,wick_matrix_bracket]
 
+/-- The two agree for all p, C and R, with no hypothesis on scores, positivity or closure. -/
 theorem planes_stock (p : Mat × Mat) (C : Cov) (R : Planes) :
     planes p C R ↔ readPlanes p C R := by
   constructor
@@ -383,6 +389,7 @@ open Single (Z mark)
 open scoped InnerProductSpace
 attribute [local instance] LieRing.ofAssociativeRing
 
+/-- Matrix elements separate maps on the reflected quotient. -/
 theorem quotient_iff (X Y : Alg 5) (t : ℝ) (ht : 0 < t) :
     representation 0 t ht X = representation 0 t ht Y ↔
     ∀ f g : Single.NorthTest, B t ht f (action X.val g) = B t ht f (action Y.val g) := by
@@ -439,6 +446,7 @@ namespace Palomar
 universe u v
 variable {L : Type u} {G : Type v}
 
+/-- The hypothesis carries over for every amplitude, shift and scalar field correlation. -/
 theorem bracket_stock (H : ℝ) (C : Cov) (a : ℝ) :
     Planar.measured H C a ↔ Physics.measuredBracket H C a := by
   constructor

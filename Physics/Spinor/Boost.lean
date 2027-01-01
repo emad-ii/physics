@@ -5,7 +5,14 @@ public import Physics.Spinor.Weyl
 @[expose] public section
 
 section
+/-!
+# The chiral boost bracket on the polynomial Cauchy core
 
+The comparison uses the same spinors, inner product and quaternion frame as
+ConcreteWeyl. A generator is any complex-linear endomorphism. In the ring
+calculation T = 2G, the lifts are twice the boosts and rotation is four
+times the physical rotation. This keeps the identities integral.
+-/
 
 noncomputable section
 namespace FrameBoost
@@ -19,6 +26,7 @@ variable {R : Type*} [Ring R]
 def br (A B : R) := A * B - B * A
 def jordan (A B : R) := A * B + B * A
 
+/-- T is twice the temporal generator. This is twice the boost. -/
 def liftAt (x c T : R) := x * T + c
 
 theorem exchange_sub {a b c d : R} (p : a-b=c-d) : a-c=b-d := by
@@ -91,6 +99,8 @@ theorem no_extra [IsAddTorsionFree R] (P a b c : R)
   have y : P*(c*c) = 0 := by rw [← mul_assoc,q,zero_mul]
   simpa only [cc,mul_neg,mul_one,neg_eq_zero] using y
 
+/-- Uniqueness by two coordinate contractions and the volume sign.
+    No bound on the differential order of the two operators is used. -/
 theorem rigidity [IsAddTorsionFree R] (x c : Fin 4 → R) (f : Fin 3 → Fin 4 → R)
     (g : Fin 3 → R) (T U : R)
     (sphere : ∑ i, x i * x i = 1)
@@ -151,6 +161,7 @@ theorem scalar_covered (x : Scalar) : ∃ p, x=ev p := by
   obtain ⟨p,h⟩ := x.property
   exact ⟨p,Subtype.ext h.symm⟩
 
+/-- Descend ordinary multiplication through the polynomial L² quotient. -/
 def mult (p : P) : Module.End ℂ Scalar :=
   let g := ev.comp (LinearMap.mul ℂ P p)
   (toL.ker.liftQ g (by
@@ -265,6 +276,7 @@ theorem pos_symmetric (i : F4) : LinearMap.IsSymmetric (𝕜:=ℂ) (E:=Spinor) (
   rw [spinor_inner,spinor_inner,unpack_times,unpack_times]
   exact congrArg₂ (· + ·) (coord_symmetric i _ _) (coord_symmetric i _ _)
 
+/-- Tangent frame coordinates and the independent spin matrices. -/
 def fp (a : F3) (i : F4) : P := linearField (ambientCoeffs (axis a)) (coord i)
 def tangent (a : F3) (i : F4) := mono (fp a i)
 def gam (a : F3) := pauli (clifford a)
@@ -452,6 +464,8 @@ theorem dirac_comm (i : F4) : br dirac (pos i) = cliff i := by
   unfold br
   noncomm_ring
 
+/-- The rotation target uses only the nonnegative componentwise round
+    Laplacian and the representation of the spin frame. -/
 def lap : Op := -(deriv 0 * deriv 0 + deriv 1 * deriv 1 + deriv 2 * deriv 2)
 def axisTerm (i : F4) : Op := br lap (pos i) - cliff i
 def rotation (i j : F4) : Op :=
@@ -502,6 +516,8 @@ theorem cliff_skew (i : F4) (x y : Spinor) :
   simp only [cliff,Fin.sum_univ_three,LinearMap.add_apply,inner_add_left,inner_add_right,h]
   abel
 
+/-- Unitarity places the spatial Clifford symbol in the time commutator.
+    This holds for every symmetric generator with symmetric boosts. -/
 theorem Cauchy_test (T : Op) (p : LinearMap.IsSymmetric (𝕜:=ℂ) (E:=Spinor) T)
     (v : ∀ i, LinearMap.IsSymmetric (𝕜:=ℂ) (E:=Spinor) (boost T i)) (i : F4) :
     br T (pos i) = 2 * cliff i := by
@@ -517,6 +533,7 @@ theorem Cauchy_test (T : Op) (p : LinearMap.IsSymmetric (𝕜:=ℂ) (E:=Spinor) 
   rw [sub_eq_iff_eq_add.mp e]
   abel
 
+/-- Its proof uses neither a Weyl operator nor a pre-existing solution. -/
 theorem at_most_one (T U : Op) (v : Admissible T) (w : Admissible U) : T = U :=
   rigidity pos cliff tangent gam T U sphere
     (fun i j => mono_commute (coord i) (coord j)) cliff_commutes radial project
@@ -526,6 +543,7 @@ theorem at_most_one (T U : Op) (v : Admissible T) (w : Admissible U) : T = U :=
 theorem unique_generator (T : Op) : Admissible T ↔ T = Dbl :=
   ⟨fun h => at_most_one T Dbl h realized,fun e => e.symm ▸ realized⟩
 
+/-- `dirac` is the only undoubled time generator whose double is admissible. -/
 theorem temporal_iff (G : Op) : Admissible (G+G) ↔ G=dirac := by
   rw [unique_generator,doubled]
   exact ⟨fun h => half_cancel (by rw [two_mul,two_mul,h]),fun h => by rw [h]⟩

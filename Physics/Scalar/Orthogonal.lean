@@ -19,6 +19,8 @@ public import Physics.Scalar.Smooth
 @[expose] public section
 
 section
+/-! Measured scalar form on smooth northern tests. Infinitesimal rotations
+preserve support; their Casimir is detected by the reflected form. -/
 namespace FieldTheory.Scalar.ReflectedCasimir
 
 open MeasureTheory Filter Set
@@ -35,6 +37,7 @@ local notation "S" => Sphere A
 local notation "ν" => roundMeasure (E := A)
 local notation "H" => Lp ℂ 2 ν
 
+/-- The test vanishes on an ambient open collar of the equator and on the south. -/
 def Test (a : Fin d) : Submodule ℂ (A → ℂ) where
   carrier := {f | ContDiff ℝ ∞ f ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ x, mark a x < ε → f x = 0}
   zero_mem' := ⟨contDiff_const,1,zero_lt_one,fun _ _ => rfl⟩
@@ -82,6 +85,7 @@ def cutoffTest (a : Fin d) (k : ℕ) : Test a :=
     cutoff_zero_on_guard a k (by
       simpa only [mul_comm] using (lt_div_iff₀ (show (0:ℝ)<(k:ℝ)+1 by positivity)).mp hx)⟩
 
+/-- Complex reflected pairing, at unit amplitude. -/
 def B {a : Fin d} (s : ℝ) (hs : 0 < s) (f g : Test a) : ℂ :=
   inner ℂ (pull a (embed f)) (massiveResolvent s hs (embed g))
 
@@ -112,6 +116,7 @@ private theorem graph_complex_symm {u v w z : H}
   rintro ⟨_,_⟩ ⟨⟨x,rfl⟩,⟨y,rfl⟩⟩
   exact (roundL_symmetric x y).symm
 
+/-- Every complex reflected northern test pairing sees the Casimir as minus mass squared. -/
 theorem casimir_left_pair {a : Fin d} (s : ℝ) (hs : 0 < s) (f g : Test a) :
     B s hs (casimir f) g = -(s:ℂ) * B s hs f g := by
   have hp := pull_preserves_graph a (casimir_graph f)
@@ -120,6 +125,7 @@ theorem casimir_left_pair {a : Fin d} (s : ℝ) (hs : 0 < s) (f g : Test a) :
   have hz := opposite_pair_complex a (embed f) (embed g) (embed_supported f) (embed_supported g)
   simpa only [B,inner_sub_right,inner_smul_right,hz,zero_sub,neg_mul] using h.symm
 
+/-- A smooth positive-north probe detects the Casimir. -/
 theorem casimir_detected (a : Fin d) (hd : 2 ≤ d) (s : ℝ) (hs : 0 < s) :
     ∃ f : Test a, B s hs (casimir f) f ≠ 0 := by
   let P : Polynomial ℝ := Polynomial.X + Polynomial.C s
@@ -193,6 +199,7 @@ private theorem restrict_zero {a : Fin d} : embed (0 : Test a) = 0 := by
   rw [← map_zero (ContinuousMap.toLp 2 ν ℂ)]
   congr 1
 
+/-- The radical is the intersection of all right pairing kernels. -/
 def radical (a : Fin d) (s : ℝ) (hs : 0 < s) : Submodule ℂ (Test a) where
   carrier := {f | ∀ g : Test a, B s hs g f = 0}
   zero_mem' g := by simp [B,restrict_zero]
@@ -225,6 +232,8 @@ theorem casimir_sum {a : Fin d} (f : Test a) :
   simp only [smoothL,Submodule.coe_smul_of_tower,Submodule.coe_sum,Pi.smul_apply,smul_eq_mul,Finset.sum_apply]
   rfl
 
+/-- A plane generator acts nontrivially on the reflected quotient.
+Consequently the kernel of the representation is a proper ideal. -/
 theorem angular_quotient_nonzero (a : Fin d) (hd : 2 ≤ d) (s : ℝ) (hs : 0 < s) :
     ∃ (i j : Fin d) (f : Test a), (radical a s hs).mkQ (angularTest i j f) ≠ 0 := by
   by_contra! h
@@ -237,6 +246,8 @@ end FieldTheory.Scalar.ReflectedCasimir
 end
 
 section
+/-! The round operator on real functions as a differential formula in ambient coordinates. For
+smooth functions it commutes with composition by linear isometries. -/
 
 namespace FieldTheory.Scalar.SmoothTransport
 
@@ -266,6 +277,7 @@ private theorem hess_curry (f : E → ℝ) (x u v : E) :
   funext i
   fin_cases i <;> rfl
 
+/-- The sum of the diagonal Hessian entries in any orthonormal basis. -/
 noncomputable def hessTrace {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ E) (f : E → ℝ) (x : E) : ℝ :=
   ∑ i, hess f x (b i) (b i)
@@ -306,6 +318,9 @@ private theorem hess_rotate (g : E ≃ₗᵢ[ℝ] E) (f : E → ℝ) (hf : ContD
   funext z
   fin_cases z <;> rfl
 
+/-- The nonnegative round differential formula in ambient coordinates:
+negative horizontal Hessian trace plus the first-order mean-curvature
+correction. Off the unit sphere we use the homogeneous factor ‖x‖². -/
 noncomputable def roundAmbient {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (f : E → ℝ) (x : E) : ℝ :=
   -‖x‖^2 * hessTrace b f x + hess f x x x +
@@ -336,6 +351,8 @@ end FieldTheory.Scalar.SmoothTransport
 end
 
 section
+/-! The same round operator, written as the ordered sum of squares of
+infinitesimal rotations. The equality is a pointwise differential identity. -/
 namespace FieldTheory.Scalar.SmoothCasimir
 
 open scoped ContDiff RealInnerProductSpace
@@ -344,6 +361,7 @@ noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- The infinitesimal rotation in the ordered basis plane `(i,j)`. -/
 def plane (b : OrthonormalBasis ι ℝ E) (i j : ι) : E →L[ℝ] E :=
   ((innerSL ℝ (b i)).smulRight (b j)) - ((innerSL ℝ (b j)).smulRight (b i))
 
@@ -425,6 +443,7 @@ private theorem sum_plane_hessian (b : OrthonormalBasis ι ℝ E)
       simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,hcross,hcross',hdiag,hdiag']
       ring
 
+/-- Pure infinitesimal rotation acting on a real ambient function. -/
 def angular (b : OrthonormalBasis ι ℝ E) (i j : ι) (f : E → ℝ) (x : E) : ℝ :=
   fderiv ℝ f x (plane b i j x)
 
@@ -485,6 +504,8 @@ theorem angular_ofReal (i j : Fin n) (f : A → ℝ) (hf : ContDiff ℝ ∞ f) :
   rw [fderiv_comp x Complex.ofRealCLM.differentiableAt (hf.differentiable (by simp) x),
     ContinuousLinearMap.fderiv,ContinuousLinearMap.comp_apply,Complex.ofRealCLM_apply]
 
+/-- Exactly the measured coordinate Casimir, restricted to real functions:
+the pure differential formula itself does not introduce another operator. -/
 theorem roundAmbient_eq_smoothL (f : A → ℝ) (hf : ContDiff ℝ ∞ f) (x : A) :
     (SmoothTransport.roundAmbient B f x : ℂ) =
       RoundSmoothFlow.smoothL (fun z => (f z : ℂ)) x := by
@@ -500,6 +521,8 @@ end FieldTheory.Scalar.SmoothCasimir
 end
 
 section
+/-! Orthogonal pullbacks of the closed round graph and massive
+inverse, derived from the exact smooth Casimir. -/
 namespace FieldTheory.Scalar.RoundOrthogonal
 
 open MeasureTheory Filter Set
@@ -516,6 +539,8 @@ local notation "S" => Sphere A
 local notation "ν" => roundMeasure (E := A)
 local notation "H" => Lp ℂ 2 ν
 
+/-- The orthogonal group acts on the full Hilbert space
+of tests. A rotation may move the northern hemisphere. -/
 def unitaryPull (g : A ≃ₗᵢ[ℝ] A) : H →ₗᵢ[ℂ] H :=
   Lp.compMeasurePreservingₗᵢ ℂ (sphereAction g) (sphereAction_measurePreserving g)
 
@@ -550,6 +575,8 @@ private theorem smoothL_comp_output (T : ℂ →L[ℝ] ℂ) (f : A → ℂ) (hf 
     T ((-1/2:ℝ) • (∑ i, ∑ j, RoundSmoothFlow.angular i j (RoundSmoothFlow.angular i j f) x))
   simp only [map_smul,map_sum]
 
+/-- Equivariance of the differential operator on complex
+ambient tests, extending the polynomial identity. -/
 theorem smoothL_orthogonal (g : A ≃ₗᵢ[ℝ] A) (f : A → ℂ) (hf : ContDiff ℝ ∞ f) :
     smoothL (f ∘ g) = smoothL f ∘ g := by
   let b := EuclideanSpace.basisFun (Fin d) ℝ
@@ -606,6 +633,7 @@ theorem orthogonal_preserves_graph (g : A ≃ₗᵢ[ℝ] A) {u v : H}
   rw [heq]
   exact smooth_graph ((ambientPoly_smooth p).comp g.contDiff)
 
+/-- Finite orthogonal covariance of the massive Green inverse. -/
 theorem orthogonal_commutes_resolvent (g : A ≃ₗᵢ[ℝ] A) (s : ℝ) (hs : 0 < s) (f : H) :
     unitaryPull g (massiveResolvent s hs f) = massiveResolvent s hs (unitaryPull g f) := by
   apply (massiveResolvent_iff s hs _ _).mp

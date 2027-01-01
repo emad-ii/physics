@@ -4,6 +4,7 @@ public import Physics.Cascade.Roots
 
 @[expose] public section
 
+/-! ## Vacuum and clock measurements in the finite representations -/
 
 namespace Physics.Closure
 noncomputable section
@@ -11,6 +12,8 @@ open FieldTheory.Vacuum FieldTheory.Vacuum.Finite FieldTheory.Vacuum.WeylOccupat
 open scoped Matrix MatrixOrder ComplexOrder
 variable {n : ℕ}
 
+/-- The occupation algebra maps onto the algebra of the field operators in exactly one way. Under
+this map the fermion vacuum gives the empty state. -/
 def RealizesVacuum (f : Fin n → FieldAlgebra) : Prop :=
   Realizes f ∧ ∀ φ : Mat n →ₐ[ℂ] FieldAlgebra, (∀ i b, φ (mode n i b) = letter f (b,i)) →
     (∀ M, φ (star M) = star (φ M)) →
@@ -31,6 +34,7 @@ private theorem unoccupied (a : Affine.Facts) (i : Fin 8) :
   rw [Affine.lower,star_star,Affine.allModes,map_smul,ModeReadings.field_smul,star_smul,
     smul_mul_assoc,mul_smul_comm,map_smul,map_smul,r,smul_zero,smul_zero]
 
+/-- By uniqueness of occupation states, a state with every slot unoccupied is the empty state. -/
 private theorem realizesVacuum (f : Fin n → FieldAlgebra) (ex : FermionExchange f)
     (z : ∀ i, completedWeylState (star (f i) * f i) = 0) : RealizesVacuum f := by
   have one : completedWeylState (1 : FieldAlgebra) = 1 := GlobalOccupation.vacuumState_one
@@ -76,6 +80,7 @@ end Physics.Closure
 
 namespace Physics.Pairing
 
+/-- Every input and every paired output has the frequency of its first index. -/
 def PairedClock : Prop := ∀ i j : Fin 3, i ≠ j →
   (∀ k l, TwoClocks.K (vertex i j (.inl (k,l))) = ![-5,1,4] k) ∧
   ∀ r f l, (index (.inl ((r,f),l))).isSome →

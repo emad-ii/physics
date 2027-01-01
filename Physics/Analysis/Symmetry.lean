@@ -24,11 +24,16 @@ public import Physics.Analysis.Polynomials
 @[expose] public section
 
 section
+/-! ## Geometry behind signed Weyl evolution
+The conformal factor `1 / (H cos η)` is given explicitly and differentiated. The square of the
+principal operator in the round frame follows from the Clifford table, the frame brackets and the
+commutation of the frame derivatives with the Clifford elements. -/
 
 namespace FieldTheory.Vacuum.Geometry
 
 open scoped BigOperators
 
+/-- The differentials of the two time-dependent chart factors. -/
 theorem chart_derivatives (H η : ℝ) (H0 : H ≠ 0) (cos0 : Real.cos η ≠ 0) :
     HasDerivAt (fun a => Real.sin a / (H * Real.cos a))
       (1 / (H * (Real.cos η)^2)) η ∧
@@ -44,6 +49,8 @@ theorem chart_derivatives (H η : ℝ) (H0 : H ≠ 0) (cos0 : Real.cos η ≠ 0)
     field_simp
     ring
 
+/-- Differentiating the de Sitter spinor weight yields minus the conformal
+connection coefficient `(3/2) Ω'/Ω`, with `Ω'/Ω = tan η`. -/
 theorem deSitter_weight_derivative {H η : ℝ} (H0 : H ≠ 0) (cpos : 0 < Real.cos η)
     (hpos : 0 < H) :
     let Ω := fun a => 1 / (H * Real.cos a)
@@ -56,6 +63,9 @@ theorem deSitter_weight_derivative {H η : ℝ} (H0 : H ≠ 0) (cpos : 0 < Real.
   rw [Real.rpow_sub_one hp.ne']
   field_simp
 
+/-- The product rule cancels the time connection term with
+coefficient `(3/2) tan η`. The spatial generator commutes
+with multiplication by the time-dependent conformal weight. -/
 theorem conformal_equation_transport {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (K : E →ₗ[ℝ] E) {η k w : ℝ} {weight : ℝ → ℝ} {s : ℝ → E} {s' : E}
     (hw : weight η = w) (dw : HasDerivAt weight (-k*w) η)
@@ -66,12 +76,16 @@ theorem conformal_equation_transport {E : Type*} [NormedAddCommGroup E] [NormedS
   rw [hw, map_smul]
   module
 
+/-- Right multiplication by the three imaginary quaternion units, in
+the coordinates (real, i, j, k). These are left-invariant tangent fields. -/
 noncomputable def roundX (x : Fin 4 → ℝ) : Fin 4 → ℝ := ![-x 1,x 0,x 3,-x 2]
 noncomputable def roundY (x : Fin 4 → ℝ) : Fin 4 → ℝ := ![-x 2,-x 3,x 0,x 1]
 noncomputable def roundZ (x : Fin 4 → ℝ) : Fin 4 → ℝ := ![-x 3,x 2,-x 1,x 0]
 
 noncomputable def dot (x y : Fin 4 → ℝ) : ℝ := ∑ i, x i*y i
 
+/-- Direct check that the quaternion fields are the global orthonormal
+tangent frame of the unit round sphere. -/
 theorem round_frame_gram (x : Fin 4 → ℝ) (unit : dot x x = 1) :
     dot x (roundX x) = 0 ∧ dot x (roundY x) = 0 ∧ dot x (roundZ x) = 0 ∧
     dot (roundX x) (roundY x) = 0 ∧ dot (roundY x) (roundZ x) = 0 ∧
@@ -80,12 +94,14 @@ theorem round_frame_gram (x : Fin 4 → ℝ) (unit : dot x x = 1) :
   simp [dot, Fin.sum_univ_succ, roundX, roundY, roundZ] at unit ⊢
   repeat' first | constructor | ring1 | linear_combination unit
 
+/-- Complex rank-two quaternion generators in the left Clifford module. -/
 noncomputable def spinA : Matrix (Fin 2) (Fin 2) ℂ :=
   !![Complex.I, 0; 0, -Complex.I]
 noncomputable def spinB : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]
 noncomputable def spinC : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, Complex.I; Complex.I, 0]
 
+/-- The Clifford table in a two-component complex spinor fibre. -/
 theorem spin_clifford_table :
     spinA*spinA = -1 ∧ spinB*spinB = -1 ∧ spinC*spinC = -1 ∧
     spinA*spinB = spinC ∧ spinB*spinC = spinA ∧ spinC*spinA = spinB ∧
@@ -144,6 +160,7 @@ end FieldTheory.Vacuum.Geometry
 end
 
 section
+/-! The normalization and symmetry of the round measure. -/
 namespace FieldTheory.Vacuum.PolynomialSymmetry
 open Set MeasureTheory Metric
 open scoped Pointwise
@@ -155,6 +172,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 abbrev Sphere (E : Type*) [MetricSpace E] [Zero E] := sphere (0 : E) 1
 
+/-- The sphere measure inherited from ambient Euclidean volume by sectors. -/
 def roundMeasure : Measure (Sphere E) := (volume : Measure E).toSphere
 
 instance roundMeasure_finite : IsFiniteMeasure (roundMeasure (E := E)) :=
@@ -162,6 +180,7 @@ instance roundMeasure_finite : IsFiniteMeasure (roundMeasure (E := E)) :=
 instance roundMeasure_fullSupport : (roundMeasure (E := E)).IsOpenPosMeasure :=
   inferInstanceAs (((volume : Measure E).toSphere).IsOpenPosMeasure)
 
+/-- Orthogonal ambient maps carry the sphere into itself. -/
 def sphereAction (L : E ≃ₗᵢ[ℝ] E) (x : Sphere E) : Sphere E :=
   ⟨L x.val, mem_sphere_zero_iff_norm.mpr (by
     rw [L.norm_map]
@@ -172,6 +191,7 @@ theorem sphereAction_continuous (L : E ≃ₗᵢ[ℝ] E) : Continuous (sphereAct
   (L.continuous.comp continuous_subtype_val).subtype_mk _
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Preimages commute with the positive radial sector construction. -/
 theorem sector_preimage (L : E ≃ₗᵢ[ℝ] E) (S : Set (Sphere E)) :
     L ⁻¹' (Ioo (0:ℝ) 1 • (Subtype.val '' S)) =
       Ioo (0:ℝ) 1 • (Subtype.val '' (sphereAction L ⁻¹' S)) := by
@@ -186,6 +206,8 @@ theorem sector_preimage (L : E ≃ₗᵢ[ℝ] E) (S : Set (Sphere E)) :
   · rintro ⟨r,hr, _, ⟨y,hy,rfl⟩, rfl⟩
     exact ⟨r,hr,L y.val,⟨sphereAction L y,hy,rfl⟩,(L.map_smul r y.val).symm⟩
 
+/-- Invariance of Euclidean volume under orthogonal maps, including
+reflections, passes to the round measure through its definition by sectors. -/
 theorem sphereAction_measurePreserving (L : E ≃ₗᵢ[ℝ] E) :
     MeasurePreserving (sphereAction L) roundMeasure roundMeasure := by
   refine ⟨(sphereAction_continuous L).measurable, ?_⟩
@@ -196,6 +218,8 @@ theorem sphereAction_measurePreserving (L : E ≃ₗᵢ[ℝ] E) :
     Measure.toSphere_apply' _ hS, ← sector_preimage]
   rw [L.measurePreserving.measure_preimage_emb L.toHomeomorph.toMeasurableEquiv.measurableEmbedding]
 
+/-- Integral as a bounded linear operator on the sup-norm function space.
+The factorization through L¹ avoids pointwise dominated differentiation. -/
 def surfaceIntegral : C(Sphere E, ℂ) →L[ℝ] ℂ :=
   L1.integralCLM.comp (ContinuousMap.toLp 1 roundMeasure ℝ)
 
@@ -218,12 +242,15 @@ def sphereEquiv (L : E ≃ₗᵢ[ℝ] E) : Sphere E ≃ₜ Sphere E where
   continuous_toFun := sphereAction_continuous L
   continuous_invFun := sphereAction_continuous L.symm
 
+/-- Integration is constant along an orthogonal pullback. -/
 theorem surfaceIntegral_comp (L : E ≃ₗᵢ[ℝ] E) (f : C(Sphere E, ℂ)) :
     surfaceIntegral (f.comp (sphereEquiv L : C(Sphere E, Sphere E))) = surfaceIntegral f := by
   rw [surfaceIntegral_apply, surfaceIntegral_apply]
   exact (sphereAction_measurePreserving L).integral_comp
     ((sphereEquiv L).toMeasurableEquiv.measurableEmbedding) f
 
+/-- A derivative in the sup norm can be integrated without a separate
+pointwise bound or dominated-convergence hypothesis. -/
 theorem integrated_flow_derivative_zero (L : ℝ → E ≃ₗᵢ[ℝ] E)
     (p p' : C(Sphere E, ℂ))
     (deriv : HasDerivAt (fun t => p.comp (sphereEquiv (L t) : C(Sphere E, Sphere E))) p' 0) :
@@ -237,6 +264,8 @@ theorem integrated_flow_derivative_zero (L : ℝ → E ≃ₗᵢ[ℝ] E)
   exact h.unique (hasDerivAt_const 0 (surfaceIntegral p))
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- If the functions `a t i` are differentiable in `t` at zero in the sup norm, then so is a
+polynomial evaluated at them. The derivative is given by the chain rule. -/
 theorem hasDerivAt_polynomial_of_coords {d : ℕ}
     (p : MvPolynomial (Fin d) ℂ)
     {a : ℝ → Fin d → C(Sphere E, ℂ)} {v : Fin d → C(Sphere E, ℂ)}
@@ -249,6 +278,7 @@ theorem hasDerivAt_polynomial_of_coords {d : ℕ}
     ← MvPolynomial.aeval_def] at H
   exact H
 
+/-- The infinitesimal product identity for orthogonal pullbacks. -/
 theorem bilinear_skew_from_flow (L : ℝ → E ≃ₗᵢ[ℝ] E)
     (id0 : ∀ x : Sphere E, sphereAction (L 0) x = x)
     (p q p' q' : C(Sphere E, ℂ))
@@ -265,6 +295,8 @@ theorem bilinear_skew_from_flow (L : ℝ → E ≃ₗᵢ[ℝ] E)
   change HasDerivAt (fun t => (p * q).comp (sphereEquiv (L t) : C(Sphere E, Sphere E))) _ 0 at h
   exact h
 
+/-- The quaternion axis J generates the flow cos(t) I + sin(t) J. Its
+square, norm and orthogonality identities give the rotation formula. -/
 def quaternionRotation (J : E →ₗ[ℝ] E) (sq : ∀ x, J (J x) = -x)
     (norm : ∀ x, ‖J x‖ = ‖x‖) (orth : ∀ x, inner ℝ x (J x) = 0)
     (t : ℝ) : E ≃ₗᵢ[ℝ] E where
@@ -309,6 +341,7 @@ variable {d : ℕ}
 local notation "A" => EuclideanSpace ℝ (Fin d)
 local notation "S" => Round d 1
 
+/-- Coordinate of the round tangent field, as a continuous function. -/
 def axisCoord (J : A →ₗ[ℝ] A) (i : Fin d) : C(S, ℂ) :=
   ⟨fun x => (EuclideanSpace.equiv (Fin d) ℝ (J x.val) i : ℂ),
    Complex.continuous_ofReal.comp ((continuous_apply i).comp
@@ -338,6 +371,9 @@ theorem coordOrbit_derivative (J : A →ₗ[ℝ] A) (sq : ∀ x, J (J x) = -x)
   convert h using 1
   simp
 
+/-- Let `J` be a linear norm-preserving map with `J² = -1` and `J x` orthogonal to `x`. Along the
+rotation flow of `J`, a polynomial restricted to the unit sphere of `ℝ^d` is differentiable at zero
+in the sup norm. Its derivative is the restriction of `linearField (ambientCoeffs J) p`. -/
 theorem quaternionPolynomial_orbit (J : A →ₗ[ℝ] A) (sq : ∀ x, J (J x) = -x)
     (norm : ∀ x, ‖J x‖ = ‖x‖) (orth : ∀ x, inner ℝ x (J x) = 0)
     (p : Pol ℂ d) :
@@ -370,9 +406,12 @@ theorem quaternionPolynomial_orbit (J : A →ₗ[ℝ] A) (sq : ∀ x, J (J x) = 
   change _ = roundCoord ℂ d 1 j (sphereAction (quaternionRotation J sq norm orth 0) x)
   rw [quaternionRotation_zero]
 
+/-- Pointwise complex conjugation is a bounded real-linear operator. -/
 def conjOnSphere : C(S, ℂ) →L[ℝ] C(S, ℂ) :=
   Complex.conjCLE.toContinuousLinearMap.compLeftContinuous ℝ S
 
+/-- Integration by parts for the quaternion generator
+on the polynomial core of the sphere’s L² space. -/
 theorem quaternion_roundGenerator_skew (J : A →ₗ[ℝ] A) (sq : ∀ x, J (J x) = -x)
     (norm : ∀ x, ‖J x‖ = ‖x‖) (orth : ∀ x, inner ℝ x (J x) = 0)
     (f g : roundCore (roundMeasure (E := A))) :
@@ -418,6 +457,8 @@ local notation "A₄" => EuclideanSpace ℝ (Fin 4)
 local notation "V₄" => (Fin 4 → ℝ)
 open Geometry
 
+/-- The three coordinate generators of the orthogonal
+action agree with the frame fields in the spin square. -/
 def axisTable (k : Fin 3) : V₄ → V₄ := ![roundX,roundY,roundZ] k
 
 def axisLinear (k : Fin 3) : V₄ →ₗ[ℝ] V₄ where
@@ -456,6 +497,8 @@ theorem axis_orth (k : Fin 3) (x : A₄) : inner ℝ x (axis k x) = 0 := by
   rw [axis_sq,inner_neg_right,real_inner_comm] at h
   linarith
 
+/-- The S³ quaternion generator is skew on the common dense core,
+for all three frame axes and the measure induced by Euclidean volume. -/
 theorem concrete_round_axis_skew (k : Fin 3)
     (f g : PolynomialDensity.roundCore (roundMeasure (E := A₄))) :
     let D := PolynomialDensity.roundGenerator roundMeasure (axis k) (fun x _ => axis_orth k x)

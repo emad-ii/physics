@@ -6,6 +6,9 @@ public import Physics.Dimension.Fields
 @[expose] public section
 
 section
+/-! Multilinearity is checked before the signed average. A curvature
+factor owns its two slots; the determinant ignores those slots, so their
+product is linear in each carrier argument without a geometric premise. -/
 
 namespace FieldTheory.Cartan.HigherNaturality
 
@@ -16,6 +19,8 @@ noncomputable section
 variable {I E : Type*} [Fintype I] [decI : DecidableEq I]
   [AddCommGroup E] [Module ℝ E]
 
+/-- A function uses each slot in S linearly and is independent of the
+other slots. This records exactly the disjoint carrier-slot accounting. -/
 structure Slots (S : Set I) (f : (I → E) → ℝ) : Prop where
   add : ∀ x i, i ∈ S → ∀ u v,
     f (Function.update x i (u + v)) = f (Function.update x i u) + f (Function.update x i v)
@@ -173,6 +178,8 @@ private theorem firstMulti_eval (h : E →ₗ[ℝ] IntVec I) (probe : IntVec I)
   change K (x i) (x j) a b * (painted h probe (pattern i j a b) x).det = _
   rw [paint_pair]
 
+/-- The first determinant channel is one alternating multilinear map for arbitrary coframe and
+curvature forms. -/
 theorem first_carrier_natural (h : E →ₗ[ℝ] IntVec I) (probe : IntVec I)
     (K : E →ₗ[ℝ] E →ₗ[ℝ] IntBiv I) (i j : I) (hij : i ≠ j) :
     ∃ A : E [⋀^I]→ₗ[ℝ] ℝ, ∀ x,
@@ -264,6 +271,8 @@ private theorem secondMulti_eval (h : E →ₗ[ℝ] IntVec I) (probe : IntVec I)
   rw [paint_two_pairs]
   ring
 
+/-- The quadratic-curvature determinant channel is alternating
+multilinear in every carrier slot, on arbitrary coframe and curvature. -/
 theorem second_carrier_natural (h : E →ₗ[ℝ] IntVec I) (probe : IntVec I)
     (K : E →ₗ[ℝ] E →ₗ[ℝ] IntBiv I) (i j k l : I)
     (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l) :
@@ -333,6 +342,8 @@ private theorem wedge_push (M : Rows J) (u v : Vector J) :
   simp_rw [sub_mul, Finset.sum_mul, Finset.sum_sub_distrib]
   rw [re, re]
 
+/-- A determinant-one internal transformation leaves every skew-pair
+contraction invariant. In fact the general multiplier is det(M). -/
 theorem contractPair_transport (M X K : Rows J) (hK : ∀ a b, K a b = -K b a)
     (i j : J) (hij : i ≠ j) :
     contractPair (pushBiv M K) (X * M) i j = M.det * contractPair K X i j := by
@@ -421,6 +432,8 @@ private theorem outer_wedge (X K : Rows J) (i j k l : J)
   intro b _
   rw [four_updates X k l i j (Ne.symm hik) (Ne.symm hjk) (Ne.symm hil) (Ne.symm hjl)]
 
+/-- Both disjoint pairs enter one determinant, so the
+quadratic response acquires a single factor det(M). -/
 theorem contractTwo_transport (M X K L : Rows J)
     (hk : ∀ a b, K a b = -K b a) (hl : ∀ a b, L a b = -L b a)
     (i j k l : J) (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l)
@@ -458,6 +471,8 @@ private theorem reordered_mul (X M : IntBiv I) (σ : Equiv.Perm I) :
   ext i j
   simp [reordered, Matrix.mul_apply]
 
+/-- The explicit first channel transports every internal slot, including
+its output test vector, by the determinant-one matrix. -/
 theorem first_internal_proper (M X : IntBiv I) (hM : M.det = 1)
     (K : I → I → IntBiv I) (hK : ∀ i j a b, K i j a b = -K i j b a)
     (i j : I) (hij : i ≠ j) :
@@ -472,6 +487,9 @@ theorem first_internal_proper (M X : IntBiv I) (hM : M.det = 1)
   rw [reordered_mul, contractPair_transport _ _ _ (hK (σ i) (σ j)) _ _ (fun h => hij (Option.some.inj h)),
     hM, one_mul]
 
+/-- The second channel transforms by that same single determinant
+multiplier. Thus both individual channels and their difference satisfy
+the proper internal invariance condition. -/
 theorem second_internal_proper (M X : IntBiv I) (hM : M.det = 1)
     (K : I → I → IntBiv I) (hK : ∀ i j a b, K i j a b = -K i j b a)
     (i j k l : I) (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l)
@@ -512,6 +530,8 @@ def torsionInBiv (v : IntVec I) (T : E →ₗ[ℝ] E →ₗ[ℝ] IntVec I) :
     ext z a b
     simp [LinearMap.comp_apply, map_smul]
 
+/-- Pair the two output indices with probes u and v. The torsion factor
+fills one row and the second probe fills the other row of the pair. -/
 def torsionChannel (X : IntBiv I) (v : IntVec I) (T : I → I → IntVec I) (i j : I) : ℝ :=
   firstChannel X (fun p q => wedge (T p q) v) i j
 
@@ -567,6 +587,8 @@ private theorem probe_flip_det (X : IntBiv I) (i j : I)
   rw [← eqr]
   exact A.map_swap f (by simp)
 
+/-- The two probes recover a bivector row. Exchanging their inputs
+reverses the sign of its value. -/
 theorem torsion_probe_skew (X : IntBiv I) (u v : IntVec I)
     (T : I → I → IntVec I) (i j : I) (hij : i ≠ j) :
     torsionChannel (X.updateRow none u) v T i j = -torsionChannel (X.updateRow none v) u T i j := by
@@ -591,6 +613,8 @@ section OriginalCurvature
 
 open scoped Matrix
 
+/-- The coframe wedge is bilinear in the carrier variables; no metric or
+inverse coframe is used, so this also applies at singular inputs. -/
 def coframeCurvature (h : E →ₗ[ℝ] IntVec I) : E →ₗ[ℝ] E →ₗ[ℝ] IntBiv I where
   toFun u :=
     { toFun := fun v => wedge (h u) (h v)
@@ -605,6 +629,8 @@ def coframeCurvature (h : E →ₗ[ℝ] IntVec I) : E →ₗ[ℝ] E →ₗ[ℝ] 
     simp [wedge]
     ring
 
+/-- Subtracting the coframe wedge commutes with an internal matrix M acting on the coframe and the
+curvature. No condition on the determinant of M is needed. -/
 theorem shift_internal_transport (M X : IntBiv I) (R : I → I → IntBiv I) (i j : I) :
     pushBiv M (R i j - coframeWedge X X i j) =
       pushBiv M (R i j) - coframeWedge (X * M) (X * M) i j := by
@@ -614,6 +640,9 @@ theorem shift_internal_transport (M X : IntBiv I) (R : I → I → IntBiv I) (i 
   rw [wedge_push]
   rfl
 
+/-- At four distinct positions, the difference of the linear and quadratic channels, evaluated on
+curvature minus the coframe wedge, is an alternating multilinear map of the carrier vectors for
+arbitrary coframe and curvature. -/
 theorem difference_carrier_natural
     (h : E →ₗ[ℝ] IntVec I) (probe : IntVec I)
     (R : E →ₗ[ℝ] E →ₗ[ℝ] IntBiv I) (i j k l : I)

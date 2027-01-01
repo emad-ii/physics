@@ -7,6 +7,9 @@ import all Physics.Cascade.EightMaxwell
 
 @[expose] public section
 
+/-! Sourced electromagnetic waves in the free-mode sector. On
+the 18 harmonics the second derivative is the square of the
+time operator. The curl includes the round-frame connection. -/
 open private Physics.EightMaxwell.ext Physics.EightMaxwell.cut_dt Physics.EightMaxwell.cut_dx Physics.EightMaxwell.cut_sub from Physics.Cascade.EightMaxwell
 
 namespace Physics.EightMaxwell
@@ -69,6 +72,8 @@ theorem waves {q : Source} {E B : Vector} (h : maxwell q (E,B)) :
   rw [waveOp,waveOp,← amp,time_sub,curl_sub,← time_curl E,f,t,c,time_curl B]
   constructor <;> abel
 
+/-- For any trace-free eight-mode coefficient matrix, the field is fixed
+already at first order. The same field solves the second-order equations. -/
 theorem radiation (data : Transport) (law : Facts) (M : Eight) (zero : M.trace = 0) :
     ∃! y : Source × Vector × Vector, records M y.1 ∧ maxwell y.1 y.2 ∧
       waveOp y.2.1 = -dot y.1.2 ∧ waveOp y.2.2 = curl y.1.2 := by
@@ -82,6 +87,8 @@ theorem radiation (data : Transport) (law : Facts) (M : Eight) (zero : M.trace =
   subst p
   exact Prod.ext rfl hf
 
+/-- The coefficient matrix u uᴴ of a single amplitude u in the eight modes. By `pure_iff` a source
+recorded from it has a field solving `solves` only when u = 0. -/
 def pureCurrent (u : Fin 8 → ℂ) : Eight := fun i j => u i * star (u j)
 
 theorem pure_iff (data : Transport) (u : Fin 8 → ℂ) :
@@ -98,6 +105,8 @@ theorem pure_iff (data : Transport) (u : Fin 8 → ℂ) :
     exact Complex.normSq_eq_zero.mp (a i (Finset.mem_univ _))
   · rintro rfl; simp [Matrix.trace,Matrix.diag,pureCurrent]
 
+/-- The eight free columns at one event determine a matrix potential:
+the only matrix V annihilating all of them is zero. -/
 theorem feedback (facts : EightCurrent.Facts) (r : ℂ) (hr : r * star r = 1)
     (z : Gauge.Pair) (hz : Gauge.unitPoint z) (V : Gauge.Two) :
     V * T r z = 0 ↔ V = 0 := by

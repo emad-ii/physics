@@ -5,6 +5,9 @@ public import Derivations.Dirac
 
 @[expose] public section
 
+/-! The mixed eight-mode contraction supplies the signed map `coupling`, a matrix with 66 rows and
+15 columns. The statements here are about its Gram matrix, the maps obtained from it by the
+normalization `normal`, and the scalar field correlations that match the resulting squared mass. -/
 namespace Physics.SignedMass
 noncomputable section
 open Pairing EightBridge BeforeProjection Equilibrium.Round
@@ -20,6 +23,9 @@ abbrev V := Matrix Output Input ℂ
 local notation "I₅" => (1 : Matrix (Fin 5) (Fin 5) ℂ)
 local notation "I₃" => (1 : Matrix (Fin 3) (Fin 3) ℂ)
 
+/-- Take the Gram matrix of `coupling i j` minus the identity on the family index at the first of
+the five inner labels. By `line`, for i ≠ j this projects onto the middle packet, whose
+complementary mode is `slot i j 1`. -/
 def excess (i j : Fin 3) : EightCurrent.Three := fun f g =>
   ((coupling i j)ᴴ * coupling i j - (1:F)) (f,0) (g,0)
 
@@ -66,6 +72,8 @@ def paired (i j : Fin 3) (s : ℝ) : V := coupling i j * (normal s ⊗ₖ I₅)
 
 def block (A : V) : Matrix Addr Addr ℂ := Matrix.fromBlocks 0 Aᴴ A 0
 
+/-- The off-diagonal self-adjoint block squares to s on the paired
+subspace and vanishes on the complementary output directions. -/
 theorem polynomial {s : ℝ} {A : V} (g : Aᴴ * A = (s:ℂ) • (1:F)) :
     (block A)ᴴ = block A ∧ block A ^ 3 = (s:ℂ) • block A := by
   constructor
@@ -99,6 +107,22 @@ theorem spectrum {s : ℝ} {A : V} (g : Aᴴ * A = (s:ℂ) • (1:F)) :
   norm_num only [Input,Pairing.Output,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at h
   exact h
 
+open Polynomial (X C) in
+/-- Compute the two characteristic polynomials in their concrete dimensions. -/
+theorem spectrum_direct {s : ℝ} {A : V} (g : Aᴴ * A = (s:ℂ) • (1:F)) :
+    (block A ^ 2).charpoly = X^51 * (X - C (s:ℂ))^30 := by
+  have e : block A ^ 2 = Matrix.fromBlocks (Aᴴ * A) 0 0 (A * Aᴴ) := by
+    simp [block,pow_two,Matrix.fromBlocks_multiply]
+  have h : (Aᴴ * A).charpoly = (X - C (s:ℂ))^15 := by
+    rw [g,← Matrix.diagonal_one,← Matrix.diagonal_smul,Matrix.charpoly_diagonal]
+    simp only [Pi.smul_apply,smul_eq_mul,mul_one,Finset.prod_const,
+      Finset.card_univ,Fintype.card_prod,Fintype.card_fin]
+  have q := Matrix.charpoly_mul_comm_of_le A Aᴴ (by norm_num [Input,Pairing.Output])
+  norm_num only [Input,Pairing.Output,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at q
+  rw [e,Matrix.charpoly_fromBlocks_zero₁₂]
+  refine Eq.trans (congrArg₂ (· * ·) h (q.trans (congrArg (X^51 * ·) h))) ?_
+  exact (show ∀ u v : Polynomial ℂ, u^15*(v^51*u^15) = v^51*u^30 by intros; ring) _ _
+
 def vacuumPair : Cal × Cal := (⟨1,one_pos⟩,⟨2,by norm_num⟩)
 
 def Match (C : Cov) (k : FieldTheory.Vacuum.WeylBasis.Mode) (m : ℝ) :=
@@ -129,6 +153,11 @@ private theorem model (r : Entailment.run S y) : y.2 ∈ models raw := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact (determination.{0,0}.direct.answer _).mpr rfl
 
+/-- At each scale, the same local solution of Einstein’s vacuum equations can accompany every
+positive squared mass s. Local geometries and scalar field correlations occupy separate entries of
+the table. For each s there is exactly one scalar field correlation with measurements (1, s), the
+common heat generator, a mass match exactly when m² = s, and the stated normalization of each signed
+map. Distinct s require distinct correlations even with the same heat generator. -/
 theorem fibre (r : Entailment.run S y) (H : ℝ) :
     ∃ v ∈ (y.2.1 H).patches, ∀ s : Cal, ∃! C : Cov,
       C ∈ (y.2.1 H).scalars ∧ readsPair C (⟨1,one_pos⟩,s) ∧
@@ -151,6 +180,10 @@ theorem fibre (r : Entailment.run S y) (H : ℝ) :
     match_iff hz H hc _ read rfl,?_⟩,fun D z => one D ⟨z.1,z.2.1⟩⟩
   exact fun X i j hij => calibration d.mixed i j hij stmt X
 
+/-- Three measurements give the same shift. They use the adjacent vacuum, the signed pairing and the
+radial derivative of the missing current along the one direction among the three picked out by this
+pairing. The full missing current has three such directions, as `Joint.total` shows. The unique
+doubled evolution uses the square root of the shift. -/
 theorem fromRun (r : Entailment.run S y) (H : ℝ) :
     ∃! C : Cov, C ∈ (y.2.1 H).scalars ∧ VacuumScalar.adjacent C ∧
       (∀ k m, Match C k m ↔ m^2 = 2) ∧

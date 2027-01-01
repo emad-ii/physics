@@ -14,14 +14,17 @@ open scoped Matrix
 abbrev V := Fin 4 → ℝ
 abbrev M := Matrix (Fin 4) (Fin 4) ℝ
 
+/-- Use only the skew spatial blocks of slots (0,1), (0,2), (0,3). -/
 def trim (P : Single.Planes) (a : Fin 3) : M := fun i j =>
   (P 0 a.succ i.succ j.succ - P 0 a.succ j.succ i.succ) / 2
 
 def nxt (a : Fin 3) : Fin 3 := ![1,2,0] a
 
+/-- Cyclic commutator of the other two ordered planes. -/
 def B (P : Single.Planes) (a : Fin 3) : M :=
   trim P (nxt a) * trim P (nxt (nxt a)) - trim P (nxt (nxt a)) * trim P (nxt a)
 
+/-- The left block determines both the moving frame and the Clifford action. -/
 def H (P : Single.Planes) (a : Fin 3) : M := trim P a + B P a
 
 private theorem trim_skew (P : Single.Planes) (a : Fin 3) :
@@ -56,6 +59,7 @@ private theorem axes (a : Fin 3) (x : V) :
   fin_cases a <;> fin_cases i <;>
     norm_num [nxt, axisTable, roundX, roundY, roundZ]
 
+/-- Complex columns of the left chart, read on the real representatives of the two complex basis vectors. -/
 def columns (T : M) : Matrix (Fin 2) (Fin 2) ℂ := fun i j =>
   let x := T *ᵥ (if j = 0 then ![1,0,0,0] else ![0,0,1,0])
   ![(⟨x 0,-x 1⟩ : ℂ),(⟨x 2,-x 3⟩ : ℂ)] i
@@ -72,6 +76,7 @@ private theorem phaseRead_eq : phaseRead Single.standard = Complex.I := by
   apply Complex.ext <;>
     simp [phaseRead, columns, B, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, entry, nxt]
 
+/-- The opposite sign is used on the coordinate vector field. -/
 def frame (P : Single.Planes) (a : Fin 3) : E →ₗ[ℝ] E :=
   let e := EuclideanSpace.equiv (Fin 4) ℝ
   e.symm.toLinearEquiv.toLinearMap.comp
@@ -84,6 +89,8 @@ private theorem frame_eq (a : Fin 3) : frame Single.standard a = axis a := by
   change ((-H Single.standard a) *ᵥ (fun k => x k)) i = axis a x i
   rw [Matrix.neg_mulVec, axes, neg_neg, axis_apply]
 
+/-- Tangency holds for arbitrary planes P, with no use of the
+three standard rotations. -/
 theorem tangent (P : Single.Planes) (a : Fin 3) (x : E) :
     inner ℝ x (frame P a x) = 0 := by
   let N := -H P a
@@ -110,6 +117,7 @@ private theorem scalar_eq (a : Fin 3) : scalarDerivative Single.standard a = axi
 abbrev Fibre := Matrix (Fin 2) (Fin 2) ℂ
 def fb (X Y : Fibre) : Fibre := X * Y - Y * X
 
+/-- The ratio of traces gives the spin connection coefficient. -/
 def rate (P : Single.Planes) (i : Fin 3) : ℂ :=
   let j := nxt i
   let Z := symbol P (nxt j)
@@ -133,6 +141,7 @@ def piece (P : Single.Planes) (a : Fin 3) (x : Spinor) : Spinor :=
 
 def generator (P : Single.Planes) (x : Spinor) : Spinor := ∑ a, piece P a x
 
+/-- Conformal evolution, with phase supplied by the complementary block. -/
 def read (P : Single.Planes) : Velocity := fun _ x => (-phaseRead P) • generator P x
 
 private theorem piece_eq (a : Fin 3) (x : Spinor) :

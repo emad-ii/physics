@@ -10,6 +10,7 @@ open Physics.EightCurrent Matrix
 open Complex (I)
 set_option maxHeartbeats 1000000
 
+/-- A common two-by-two operation on the two triplets and a scalar on the constants. -/
 def blocks (A : Gauge.Two) (b : ℂ) : Eight :=
   !![A 0 0,0,0,0,0,A 0 1,0,0;
      0,A 0 0,0,0,0,0,A 0 1,0;
@@ -113,6 +114,8 @@ private theorem commutant (X : Eight) :
     (K D).submatrix idx idx * (blocks A b).submatrix idx idx
   rw [form,shape]
   simp [flat_eq,Matrix.fromBlocks_multiply,Matrix.mul_smul]
+/-- Special unitaries on the five modes that fix the three pointwise and, by conjugation, preserve
+the space of matrices hidden from the currents. -/
 def Preserves (G : Eight) : Prop :=
   Gᴴ*G = 1 ∧ G.det = 1 ∧ (∀ a : Fin 8, ∀ f : Fin 3, G a (f.natAdd 5) = (1:Eight) a (f.natAdd 5)) ∧
     ∀ D, ∃ E, G * K D * Gᴴ = K E

@@ -11,6 +11,9 @@ public import Physics.Scalar.Spectrum
 @[expose] public section
 
 section
+/-! The exponential kernel of a symmetric positive semidefinite form and the Hilbert space generated
+from it by completion. The forms may be degenerate. The last part gives the scalar field correlation
+on the sphere and its reflected form. -/
 namespace FieldTheory.Scalar.GaussianHilbert
 
 open MeasureTheory ProbabilityTheory Filter
@@ -44,6 +47,9 @@ theorem entryPower_pos (K : Matrix ι ι ℝ) (hp : K.PosSemidef) (n : ℕ) :
     rw [he]
     exact ih.hadamard hp
 
+/-- The Schur product theorem applied termwise to the
+exponential series proves positivity of every finite
+Gram minor, including for degenerate input forms. -/
 theorem exponentialKernel_pos (K : Matrix ι ι ℝ) (hp : K.PosSemidef) :
     (exponentialKernel K).PosSemidef := by
   let A : ℕ → Matrix ι ι ℝ := fun n => (1/(n.factorial : ℝ)) • entryPower K n
@@ -61,6 +67,8 @@ theorem exponentialKernel_pos (K : Matrix ι ι ℝ) (hp : K.PosSemidef) :
   exact Matrix.posSemidef_is_closed.mem_of_tendsto hs
     (Eventually.of_forall fun n => Matrix.posSemidef_sum _ fun k _ => ha k)
 
+/-- The Gram kernel of a symmetric positive bilinear form is
+positive on every finite superposition. -/
 theorem bilinKernel_pos {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (symm : ∀ x y, B x y = B y x)
     (hpos : ∀ x, 0 ≤ B x x) :
@@ -82,6 +90,8 @@ theorem bilinKernel_pos {V : Type*} [AddCommGroup V] [Module ℝ V]
   ring
 
 open scoped ComplexOrder in
+/-- Real positive kernels make positive kernels over the complex scalar
+field too. The proof only diagonalizes each finite support submatrix. -/
 theorem complexify_positive (K : Matrix ι ι ℝ) (hp : K.PosSemidef) :
     (Matrix.of fun i j => (K i j : ℂ)).PosSemidef := by
   let C : Matrix ι ι ℂ := Matrix.of fun i j => (K i j : ℂ)
@@ -110,6 +120,9 @@ open scoped ComplexOrder
 open UniformSpace
 variable {ι : Type*}
 
+/-- A finite formal superposition carries its Gram
+kernel as a type parameter. The parameter specifies
+which linear combinations have zero norm. -/
 abbrev Raw (_K : Matrix ι ι ℂ) := ι →₀ ℂ
 
 def rawSingle (K : Matrix ι ι ℂ) (i : ι) : Raw K := Finsupp.single i 1
@@ -151,6 +164,7 @@ instance rawSeminorm : SeminormedAddCommGroup (Raw K) :=
 
 instance rawInnerSpace : InnerProductSpace ℂ (Raw K) := .ofCore _
 
+/-- The completion collapses exactly the Gram-null combinations. -/
 abbrev Generated := Completion (Raw K)
 
 def coherent (i : ι) : Generated K := (rawSingle K i : Raw K)
@@ -210,6 +224,9 @@ theorem norm_linearOnLabels (v : ι → H)
   rw [inner_self_eq_norm_sq, inner_self_eq_norm_sq] at hr
   nlinarith [norm_nonneg (linearOnLabels K v f), norm_nonneg f]
 
+/-- A labelled family with this Gram matrix admits one isometric map
+from the generated Hilbert space, extending the linear map on finite
+superpositions. No nondegeneracy is needed. -/
 def generatedIsometry (v : ι → H) (hv : ∀ i j, inner ℂ (v i) (v j) = K i j) :
     Generated K →ₗᵢ[ℂ] H :=
   (linearOnLabels K v).extendOfIsometry
@@ -221,6 +238,8 @@ theorem generatedIsometry_coherent (v : ι → H) (hv : ∀ i j, inner ℂ (v i)
   exact ((linearOnLabels K v).extendOfIsometry_eq Completion.denseRange_coe
     (norm_linearOnLabels K v hv) (rawSingle K i)).trans (linearOnLabels_single K v i)
 
+/-- Complete realizations with exactly the given labelled inner products
+are unitarily equivalent when their labels generate densely. -/
 theorem generated_unique (v : ι → H) (hv : ∀ i j, inner ℂ (v i) (v j) = K i j)
     (hd : Dense (↑(Submodule.span ℂ (Set.range v)) : Set H)) :
     ∃! U : Generated K ≃ₗᵢ[ℂ] H, ∀ i, U (coherent K i) = v i := by
@@ -299,6 +318,9 @@ variable {d : ℕ}
 local notation "ν" => roundMeasure (E := EuclideanSpace ℝ (Fin d))
 local notation "L²" => Lp ℂ 2 ν
 
+/-- The northern L² subspace consists of classes that vanish
+almost everywhere where the marked coordinate is nonpositive. It
+contains the smooth tests supported in the open hemisphere. -/
 def North (a : Fin d) : Submodule ℝ L² where
   carrier := {f | ∀ᵐ x ∂ν, mark a x.val ≤ 0 → f x = 0}
   zero_mem' := by
@@ -348,6 +370,8 @@ private theorem inverse_symmetric (s : ℝ) (hs : 0 < s) (f g : L²) :
   exact hz.symm.trans (pairing_symm u g)
 
 set_option maxHeartbeats 1200000 in
+/-- The real bilinear form `amplitude * pairing f (massiveResolvent s hs g)` on the whole complex L²
+space. It is positive semidefinite when the amplitude is nonnegative. -/
 def roundCovariance (s : ℝ) (hs : 0 < s) (amplitude : ℝ) : L² →ₗ[ℝ] L² →ₗ[ℝ] ℝ where
   toFun := fun f =>
     { toFun := fun g => amplitude * pairing f (massiveResolvent s hs g)
@@ -381,6 +405,8 @@ def roundCovariance (s : ℝ) (hs : 0 < s) (amplitude : ℝ) : L² →ₗ[ℝ] L
     ring
 
 set_option maxHeartbeats 1200000 in
+/-- The one-particle correlation uses the massive inverse and
+marked reflection from the hemisphere positivity theorem. -/
 def roundReflectedForm (s : ℝ) (hs : 0 < s) (hbar : ℝ) (hh : 0 ≤ hbar)
     (a : Fin d) : ReflectedForm (North a) where
   bilin :=

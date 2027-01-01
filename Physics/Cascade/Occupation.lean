@@ -5,11 +5,13 @@ public import Physics.Quantum.Occupation
 
 @[expose] public section
 
+/-! ## The form on occupation patterns and the bracket it determines -/
 namespace Physics.Closure
 noncomputable section
 open FieldTheory.Vacuum.Finite Matrix
 set_option maxHeartbeats 1400000
 
+/-- Complement the occupation pattern. Signs alternate from the last slot. -/
 def form : (n : ℕ) → Mat n
   | 0 => 1
   | n+1 => fromBlocks 0 (form n) (((-1:ℂ)^n) • form n) 0
@@ -66,6 +68,7 @@ private theorem toggle (i : Fin n) :
     rw [add_mul,mul_add,mul_add,z,z,zero_add,add_zero,exchange]
     simp
 
+/-- Commuting with all quadratic products leaves one scalar on each parity. -/
 private theorem even (i : Fin n) (A : Mat n)
     (h : ∀ a b : Slot n, Commute A (c a * c b)) :
     ∃ r s : ℂ, A = r • (1 : Mat n) + s • grading n := by
@@ -104,6 +107,8 @@ private theorem even (i : Fin n) (A : Mat n)
   simp only [mul_assoc,grading_sq,mul_one,Matrix.smul_mul,one_mul] at v
   exact ⟨x/2,y/2,by linear_combination (norm := module) (1/2:ℂ) • hx + (1/2:ℂ) • v⟩
 
+/-- The quadratic metric pairs a slot with its opposite. The minus sign
+comes from reversing the two slots in the trace pairing. -/
 def invariant (B : Slot n → Slot n → Mat n) : Prop :=
   ∀ a b, -(B (rev a) (rev b)) = (D a b)ᵀ * form n
 
@@ -207,6 +212,7 @@ theorem facts (hn : n = 8) : Facts n := by
 end
 end Physics.Closure
 
+/-! ## Signed normals on the five-mode occupation cube -/
 namespace Physics.Word
 noncomputable section
 open FieldTheory.Vacuum.Finite Matrix
@@ -215,6 +221,7 @@ set_option synthInstance.maxSize 512
 set_option maxHeartbeats 1200000
 
 def R (i : Fin 5) := mode 5 i true + mode 5 i false
+/-- Apply the CAR toggle, then the negative of output parity. -/
 def M (i : Fin 5) := -grading 5 * R i
 
 structure Facts : Prop where
@@ -266,6 +273,7 @@ theorem facts : Facts := by
     rw [mul_smul_comm,smul_mul_assoc,f,smul_neg]
 
 set_option maxHeartbeats 1600000 in
+/-- One signed normal and even CAR products fix the complex structure up to sign. -/
 private theorem twist (J : Mat 5) (h : J^2 = -1)
     (ev : ∀ i j b c, Commute J (mode 5 i b * mode 5 j c))
     (ha : J * M 4 = -(M 4 * J)) :
@@ -294,6 +302,7 @@ private theorem twist (J : Mat 5) (h : J^2 = -1)
 def evenAction (J : Mat 5) : Prop :=
   ∀ i j b c, Commute J (mode 5 i b * mode 5 j c)
 
+/-- Complex structures commuting with quadratic products and reversing the marked normal. -/
 def Compatible (J : Mat 5) : Prop :=
   J^2 = -1 ∧ evenAction J ∧
     J * M 4 = -(M 4 * J)
@@ -314,6 +323,9 @@ theorem convention (J : Mat 5) :
   · exact ⟨by rw [neg_sq,z.1],fun i j b c => (z.2.1 i j b c).neg_left,
       by rw [neg_mul,mul_neg,z.2.2]⟩
 
+/-- The first-order operator on occupation patterns -w*J + m*M 4 squares to -(w² + s). For s > 0 and
+J commuting with quadratic products, `Spectrum` states that this holds at every w exactly when J is
+i or -i times the grading and m² = s, and the theorem `spectrum` proves it. -/
 def dispersion (J : Mat 5) (m s w : ℝ) : Prop :=
   (-(w:ℂ) • J + (m:ℂ) • M 4)^2 = -(((w^2+s:ℝ):ℂ) • (1 : Mat 5))
 
@@ -346,6 +358,8 @@ private theorem mirror (J : Mat 5) (m s w : ℝ) (ev : evenAction J) :
   change _ * T = _ * T
   rw [← e,neg_sq,mul_neg,neg_mul,mul_smul_comm,smul_mul_assoc,mul_one,one_mul]
 
+/-- The two signed frequencies over scalar levels zero and four suffice.
+Agreement then holds at every real frequency. -/
 def Spectrum : Prop :=
   ∀ (J : Mat 5) (m s : ℝ), 0 < s →
     ((evenAction J ∧ ∀ w, dispersion J m s w) ↔
@@ -398,12 +412,17 @@ theorem spectrum : Spectrum := by
 end
 end Physics.Word
 
+/-! ## Order-three charges on quadratic operators and even occupation patterns -/
 namespace Physics.Family
 noncomputable section
 set_option maxHeartbeats 1000000
 
+/-- Orient the r moving slots alike. A charged occupation pattern has holes S on that block with
+doubled weight 2|S|−r congruent to 2 modulo three. One of the m fixed slots stores the parity of the
+remaining bits. -/
 abbrev Holes (r : ℕ) := {S : Finset (Fin r) // (2 * (S.card : ℤ) - r) % 3 = 2}
 abbrev Words (r m : ℕ) := Holes r × (Fin (m-1) → Bool)
+/-- Two signs for each moving/fixed pair, and one sign per moving pair. -/
 abbrev Operators (r m : ℕ) := Fin (2*r*m) ⊕ Fin (r.choose 2)
 abbrev Vertex (r m : ℕ) := Operators r m ⊕ Words r m
 
@@ -412,6 +431,7 @@ def weight {r m : ℕ} : Vertex r m → ℤ
   | .inl (.inr _) => -4
   | .inr w => 2 * (w.1.1.card : ℤ) - r
 
+/-- A quadratic operation can change at most two positions in the moving block. -/
 def step {r : ℕ} (a b : Holes r) : Prop :=
   (a.1 \ b.1).card + (b.1 \ a.1).card ≤ 2
 
@@ -426,6 +446,7 @@ variable {r m : ℕ} {T : Vertex r m → Vertex r m → Vertex r m → ℂ}
 
 private theorem moment (h : Comparison r m T) : ∑ i : Vertex r m, weight i = 0 := by
   obtain ⟨c,hc,t⟩ := h.score
+  -- Sum the weight conservation law against squared amplitudes.
   let w (i : Vertex r m) : ℝ := weight i
   have rot (f : Vertex r m → Vertex r m → Vertex r m → ℝ) :
       ∑ i, ∑ j, ∑ k, f i j k * ‖T i j k‖ ^ 2 =
@@ -466,6 +487,7 @@ private theorem range (h : Comparison r m T) : 0 < m ∧ (r = 2 ∨ r = 3) := by
   have dm := d i
   have dn := d j
   have dk := d k
+  -- A jump by three holes cannot be generated by a two-slot operation.
   have eq (x y : Holes r) : x.1.card = y.1.card := by
     induction h.connected x y with
     | refl => rfl
@@ -523,6 +545,7 @@ private theorem selected (h : Comparison r m T) : r = 3 ∧ m = 5 := by
     rcases m with _|l
     · omega
     simp only [Nat.add_sub_cancel] at z
+    -- With l = m−1 free bits, vanishing of the block moment gives 4l = 2^l.
     have a : 4*l = 2^l := by
       have w : 4*(l:ℤ) = 2^l := by push_cast at z; linarith only [z]
       exact_mod_cast w
@@ -535,6 +558,8 @@ private theorem selected (h : Comparison r m T) : r = 3 ∧ m = 5 := by
     interval_cases l <;> norm_num at a
     norm_num
 
+/-- Five-slot occupation patterns with an even number of set bits. `packet` drops the first bit,
+which parity determines, and marks the copy by a single hole. -/
 abbrev EvenFive := {x : Fin 5 → Bool // (Finset.univ.filter (fun i => x i)).card % 2 = 0}
 
 def packet (x : Fin 3 × EvenFive) : Words 3 5 :=
@@ -544,6 +569,8 @@ set_option maxHeartbeats 3000000
 set_option synthInstance.maxSize 512
 abbrev V := Vertex 3 5
 
+/-- One family coordinate and one of 27 labels. The pair root omits its family coordinate. The spin
+occupation pattern has a hole there. -/
 def slot : V → Fin 3 × Fin 27
   | .inl (.inl a) => (⟨a.val / 10,by omega⟩,⟨a.val % 10 + 1,by omega⟩)
   | .inl (.inr b) => (b,0)
@@ -552,6 +579,8 @@ def slot : V → Fin 3 × Fin 27
         have h (i : Fin 4) : (x i).toNat ≤ 1 := by cases x i <;> decide
         have := h 0; have := h 1; have := h 2; have := h 3; omega⟩)
 
+/-- Pack doubled block weight and five doubled fixed coordinates into
+balanced base 8. Each fixed digit has magnitude at most two, so triple sums have no carries. -/
 def code (i : Fin 27) : ℤ :=
   if i.val = 0 then -4 * 8^5
   else if i.val ≤ 10 then 2 * 8^5 + (if i.val % 2 = 1 then 2 else -2) * 8^((i.val - 1)/2)
@@ -560,9 +589,11 @@ def code (i : Fin 27) : ℤ :=
     let x (j : ℕ) : ℤ := if w.testBit j then 1 else -1
     x 0 + 8*x 1 + 64*x 2 + 512*x 3 - 4096 * (x 0*x 1*x 2*x 3) - 8^5
 
+/-- A vanishing sum of three tags requires all three distinct family labels. -/
 def tag (i : Fin 3) : ℤ := if i = 0 then 1 else if i = 1 then 2 else -3
 def key (i : V) := (tag (slot i).1,code (slot i).2)
 
+/-- Unit magnitude on the zero-sum triples. -/
 def incidence (i j k : V) : ℂ :=
   if key i + key j + key k = 0 then (if (slot i).1 + 1 = (slot j).1 then 1 else -1) else 0
 
@@ -626,6 +657,7 @@ theorem witness : Comparison 3 5 incidence := by
       simp only [(order e).1]
     · rfl
 
+/-- The full contraction is unchanged by arbitrary phases on the incidence triples. -/
 def Uniform : Prop :=
   ∀ (F : V → V → V → ℂ), (∀ i j k, ‖F i j k‖ = ‖incidence i j k‖) →
   ∀ x : V → ℂ, (∑ j, ∑ k, ‖∑ i, x i * F i j k‖ ^ 2) = 20 * ∑ i, ‖x i‖ ^ 2
@@ -656,6 +688,9 @@ theorem uniform : Uniform := by
   rw [Finset.sum_comm]
   simp_rw [← Finset.mul_sum,diagonal,mul_comm _ (20:ℝ),Finset.mul_sum]
 
+/-- A cyclic coupling as in `Family.Comparison` that conserves charge and has equal positive row
+norms exists exactly for three moving and five fixed slots. Its 48 charged occupation patterns are
+three copies of the 16 even patterns on five slots. -/
 structure Facts : Prop where
   selection : ∀ {r m} {T}, Comparison r m T → r = 3 ∧ m = 5
   existence : ∀ r m, (∃ T, Comparison r m T ∧ ∀ i j k, T i j k = -T j i k) ↔ r = 3 ∧ m = 5
@@ -686,6 +721,7 @@ theorem facts : Facts := by
 end
 end Physics.Family
 
+/-! ## The order-three action on the charged even occupation patterns -/
 namespace Physics.Grade
 noncomputable section
 set_option maxHeartbeats 1200000
@@ -700,8 +736,13 @@ abbrev charged (x : Bits 5) (b : Bits 3) : Prop :=
 def preserves (a : Bits 5) (d : Bits 3) : Prop :=
   ∀ x b, charged x b → charged (flip x a) (flip b d)
 
+/-- For odd occupation patterns, copy f occupies only slot f of the three. For even patterns, it
+leaves only slot f empty. -/
 def copy (p : Bool) (f : Fin 3) : Bits 3 := fun j => if j = f then p else !p
 
+/-- Toggle the three complementary slots b 2, b 1 and b 0 in order and multiply the signs. Each sign
+is −1 when the number of occupied slots below it is odd, and p is the parity of the five other
+slots. -/
 def carry (p : Bool) (b : Bits 3) : ℤ :=
   (if ((p != b 0) != b 1) then -1 else 1) *
   (if (p != b 0) then -1 else 1) * (if p then -1 else 1)
@@ -776,6 +817,8 @@ open scoped Matrix
 set_option maxHeartbeats 900000
 variable {n : ℕ}
 
+/-- For operators satisfying the exchange relations h and any finite set s of them, some subspace of
+dimension at most 2^|s| contains 1 and is closed under left multiplication by the operators in s. -/
 private theorem bound {B : Type*} [Ring B] [Algebra ℂ B]
     (x : Bool × Fin n → B)
     (h : ∀ i j, x i*x j + x j*x i = if (i.1 != j.1) && decide (i.2 = j.2) then 1 else 0)
@@ -821,6 +864,8 @@ def Realizes (f : Fin n → A) : Prop :=
     (∀ i b, φ (mode n i b) = letter f (b,i)) ∧
     (∀ M, φ (star M) = star (φ M)) ∧ φ.range = Algebra.adjoin ℂ (Set.range (letter f))
 
+/-- The paired operators generate a graph. Their first projection is onto the full occupation
+algebra and the dimension bound makes it one-to-one. -/
 theorem realizes [StarModule ℂ A] [Nontrivial A] (f : Fin n → A) (h : FermionExchange f) :
     Realizes f := by
   let x := fun i : Bool × Fin n => (mode n i.2 i.1,letter f i)

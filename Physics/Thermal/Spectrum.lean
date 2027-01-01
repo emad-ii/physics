@@ -114,6 +114,8 @@ end Equilibrium.ThermalTable
 end
 
 section
+/-! The stochastic matrices that never increase free energy are exactly those that fix the Gibbs
+table. Matrices with zero entries are included, and no transition of the field is specified. -/
 namespace Equilibrium.ThermalTable
 noncomputable section
 open Finset
@@ -259,6 +261,7 @@ theorem anticomm' {i j : Mode} (ne : i ≠ j) :
     lower i * star (lower j) = -(star (lower j) * lower i) := by
   simpa [letter,delta,ne] using exchange i (true,j)
 
+/-- Generator form of thermal balance, including the limit at zero odds. -/
 def Cyclic (φ : St) (i : Mode) (r : ℝ) : Prop :=
   ∀ x, φ (x * lower i) = (r:ℂ) * φ (lower i * x)
 
@@ -356,6 +359,9 @@ end Equilibrium.Heat
 end
 
 section
+/-! Pointwise compactness on the full algebra. Every cluster point satisfies
+the limiting cyclic equations. No continuity or vector-state ansatz is
+required of the states. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -430,6 +436,8 @@ end Equilibrium.Heat
 end
 
 section
+/-! Uniqueness on the full algebra. Exchange shortens the product of mode operators. Unless the two
+expectations agree, the remaining cyclic term has strictly smaller norm than its starting value. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -542,6 +550,9 @@ end Equilibrium.Heat
 end
 
 section
+/-! The states at every inverse temperature b, positive ones included. The occupation of a single
+mode determines b, and as b tends to infinity the states converge on every observable to
+completedWeylState. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -591,6 +602,8 @@ theorem odds_eq (b : ℝ) (i : Mode) :
   field_simp
   ring
 
+/-- For every observable x commuting with lower i, the value of the state on x * number i is the
+occupation fermi b i times its value on x. -/
 theorem split (b : ℝ) (i : Mode) (x : A) (h : lower i * x = x * lower i) :
     state b (x * number i) = (fermi b i : ℂ) * state b x := by
   have t := (spec b).2 i (x * star (lower i))
@@ -621,6 +634,9 @@ end Equilibrium.Heat
 end
 
 section
+/-! Intrinsic equilibrium of the given dynamics. `SpectralBalance` covers
+all eigenoperators and all observables. It has no occupation law, preferred
+basis, chemical potential, factorisation or graded matrix model in it. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation

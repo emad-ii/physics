@@ -4,11 +4,18 @@ public import Determination
 
 @[expose] public section
 
+/-! # Limits and equations of motion
 
+The theorems below state limits and equations of motion with their hypotheses written out. Three of
+them take a law z together with `Consequences z`. In the static chart δ = c⁻², and in the wave
+comparison ℏ = 1.
+-/
 
 namespace Limits
 open Physics Dynamics.SolutionLaw Single
 
+/-- The continuation at the boundary is already determined from arbitrarily
+small positive scales. Its generator is determined there by continuation. -/
 theorem right_limit :
     (∀ u, nearby 0 u ↔ ∀ ε : ℝ, 0 < ε → ∃ h : ℝ, 0 < h ∧ h < ε ∧ SignedSpin.normal h u) ∧
     ∀ F, fits (nearby 0) F ↔ F = weyl := by
@@ -30,6 +37,10 @@ theorem right_limit :
 
 end Limits
 
+/-! A static metric at one spatial normal-frame point, with x⁰ = ct.
+The paths are the restrictions of a lapse to the spatial coordinate
+directions. Only local derivatives at the chosen point are required.
+The time component of the sourced equation remains explicit. -/
 namespace Limits.Static
 noncomputable section
 open Filter Topology
@@ -49,6 +60,7 @@ variable {ι : Type*} (J : Lapse ι) {δ : ℝ}
 def d (i : ι) := deriv (J.line i) 0
 def dd (i : ι) := deriv (deriv (J.line i)) 0
 
+/-- The potential (N² - 1)/(2δ) of the lapse at the base point, where δ = 1/c². -/
 def potential (δ : ℝ) := (J.N^2 - 1) / (2*δ)
 
 def along (δ : ℝ) (i : ι) (x : ℝ) := ((J.line i x)^2 - 1) / (2*δ)
@@ -97,6 +109,8 @@ def lap (δ : ℝ) := ∑ i, deriv (deriv (J.along δ i)) 0
 
 def gradSq (δ : ℝ) := ∑ i, J.grad δ i ^ 2
 
+/-- Static normal-frame contraction. The two time-space terms have
+opposite formal signs to the trace term. -/
 def ricci00 := ∑ i, (deriv (J.connection i) 0 +
     J.connection i 0 * (J.d i / J.N) - 2 * J.connection i 0 * (J.d i / J.N))
 
@@ -119,6 +133,8 @@ private theorem laplacian (hδ : 0 < δ) :
   field_simp
   ring
 
+/-- S = κ ε / (2δ), W = κ tr(spatial stress) / (2δ).
+There is no assumption on the scaling or sign of Λ. -/
 def Source (δ S W Λ : ℝ) : Prop :=
   J.ricci00 = J.N^2 * (δ*(S+W) - Λ)
 
@@ -132,6 +148,9 @@ end Lapse
 end
 end Limits.Static
 
+/-! The Poisson equation with an explicit remainder for a static lapse. Subtracting the vacuum term
+Λ/δ with or without the lapse weight N² gives two criteria whose source terms differ by 2ΦΛ, where Φ
+is the potential. All source conditions concern the static temporal component. -/
 namespace Limits.Static
 noncomputable section
 open Filter Topology
@@ -145,6 +164,7 @@ def remainder (J : Lapse ι) (δ S W : ℝ) :=
 
 variable {J : Lapse ι}
 
+/-- Vacuum subtraction with the exact lapse weight. -/
 private theorem Source.weighted (s : J.Source δ S W Λ) (hδ : 0 < δ) :
     J.lap δ + J.N^2*(Λ/δ) - S = W + J.remainder δ S W := by
   have n := J.positive
@@ -152,6 +172,7 @@ private theorem Source.weighted (s : J.Source δ S W Λ) (hδ : 0 < δ) :
   field_simp
   ring
 
+/-- For homogeneous subtraction a mixed vacuum-potential term survives. -/
 private theorem Source.homogeneous (s : J.Source δ S W Λ) (hδ : 0 < δ) :
     J.lap δ + Λ/δ - S = (W - 2*J.potential δ*Λ) + J.remainder δ S W := by
   have a := s.weighted hδ
@@ -163,6 +184,7 @@ private theorem Source.raw (s : J.Source δ S W Λ) (hδ : 0 < δ) :
     J.lap δ - S = (W - J.N^2*(Λ/δ)) + J.remainder δ S W := by
   linarith [s.weighted hδ]
 
+/-- No smallness of Λ is needed for the remainder estimate. -/
 private theorem budget (hδ : 0 < δ) (cut : δ*M ≤ 1/4)
     (f : |J.potential δ| ≤ M) (u : |S| ≤ M) (v : |W| ≤ M) (g : |J.gradSq δ| ≤ M) :
     |J.remainder δ S W| ≤ δ*(4*M^2 + 2*M) := by
@@ -188,6 +210,8 @@ end Lapse
 
 variable {α : Type*} {l : Filter α} {d s w b : α → ℝ} {J : α → Lapse ι}
 
+/-- Bounded potential, bounded squared gradient and bounded scaled sources.
+No convergence of the sources or potential is required. -/
 structure Weak (l : Filter α) (d s w : α → ℝ) (J : α → Lapse ι) : Prop where
   scale : Tendsto d l (𝓝 0)
   positive : ∀ᶠ x in l, 0 < d x
@@ -213,6 +237,8 @@ private theorem remove_small {f g e : α → ℝ} (he : Tendsto e l (𝓝 0))
   · simpa only [add_sub_cancel_right,sub_zero] using h.sub he
   · simpa only [add_zero] using h.add he
 
+/-- Three exact criteria allowing cancellation between the pressure
+and vacuum contributions. -/
 theorem criteria (h : Weak l d s w J)
     (src : ∀ᶠ x in l, (J x).Source (d x) (s x) (w x) (b x)) :
     (Tendsto (fun x => (J x).lap (d x) + (J x).N^2*(b x/d x) - s x) l (𝓝 0) ↔
@@ -229,6 +255,9 @@ theorem criteria (h : Weak l d s w J)
 end
 end Limits.Static
 
+/-! Coordinate-time Newton limit of the affinely parametrized geodesic
+at a spatial normal-coordinate point of a static lapse metric. The motion
+rule is an explicit condition, and the clock conversion is differentiated. -/
 namespace Limits.Static
 noncomputable section
 open Filter Topology
@@ -265,6 +294,8 @@ def acceleration (x : ι → ℝ → ℝ) (r : ℝ) (i : ι) := deriv (deriv (x 
 
 def contract (v g : ι → ℝ) := ∑ i, v i * g i
 
+/-- The affine parameter is u. The metric uses physical coordinate
+time t, so Γⁱₜₜ = N ∂ᵢN / δ and Γᵗₜᵢ = ∂ᵢN / N. -/
 def Geodesic (J : Lapse ι) (δ : ℝ) (x : ι → ℝ → ℝ) (t : ℝ → ℝ) (u : ℝ) : Prop :=
   deriv (deriv t) u + 2 * deriv t u *
     (∑ i, (J.d i / J.N) * deriv (x i ∘ t) u) = 0 ∧
@@ -335,6 +366,9 @@ open Filter Topology
 set_option maxHeartbeats 900000
 variable {ι α : Type*} [Fintype ι]
 
+/-- Along affinely parametrized geodesics with nonzero clock rate, a
+bounded squared potential gradient and a speed fraction tending to zero
+imply that the squared error in Newton's equation tends to zero. -/
 theorem slow_limit {l : Filter α} {J : α → Lapse ι} {d u : α → ℝ}
     {x : α → ι → ℝ → ℝ} {t : α → ℝ → ℝ}
     (motion : ∀ᶠ z in l, 0 < d z ∧ Twice (t z) (u z) ∧ deriv (t z) (u z) ≠ 0 ∧
@@ -360,6 +394,7 @@ namespace Limits.Static
 noncomputable section
 open Physics FieldTheory.Cartan FieldTheory.Cartan.Contractions Filter Topology
 
+/-- The weighted source criterion with the cosmological term read from the finite score. -/
 theorem poisson_from_tree (z : AllScales) (hz : Consequences z) {ι α : Type*} [Fintype ι]
     {l : Filter α} {d s w h : α → ℝ} {J : α → Lapse ι}
     (a : Weak l d s w J)
@@ -370,6 +405,10 @@ theorem poisson_from_tree (z : AllScales) (hz : Consequences z) {ι α : Type*} 
   simp_rw [fun i => (hz.finite (h i)).1.recover]
   exact (criteria a (b := fun i => 3*(h i)^2) src).1
 
+/-- Suppose the potential and its gradient stay bounded as δ → 0. Suppose also that the temporal
+Ricci component of the static chart equals the corresponding frame component of a local solution of
+Einstein’s vacuum equations in the law, multiplied by the squared lapse. The vacuum Laplacian then
+tends to −3β² exactly when the squared curvature scale divided by δ tends to β². -/
 theorem vacuum_lap (z : AllScales) (hz : Consequences z) {α : Type*}
     {l : Filter α} {d h : α → ℝ} {J : α → Lapse (Fin 3)} {β : ℝ}
     (a : Weak l d 0 0 J)
@@ -401,6 +440,8 @@ theorem vacuum_lap (z : AllScales) (hz : Consequences z) {α : Type*}
   · intro scale
     simpa [mul_div_assoc,neg_mul] using t.sub (N2.mul (scale.const_mul 3))
 
+/-- Lapse along a unit spatial geodesic on the round static slice. The lapse
+is its normalized height, with initial cosine and sine components a and b. -/
 def arc (H a b t : ℝ) := a * Real.cos (H*t) + b * Real.sin (H*t)
 
 theorem arc_deriv (H a b : ℝ) : deriv (arc H a b) = arc H (b*H) (-a*H) := by
@@ -410,6 +451,8 @@ theorem arc_deriv (H a b : ℝ) : deriv (arc H a b) = arc H (b*H) (-a*H) := by
   unfold arc
   exact d.trans (by ring)
 
+/-- Normal spatial axes at areal radius r in the static de Sitter chart.
+The first axis points radially outward. The other two are transverse. -/
 def deSitter (H r : ℝ) (hr : (H*r)^2 < 1) : Lapse (Fin 3) where
   N := Real.sqrt (1-(H*r)^2)
   positive := Real.sqrt_pos.mpr (by linarith)
@@ -418,6 +461,7 @@ def deSitter (H r : ℝ) (hr : (H*r)^2 < 1) : Lapse (Fin 3) where
   around i := Eventually.of_forall fun t => by unfold arc; fun_prop
   second i := by rw [arc_deriv]; unfold arc; fun_prop
 
+/-- Exact potential and spatial Laplacian at H = β/c, δ = 1/c². -/
 theorem deSitter_lap (β c r : ℝ) (hc : 0 < c) (hr : (β/c*r)^2 < 1) :
     let J := deSitter (β/c) r hr
     J.ricci00 = -3*(β/c)^2 * J.N^2 ∧
@@ -453,10 +497,13 @@ namespace Limits.Spherical
 noncomputable section
 open Filter Topology
 
+/-- Spherical vacuum ansatz in areal radius, with inverse radial component f. -/
 def f (H M r : ℝ) := 1 - 2*M/r - H^2*r^2
 def angular (H M r : ℝ) := (1 - f H M r)/r^2
 def q (H M r : ℝ) := (angular H M r - H^2)/2
 
+/-- Local recovery from the angular curvature and the squared gradient of
+its excess. Bounded angular curvature at the centre is equivalent to zero mass. -/
 theorem mass (H M : ℝ) :
     (∀ r : ℝ, 0 < r →
       let u := q H M r
@@ -515,6 +562,9 @@ theorem mass (H M : ℝ) :
 end
 end Limits.Spherical
 
+/-! Directional Hamilton equations from a scalar-valued function
+on phase space. Potentials are differentiated at the site in question.
+No formula for velocity or for canonical force is assumed. -/
 namespace Limits.Particle
 noncomputable section
 open scoped InnerProductSpace
@@ -522,6 +572,8 @@ set_option maxHeartbeats 1200000
 
 variable {Z V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
+/-- The Hamiltonian depends on the site z, canonical momentum p and
+the values of the potentials A and φ at z. -/
 abbrev Energy (Z V : Type*) := Z → V → V → ℝ → ℝ
 
 def model (m q : ℝ) (U : Z → ℝ) : Energy Z V :=
@@ -538,6 +590,8 @@ abbrev Jacobian (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :=
 def value (H : Energy (Site V) V) (A : Site V → V) (φ : Site V → ℝ) (z : Site V) (p : V) :=
   H z p (A z) (φ z)
 
+/-- Hamilton's equations at one point, tested along every direction u. The first condition varies
+the momentum, and the second varies the site in spatial directions only. -/
 def Canonical (H : Energy (Site V) V) (A : Site V → V) (φ : Site V → ℝ)
     (z : Site V) (p v dp : V) : Prop :=
   ∀ u : V,
@@ -615,12 +669,17 @@ private theorem canonical_iff (hm : 0 < m) (hA : HasFDerivAt A D z) (hu : HasFDe
 end
 end Limits.Particle
 
+/-! The canonical and mechanical trajectory descriptions are equivalent.
+The antisymmetric magnetic force is expressed as a covector, valid in
+an arbitrary real inner-product space. Hamilton's equations are external. -/
 namespace Limits.Particle
 noncomputable section
 open scoped InnerProductSpace
 set_option maxHeartbeats 1200000
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
+/-- Pairing with a direction u. The ordered difference is the magnetic
+two-form. Its sign agrees with v × curl A in three dimensions. -/
 def magnetic (D : Jacobian V) (v u : V) :=
   ⟪v,D (0,u)⟫_ℝ - ⟪D (0,v),u⟫_ℝ
 
@@ -640,6 +699,7 @@ private theorem mechanical_iff {q m : ℝ} {D : Jacobian V} {L E : Gradient V} {
     force,electric,magnetic]
   constructor <;> intro y <;> linarith
 
+/-- Hamilton's two equations along a differentiable curve. -/
 def Hamilton (H : Energy (Site V) V) (A : Site V → V) (φ : Site V → ℝ)
     (x v p : ℝ → V) : Prop :=
   ∀ t, HasDerivAt x (v t) t ∧
@@ -663,6 +723,8 @@ private theorem path_derivative {t : ℝ} (h : DifferentiableAt ℝ A (t,x t))
     HasDerivAt (fun s => A (s,x s)) (fderiv ℝ A (t,x t) (1,v t)) t :=
   h.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id' t).prodMk hx)
 
+/-- Equivalence of full trajectories. In the forward direction the
+acceleration exists by differentiation of the recovered momentum relation. -/
 theorem trajectory_iff (hm : 0 < m) (hs : SmoothAlong A U φ x) :
     Hamilton (model m q U) A φ x v p ↔
       Mechanical A U φ m q x v ∧ (∀ t, p t = m • v t + q • A (t,x t)) := by
@@ -851,6 +913,8 @@ private theorem wave_zero {l : Filter α} {u : α → ℓ²(ι, ℂ)} (g : ℓ²
   simpa only [Function.comp_def,hn,Real.sqrt_zero] using
     (Real.continuous_sqrt.continuousAt.tendsto.comp ht)
 
+/-- Any pointwise limit of real mode generators lifts to compact-time
+strong convergence of the retained groups. -/
 private theorem wave_continuity {d : ℝ → ι → ℝ} {e : ι → ℝ}
     (h : ∀ i, Tendsto (fun c => d c i) atTop (𝓝 (e i))) (f : ℓ²(ι, ℂ)) (T : ℝ) :
     TendstoUniformlyOn (fun c t => act (d c) t f) (fun t => act e t f) atTop (times T) := by
@@ -880,6 +944,7 @@ private theorem wave_limit (hm : 0 < m) {P : ι → ℝ} (hp : ∀ i, 0 ≤ P i)
 end
 end Limits.Slow
 
+/-! Strong differentiability and uniqueness on the domain of the diagonal generator. -/
 namespace Limits.Slow
 noncomputable section
 open FieldTheory.Vacuum.Evolution Filter Topology
@@ -887,6 +952,7 @@ open scoped lp
 set_option maxHeartbeats 950000
 variable {ι : Type*} {e : ι → ℝ} {f g : ℓ²(ι, ℂ)}
 
+/-- The graph of multiplication by a real frequency. -/
 def Graph (e : ι → ℝ) (f g : ℓ²(ι, ℂ)) : Prop := ∀ i, g i = (e i : ℂ) * f i
 
 def Solves (e : ι → ℝ) (ψ : ℝ → ℓ²(ι, ℂ)) : Prop :=
@@ -959,6 +1025,8 @@ private theorem solution_unique {ψ : ℝ → ℓ²(ι, ℂ)} (h : Solves e ψ) 
   rw [act_apply,← eq,← mul_assoc,← phase_shift,add_neg_cancel]
   simp [phase]
 
+/-- The full ℓ² differential equation has a strong solution for, and
+only for, vectors in the graph domain. Its trajectory is then forced. -/
 theorem solution_iff (ψ : ℝ → ℓ²(ι, ℂ)) :
     Solves e ψ ↔ (∃ g, Graph e (ψ 0) g) ∧ ∀ t, ψ t = act e t (ψ 0) := by
   constructor
@@ -975,6 +1043,10 @@ namespace Limits.Slow
 open Physics FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.Evolution Filter Topology Single
 open scoped lp
 noncomputable section
+/-- For each C in the scalar family at H exactly one pair p satisfies `readsPair C p`,
+`Pairing.Statement p.2` and the following limit with mass m = √p.2. After removal of the rest energy
+mc², the evolution with frequencies √(ω² + (mc)²) in time ct tends to Schrödinger evolution with
+energies ω²/(2m) as c → ∞. The limit holds for every vector f, uniformly for |t| ≤ T. -/
 theorem spin_to_slow (z : AllScales) (hz : Consequences z) (H : ℝ) (C : Cov)
     (hc : C ∈ (z.1 H).scalars) :
     ∃! p : Cal × Cal, Equilibrium.Round.readsPair C p ∧ Pairing.Statement p.2.val ∧

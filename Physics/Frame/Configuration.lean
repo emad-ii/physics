@@ -6,10 +6,16 @@ public import Physics.Inference.Records
 @[expose] public section
 
 section
+/-! A Form lists a label count, a pair of matrices, a set of scalar field correlations, a bracket
+coefficient, planes, a set of local geometries and an output. The relation joint combines the
+reference dimension with the relations on the report, and Exact says that the form at each scale
+admits exactly the tuples of joint. The theorem exact_iff shows that explicitLaw is the only such
+family of forms. -/
 namespace Dynamics.OneStructure
 noncomputable section
 open Single Single.Dimension FieldTheory.Vacuum.FieldEvolution
 
+/-- The type itself restricts no entry. In particular both sets can be empty. -/
 @[ext] structure Form where
   labels : ℕ
   pair : Mat × Mat
@@ -24,12 +30,15 @@ def Form.admits (s : Form) (n : ℕ) (r : Result) : Prop :=
   r.2.2.1.coefficient = s.coefficient ∧ r.2.2.1.planes = s.planes ∧
   r.2.2.1.patch ∈ s.patches ∧ r.2.2.2 = s.output
 
+/-- d counts dimensions above two. The relation on the dimension is independent
+of the type of the report. Both relations keep the same scale. -/
 def joint (h : Cal) (n : ℕ) (r : Result) : Prop :=
   (∃ d : ℕ, n = d + 3 ∧ Pass (reference h d)) ∧ r ∈ tests h
 
 def Exact (L : Cal → Form) : Prop :=
   ∀ h n r, joint h n r ↔ (L h).admits n r
 
+/-- The form at scale h, written out. By `exact_iff` no other family is `Exact`. -/
 def explicitLaw (h : Cal) : Form where
   labels := 5
   pair := ground
@@ -63,10 +72,13 @@ theorem explicit_exact : Exact explicitLaw := by
   · rintro ⟨hn, rfl, hc, rfl, hr, hv, hy⟩
     exact ⟨hn, rfl, hc, ⟨rfl, hr, hv⟩, hy⟩
 
+/-- At every scale `joint` holds for some tuple. -/
 theorem attained (h : Cal) : ∃ n r, joint h n r := by
   obtain ⟨r, hr⟩ := (Single.determination h).2.1
   exact ⟨5, r, (label_iff h 5).mpr rfl, hr⟩
 
+/-- A nonempty product determines its factors. Fix one element of the product and vary one
+coordinate at a time to recover the corresponding set. -/
 theorem recover {s t : Form} (same : ∀ n r, s.admits n r ↔ t.admits n r)
     (witness : ∃ n r, s.admits n r) : s = t := by
   obtain ⟨n, ⟨p, C, ⟨a, R, v⟩, y⟩, hs⟩ := witness
@@ -102,6 +114,18 @@ end
 
 section
 
+/-!
+From dimension-dependent data to one exact law.
+
+Before the dimension is determined the matrices have size d+3, the scalar field correlation
+lives on its own sphere, and the field belongs to that dimension's reference
+comparison and is a vacuum of some admissible response. No hypothesis
+fixes a dimension, a distinguished response, a matrix or a scalar field correlation.
+
+The comparison theorem supplies the change of type. Only after this step do
+we use the five-label operators of `joint`. The two orders give exactly
+the same tuples.
+-/
 namespace Dynamics.OneStructure
 noncomputable section
 open Single Single.Dimension MeasureTheory FieldTheory.Vacuum.PolynomialSymmetry
@@ -126,6 +150,7 @@ theorem readings_iff (h : Cal) (d : ℕ) (p : M d × M d) :
   rw [gram_identity, Prod.ext_iff]
   exact and_congr_right fun _ => t
 
+/-- The field and the response belong to the same comparison. -/
 def begins (h : Cal) (d : ℕ) (x : Start h d) : Prop :=
   readings h d x.1 ∧ x.2.1 ∈ Observables.acceptedCovariances (0 : Index d) ∧
     ∃ b : (reference h d).Response,
@@ -134,6 +159,7 @@ def begins (h : Cal) (d : ℕ) (x : Start h d) : Prop :=
 theorem selected (h : Cal) (d : ℕ) (hd : Pass (reference h d)) : d = 2 :=
   Nat.add_right_cancel (show d+3 = 2+3 from (reference_dimension h d).mp hd)
 
+/-- Cast the matrices, scalar field correlation and field together. -/
 def transport (h : Cal) (d : ℕ) (hd : Pass (reference h d)) : Start h d ≃ Start h 2 :=
   Equiv.cast (congrArg (Start h) (selected h d hd))
 
@@ -157,6 +183,7 @@ theorem starts_iff (h : Cal) (x : Start h 2) :
     obtain ⟨b,hb⟩ := (fourPass h).1
     exact ⟨b,hb,(fourVacuum h b hb v).mpr hv⟩
 
+/-- The remaining relations read the transported objects directly. -/
 def finishes (h : Cal) (x : Start h 2) (r : Result) : Prop :=
   r.1 = x.1 ∧ r.2.1 = x.2.1 ∧ r.2.2.1.patch = x.2.2.val ∧
   readCoefficient h x.2.1 r.2.2.1.coefficient ∧
@@ -166,6 +193,7 @@ def cascade (h : Cal) (n : ℕ) (r : Result) : Prop :=
   ∃ (d : ℕ) (x : Start h d) (hd : Pass (reference h d)),
     n = d+3 ∧ begins h d x ∧ finishes h (transport h d hd x) r
 
+/-- Determining the dimension first gives exactly the same reports. -/
 theorem cascade_iff (h : Cal) (n : ℕ) (r : Result) : cascade h n r ↔ joint h n r := by
   obtain ⟨p,C,⟨a,R,v⟩,y⟩ := r
   rw [joint, label_iff]
@@ -185,6 +213,8 @@ theorem cascade_iff (h : Cal) (n : ℕ) (r : Result) : cascade h n r ↔ joint h
     let x : Start h 2 := (p,C,⟨v,hv.1⟩)
     exact ⟨2,x,fourPass h,hn,(starts_iff h x).mpr ⟨hs,hc,hv⟩,rfl,rfl,rfl,ha,hR,hy⟩
 
+/-- L describes the cascade when, at every scale, the tuples of `cascade` are exactly those
+that L admits. -/
 def Describes (L : Cal → Form) : Prop :=
   ∀ h n r, cascade h n r ↔ (L h).admits n r
 
@@ -224,6 +254,7 @@ def signed (φ : FieldState) : Prop :=
 theorem original : ∃! φ : FieldState, signed φ :=
   FieldTheory.Vacuum.ModeReadings.completed_signed_determination
 
+/-- The state φ with the Weyl generator and the weights that φ gives. -/
 def predictionOf (φ : FieldState) : Observables.Prediction :=
   ⟨fun _ => dirac, φ, fun u => φ (field u * star (field u))⟩
 
@@ -290,6 +321,8 @@ theorem joint_exact (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry
     rw [← planes hp hc hg] at hy
     exact ⟨⟨hn,hp,hc,hg,hy⟩,he⟩
 
+/-- Both directions hold for every scalar field correlation and every local solution of Einstein’s
+vacuum equations. -/
 theorem conservative (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
     (φ : FieldState) :
     (kinematics h n p C g ∧ signed φ) ↔
@@ -302,6 +335,7 @@ theorem conservative (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometr
     obtain ⟨hp,hs,_⟩ := (e y).mp hy
     exact ⟨hp,hs⟩
 
+/-- No vacuity on any scale. -/
 theorem realized (h : Cal) : ∃ n p C g φ, kinematics h n p C g ∧ signed φ := by
   obtain ⟨n,⟨p,C,g,y⟩,hy⟩ := one_cascade.2 h
   obtain ⟨hp,hs,_⟩ := (joint_exact h n p C g y.2.state y).mp ⟨hy,rfl⟩
@@ -331,6 +365,8 @@ def solution (h : Cal) (u : Curve) : Prop :=
     geometricCauchy (h.val * Real.cos t.val : ℝ) (h.val * Real.sin t.val : ℝ)
       (w t.val • u t.val) dv = 0
 
+/-- Every curve in P follows the velocity F. The converse, that every
+curve following F is in P, is not part of this relation. -/
 def fits (P : Curve → Prop) (F : Velocity) : Prop :=
   ∀ u, P u → ∀ t : strip, HasDerivAt u (F t (u t.val)) t.val
 
@@ -358,6 +394,8 @@ theorem transport (h : Cal) (u : Curve) :
     exact (congrArg (fun a => a + Complex.I • dirac (u t.val))
       (neg_smul Complex.I (dirac (u t.val)))).trans (neg_add_cancel _)
 
+/-- Every spinor lies in the algebraic span of the core modes. Translating
+their phases gives a solution through the spinor at any prescribed time. -/
 theorem through (τ : ℝ) (x : Spinor) :
     ∃ u : Curve, u τ = x ∧ ∀ t : ℝ, HasDerivAt u ((-Complex.I) • dirac (u t)) t := by
   have hx : x ∈ Submodule.span ℂ (Set.range coreMode) := by rw [coreMode_span]; trivial
@@ -463,6 +501,7 @@ open scoped ComplexOrder
 set_option maxHeartbeats 1500000
 set_option synthInstance.maxHeartbeats 220000
 
+/-- K is the set of modes whose normalized measurements are read. -/
 def reads (K : Set Mode) (φ : FieldState) : Prop :=
   φ 1 = 1 ∧ ∀ k ∈ K, φ (algebraMode k * star (algebraMode k)) =
     if 0 < omega k then 1 else 0
@@ -478,12 +517,14 @@ theorem full (h : Cal) (r : Report) :
     passes (solution h) Set.univ r ↔ agrees h r := by
   rw [passes, original_readings, agrees]
 
+/-- Weyl evolution, the fermion vacuum and its occupation measurements. -/
 def answer : Report := underlying Observables.spectralPrediction
 
 theorem complete (h : Cal) (r : Report) :
     passes (solution h) Set.univ r ↔ r = answer :=
   (full h r).trans (all_reports h r)
 
+/-- φ satisfies `signed` exactly when one and only one report of `passes` has the state φ. -/
 theorem extend (h : Cal) (φ : FieldState) :
     signed φ ↔ ∃! r : Report, passes (solution h) Set.univ r ∧ r.2.1 = φ := by
   have ha := (complete h answer).mpr rfl
@@ -519,6 +560,8 @@ theorem joint_iff (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
     rw [shape y hy]
     rfl
 
+/-- The type itself restricts no entry, neither the two sets nor the raw velocity.
+The relation `describes` does not mention the determined law. -/
 @[ext] structure Law where
   labels : ℕ
   pair : Mat × Mat
@@ -559,6 +602,8 @@ theorem exact_law : describes selectedLaw := by
       (fieldEvolution,Observables.spectralPrediction)).mp ⟨hy,rfl⟩).1
     exact ⟨he,(complete h r).mpr hr⟩
 
+/-- `selectedLaw`, and no other, describes the tuples. Varying just one argument
+of a tuple gives each of the two sets in this law. -/
 theorem describes_iff (L : Cal → Law) :
     describes L ↔ L = selectedLaw := by
   constructor

@@ -22,6 +22,7 @@ variable {d : ℕ}
 local notation "A" => EuclideanSpace ℝ (Fin d)
 local notation "ν" => roundMeasure (E := A)
 
+/-- Real fields embedded isometrically in the complex spectral model. -/
 def RealTests (n : ℕ) : Submodule ℝ (Lp ℂ 2 (roundMeasure (E := EuclideanSpace ℝ (Fin n)))) where
   carrier := {f | ∀ᵐ x ∂(roundMeasure (E := EuclideanSpace ℝ (Fin n))), (f x).im = 0}
   zero_mem' := by
@@ -61,6 +62,9 @@ def reflectReal (a : Fin d) : RealTests d →ₗ[ℝ] RealTests d :=
 def realLabel (a : Fin d) (f : RealNorth a) : RealTests d :=
   ⟨f.val.val,f.property⟩
 
+/-- The scalar field correlation `roundCovariance` restricted in both arguments to real functions,
+with the same shift `s` and the same amplitude `hbar`. The reflection enters separately in
+`realReflectedForm_eq`. -/
 def realCovariance (s : ℝ) (hs : 0 < s) (hbar : ℝ) :
     RealTests d →ₗ[ℝ] RealTests d →ₗ[ℝ] ℝ where
   toFun f := (roundCovariance s hs hbar f.val).comp (RealTests d).subtype
@@ -84,6 +88,8 @@ end FieldTheory.Scalar.RealGaussianHilbert
 end
 
 section
+/-! The coherent vectors in the orthogonal Hilbert sum of the
+homogeneous completed powers. -/
 namespace FieldTheory.Scalar.FockDirectSum
 
 open Filter
@@ -107,6 +113,8 @@ instance powerKernel_fact (n : ℕ) : Fact (powerKernel B n).PosSemidef := by
     simp [powerKernel, S, entryPower, K, div_eq_mul_inv, mul_comm]
   exact ⟨he ▸ complexify_positive S hS⟩
 
+/-- Completed degree-n tensor sector in the diagonal-pure-power presentation.
+The factorial is absorbed in the normalization of its labels. -/
 abbrev Sector (n : ℕ) := Generated (powerKernel B n)
 
 def purePower (n : ℕ) (f : V) : Sector B n := coherent (powerKernel B n) f
@@ -145,6 +153,7 @@ theorem purePower_smul (n : ℕ) (r : ℝ) (f : V) :
   simp only [smul_eq_mul,mul_pow, Complex.ofReal_div, Complex.ofReal_mul,Complex.ofReal_pow]
   ring
 
+/-- Orthogonal Hilbert sum, with one summand per particle number. -/
 abbrev Fock := lp (Sector B) 2
 
 def exponential (f : V) : Fock B := ⟨fun n => purePower B n f, by
@@ -198,6 +207,8 @@ private theorem all_complex_coeff_zero (c : ℕ → ℂ) (hs : Summable c)
   · exact congrFun (hm Complex.reCLM) n
   · exact congrFun (hm Complex.imCLM) n
 
+/-- Real scaling separates the homogeneous components: a vector
+orthogonal to every exponential is zero in every sector. -/
 theorem eq_zero_of_exponential_orthogonal (u : Fock B)
     (hu : ∀ f, inner ℂ u (exponential B f) = 0) : u = 0 := by
   have hcoeff (f : V) : (fun n => inner ℂ (u n) (purePower B n f)) = 0 := by
@@ -217,6 +228,8 @@ theorem eq_zero_of_exponential_orthogonal (u : Fock B)
   | add p q _ _ hp hq => simp only [inner_add_right,hp,hq]
   | smul a p _ hp => simp only [inner_smul_right,hp]
 
+/-- The coherent vectors span a dense subspace of the
+orthogonal Hilbert sum of the completed homogeneous powers. -/
 theorem exponential_total :
     Dense (↑(Submodule.span ℂ (Set.range (exponential B))) : Set (Fock B)) := by
   let M := Submodule.span ℂ (Set.range (exponential B))
@@ -228,10 +241,12 @@ theorem exponential_total :
   intro f
   exact (Submodule.mem_orthogonal' _ _).mp hu _ (Submodule.subset_span ⟨f,rfl⟩)
 
+/-- The label-preserving unitary onto the entire graded sum. -/
 theorem coherent_fock_equivalence :
     ∃! U : CoherentSpace B ≃ₗᵢ[ℂ] Fock B, ∀ f, U (expImage B f) = exponential B f :=
   exponential_realization_unique B (exponential B) (exponential_inner B) (exponential_total B)
 
+/-- The Wick-power normalization is the n-th coefficient multiplied by n!. -/
 def wickPower (n : ℕ) (f : V) : Fock B :=
   lp.single 2 n ((n.factorial : ℂ) • purePower B n f)
 
@@ -257,6 +272,8 @@ open MeasureTheory ProbabilityTheory
 
 variable {d : ℕ}
 
+/-- The northern labels inherit their real vector
+space structure from the round test domain. -/
 def RealDomain (a : Fin d) : Submodule ℝ (RealTests d) :=
   (North a).comap (RealTests d).subtype
 
