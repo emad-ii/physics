@@ -101,6 +101,8 @@ script verify do
       #["--rehash", "build", "+Challenge:olean"],
       #["--rehash", "build", "+Solution:olean", "+Cascade:olean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "Checks.lean"],
+      #["env", "lean", "-j1", "-DwarningAsError=true", "Supplement/BoostReview.lean"],
+      #["env", "lean", "-j1", "-DwarningAsError=true", "Supplement/CascadeReview.lean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "--run", "Replay.lean"]] do
     let child ← IO.Process.spawn {cmd := "lake", args}
     let code ← child.wait
