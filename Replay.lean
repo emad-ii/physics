@@ -73,7 +73,13 @@ def currentRoots : Array Name := #[
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff]
 
 def equations : Array Name := #[
-    `Physics.derivedFromRun, `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue]
+    `Physics.Cascade.fourDimensions, `Physics.derivedFromRun, `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue]
+
+def dimensionRoots : Array Name := #[
+    `Physics.Uniform.uniform_four, `Physics.Uniform.uniform_only_four, `Physics.Uniform.explicit_only_four,
+    `Physics.Uniform.admissible_area, `Physics.Uniform.admissible_twist, `Physics.Uniform.none_low,
+    `Physics.Uniform.three_disagree, `Physics.Uniform.onlyThree, `Physics.Uniform.uniform_counted,
+    `Physics.Uniform.uniform_uniqueVacuum]
 
 def derivedRoots : Array Name := #[
     `Physics.Comparison.factors_iff, `Physics.Comparison.exact_iff_recover,
@@ -97,8 +103,7 @@ def derivedRoots : Array Name := #[
     `Physics.Corollaries.planes, `Physics.Corollaries.first, `Physics.Corollaries.unique,
     `Physics.Corollaries.answer, `Physics.Corollaries.rest, `Physics.Corollaries.completion,
     `Physics.Corollaries.uniformIndex, `Physics.Corollaries.unconditional,
-    `Physics.Uniform.uniform_four, `Physics.Uniform.uniform_only_four,
-    `Physics.Uniform.explicit_only_four, `Physics.SlotOrbit.scalar, `Physics.SlotOrbit.diagonal,
+    `Physics.SlotOrbit.scalar, `Physics.SlotOrbit.diagonal,
     `Physics.SlotOrbit.total, `Physics.BeforeProjection.stiffness,
     `Physics.BeforeProjection.spin_test, `Physics.BeforeProjection.event,
     `Physics.SignedMass.fromRun, `Physics.SignedMass.fibre, `Physics.SignedMass.spectrum,
@@ -113,9 +118,7 @@ def derivedRoots : Array Name := #[
     `Physics.RoundGauge.distinguished, `Physics.RoundGauge.unit_probe, `Physics.Higgs.doublet,
     `Physics.Transport.viscosity_range, `Physics.Corollaries.entry,
     `Physics.Corollaries.uniformStep_iff, `Physics.Corollaries.uniform_complete,
-    `Physics.Uniform.admissible_area, `Physics.Uniform.admissible_twist, `Physics.Uniform.none_low,
-    `Physics.Uniform.three_disagree, `Physics.Uniform.uniform_counted,
-    `Physics.Uniform.uniform_uniqueVacuum, `Physics.Uniform.uniform_stable,
+    `Physics.Uniform.uniform_stable,
     `Physics.Uniform.explicit_three, `Physics.Corollaries.stable_complete]
 
 def results : Array (Array Name) := #[
@@ -391,8 +394,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Palomar.Candidate, `Palomar.physicalModels] #[`Palomar.Consequence.MU, `Physics.commonLaw]
   for (n,_) in inputs do
     unless owners[n]! == `Formulation do throw <| IO.userError s!"equations use a proof module at {n}"
-  let _ ← stats env owners "native dimensions" #[`Palomar.Native.unique_stock]
-    #[`Physics.RealContinuation.onlyFour]
+  let _ ← stats env owners "every dimension" #[`Palomar.Cartan.unique_stock]
+    #[`Physics.RealContinuation.onlyFour, `Physics.Uniform.onlyThree, `Physics.Uniform.uniform_only_four]
   let reserved := #[`Palomar.Consequence.MU, `Foundation.Root.Consequence.MU, `Physics.physicalModels,
     `Single.ground, `Single.standard, `Observables.massiveCovariances, `Equilibrium.Heat.fixedLaw,
     `Physics.commonLaw, `Physics.determination]
@@ -407,7 +410,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "comparison steps" #[`Physics.Comparison.step_iff]
     #[`Physics.Entailment.chain, `Physics.exact_answer, `Physics.determinedLaw]
   let _ ← stats env owners "uniform probes" #[`Physics.Uniform.exactVacuum, `Physics.Uniform.twoProbes]
-    #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted]
+    #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted,
+      `Physics.Uniform.onlyThree]
   let _ ← stats env owners "radial selection" #[`Physics.RadialComparison.exact_spectrum]
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
@@ -430,6 +434,10 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected derived theorem {n}"
     let some owner := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
     unless (`Derivations).isPrefixOf owner do throw <| IO.userError s!"unexpected owner of {n}"
+  for n in dimensionRoots do
+    let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
+    let some owner := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
+    unless (`Bridge).isPrefixOf owner do throw <| IO.userError s!"unexpected owner of {n}"
   for n in cascadeRoots ++ directRoots ++ scopeRoots ++ equations do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
     unless owners[n]? == some `Cascade do throw <| IO.userError s!"unexpected owner of {n}"
@@ -438,7 +446,7 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   for n in results.flatten do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
   let _ ← stats env owners s!"{results.size} results" results.flatten
-  let more ← stats env owners "derived equations" (equations ++ derivedRoots ++ comparisonRoots ++ gaugeRoots)
+  let more ← stats env owners "derived equations" (equations ++ dimensionRoots ++ derivedRoots ++ comparisonRoots ++ gaugeRoots)
   let _ ← stats env owners "scope" scopeRoots
   let fixed ← stats env owners "fixed predicates"
     #[`Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff]
@@ -545,7 +553,7 @@ def verify (inventory : Bool) : IO Unit := do
   let selected ← closure env owners.keysArray
   let tests := #[`Physics.oneLaw, `Palomar.oneLaw_iff, `Physics.physical] ++ roots ++
     challengeStages ++ comparisonRoots ++ distinctionRoots ++ directRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
-    equations ++ derivedRoots ++ results.flatten
+    equations ++ dimensionRoots ++ derivedRoots ++ results.flatten
   replayChecked selected tests.toList.eraseDups.toArray
 
 end Verification

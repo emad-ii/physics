@@ -1,7 +1,7 @@
 module
 
 public import Determination
-public import Derivations.FourDimensions
+public import Bridge.OneVacuum
 import all Physics.Cascade.Equations
 
 @[expose] public section
@@ -260,3 +260,56 @@ theorem unconditional (y) : Entailment.run implication y ↔ y = (values,determi
 
 end
 end Physics.Corollaries
+
+noncomputable section
+namespace Physics.Uniform
+open Single.Dimension
+
+theorem uniform_stable (H : ℝ) (n : ℕ) : Entailment.stable (uniform n H) ↔ n + 1 = 4 :=
+  ⟨fun q => (uniform_uniqueVacuum H n).mp (by simpa using q (fun _ => True) fun _ _ _ => trivial),
+    fun e Q keep => (uniform_counted H n Q keep).mpr e⟩
+
+theorem explicit_three (H : ℝ) : ∃! V, realized (compare 2 (Explicit H)) V := by
+  have key (r) (hr : Explicit (n := 2) H r) (v) : (compare 2 (Explicit H)).vacuum r v ↔
+      ∀ x ∈ v.val.U, torsion v.val x = 0 ∧ curvature v.val x = const (H^2) := by
+    obtain ⟨i,j,h,rfl⟩ | ⟨i,j,k,l,h1,h2,h3,h4,h5,h6,_⟩ := hr
+    · refine forall₂_congr fun x hx => ⟨fun q => ?_,fun ⟨t,c⟩ e => ?_⟩
+      · refine ⟨detects_tors le_rfl h _ (torsion_skew _ _) fun e a b => ?_,
+          lin_two H _ _ (curvature_right _ _) (curvature_left _ v.property hx) h
+            fun e a => (q e).2 a⟩
+        rw [tors_zero]; exact (q e).1 a b
+      · rw [t, c]
+        exact ⟨fun a b => tors_zero .., fun a => (lin_const H _ _ _ _ h).trans (by ring)⟩
+    · omega
+  have h0 : Explicit (n := 2) H (tors 0 1,lin H 0 1) := .inl ⟨0,1,by decide,rfl⟩
+  exact ⟨_,⟨_,h0,rfl⟩,fun V ⟨s,hs,e⟩ =>
+    e.trans (Set.ext fun v => (key s hs v).trans (key _ h0 v).symm)⟩
+
+end Physics.Uniform
+
+namespace Physics.Corollaries
+open Foundation.Root Single Dynamics.OneStructure
+universe u v
+variable {L : Type u} {G : Type v} (S : Consequence L G)
+
+def countStep (s : Source) (h : ℝ) : Node → Trial → Prop
+  | .index, x => Entailment.stable (Uniform.uniform ((x .index).1+1) h) ∧
+      HEq (x .index).2 (x .scores (x .index).1)
+  | i, x => Entailment.step s h i x
+
+theorem countStep_iff (s : Source) (h : ℝ) (i : Node) (x : Trial) :
+    countStep s h i x ↔ Entailment.step s h i x := by
+  cases i
+  case index =>
+    exact (and_congr_left' ((Uniform.uniform_stable h _).trans
+      (Uniform.uniform_only_four h _).symm)).trans (uniformIndex s h x).symm
+  all_goals exact Iff.rfl
+
+theorem stable_complete (y : (ℝ → Trial) × AllScales) :
+    (∀ h i, countStep (source S) h i (y.1 h)) ∧ Assembles y.1 y.2 ↔
+      S.MU ∧ y = (values,determinedLaw) := by
+  simp only [countStep_iff]
+  exact Entailment.chain S y
+
+end Physics.Corollaries
+end

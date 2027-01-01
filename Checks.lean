@@ -342,9 +342,10 @@ example (J : Set Physics.Node) :
   Physics.Scope.oneLaw_iff J
 
 example (J : Set Physics.Node) :
-    (∃ e : Palomar.Candidate ≃ Candidate,
+    (∃ e : Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.Candidate),
-        z ∈ Palomar.physicalModels T ↔ Physics.Scope.outputs T.stock J (e z)) ↔ J = Set.univ :=
+        z ∈ Palomar.physicalModels T ↔
+          ∃ w, Physics.Scope.outputs T.stock J w ∧ z = e w) ↔ J = Set.univ :=
   Physics.Scope.preservesModels_iff J
 
 example (H : ℝ) (n : ℕ) (a b : ℝ) :

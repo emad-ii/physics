@@ -1,6 +1,6 @@
 module
 
-public import Derivations.Corollaries
+public import Bridge.Dimensions
 
 @[expose] public section
 
@@ -229,94 +229,53 @@ theorem three_disagree (H : ℝ) : ∃ r s v w,
     rw [one] at s
     exact absurd (q.symm.trans (eq_of_sub_eq_zero s)) (by norm_num)
 
+private theorem linear {i j : Fin n} (h : i ≠ j) (k : ℝ) :
+    (uniform n H).vacuum (tors i j,lin H i j) ⟨curved n k,curved_regular n k⟩ ↔ k^2-H^2 = 0 :=
+  on_curved fun _ _ => lin_const H _ _ _ _ h
+
+private theorem root (H : ℝ) {c : ℝ} (hc : 0 ≤ c) : Real.sqrt (H^2+c)^2 = H^2+c :=
+  Real.sq_sqrt (by positivity)
+
+theorem onlyThree (H : ℝ) (n : ℕ) (Q : Set (uniform n H).Field → Prop)
+    (keep : ∀ V, V.Nonempty → Vᶜ.Nonempty → Q V)
+    (one : ∃! V, realized (uniform n H) V ∧ Q V) : n = 3 := by
+  have split {r s v w y} (hr : (uniform n H).admissible r) (hs : (uniform n H).admissible s)
+      (yes : (uniform n H).vacuum r v) (no : ¬(uniform n H).vacuum s v)
+      (hw : (uniform n H).vacuum s w) (hy : ¬(uniform n H).vacuum r y) : False :=
+    no ((Set.ext_iff.mp (one.unique ⟨⟨r,hr,rfl⟩,keep _ ⟨v,yes⟩ ⟨y,hy⟩⟩
+      ⟨⟨s,hs,rfl⟩,keep _ ⟨w,hw⟩ ⟨v,no⟩⟩) v).mp yes)
+  by_contra ne
+  obtain h | rfl | h : n ≤ 1 ∨ n = 2 ∨ 3 < n := by omega
+  · obtain ⟨_,⟨⟨r,hr,_⟩,_⟩,_⟩ := one
+    exact none_low h hr
+  · obtain ⟨r,s,v,w,hr,hs,⟨yes,no⟩,hw,hy⟩ := three_disagree H
+    exact split hr hs yes no hw hy
+  · obtain ⟨i,j,k,l,hij,hik,hil,hjk,hjl,hkl⟩ := slots h
+    have quadratic (c) := on_curved (H := H) (i := i) (j := j) (k := c)
+      (V := lin H i j - quad H i j k l) (f := c^2-H^2-(c^2-H^2)^2) fun e a => by
+        rw [Pi.sub_apply, Pi.sub_apply, lin_const H _ _ _ _ hij,
+          quad_const H _ _ _ _ hij hik hil hjk hjl hkl, sub_mul (c^2-H^2)]
+    refine split (explicit_admissible H _ (.inr ⟨i,j,k,l,hij,hik,hil,hjk,hjl,hkl,rfl⟩))
+      (explicit_admissible H _ (.inl ⟨i,j,hij,rfl⟩))
+      ((quadratic (Real.sqrt (H^2+1))).mpr ?_) (mt (linear hij (Real.sqrt (H^2+1))).mp ?_)
+      ((linear hij H).mpr (sub_self _)) (mt (quadratic (Real.sqrt (H^2+2))).mp ?_) <;>
+    rw [root H (by norm_num)] <;> ring_nf <;> norm_num
+
 theorem uniform_counted (H : ℝ) (n : ℕ) (Q : Set (uniform n H).Field → Prop)
     (keep : ∀ V, V.Nonempty → Vᶜ.Nonempty → Q V) :
     (∃! V, realized (uniform n H) V ∧ Q V) ↔ n + 1 = 4 := by
-  have split {r s v w y} (hr : (uniform n H).admissible r) (hs : (uniform n H).admissible s)
-      (yes : (uniform n H).vacuum r v) (no : ¬(uniform n H).vacuum s v)
-      (hw : (uniform n H).vacuum s w) (hy : ¬(uniform n H).vacuum r y) :
-      ¬∃! V, realized (uniform n H) V ∧ Q V := fun one =>
-    no ((Set.ext_iff.mp (one.unique ⟨⟨r,hr,rfl⟩,keep _ ⟨v,yes⟩ ⟨y,hy⟩⟩
-      ⟨⟨s,hs,rfl⟩,keep _ ⟨w,hw⟩ ⟨v,no⟩⟩) v).mp yes)
-  have hk (c : ℝ) (hc : 0 ≤ c) : Real.sqrt (H^2+c)^2 = H^2+c := Real.sq_sqrt (by positivity)
-  have linear {i j : Fin n} (h : i ≠ j) (k) : (uniform n H).vacuum (tors i j,lin H i j)
-      ⟨curved n k,curved_regular n k⟩ ↔ k^2-H^2 = 0 :=
-    on_curved fun e a => lin_const H _ _ _ _ h
-  refine ⟨fun one => ?_,?_⟩
-  · by_contra ne
-    obtain h | rfl | h : n ≤ 1 ∨ n = 2 ∨ 3 < n := by omega
-    · obtain ⟨_,⟨⟨r,hr,_⟩,_⟩,_⟩ := one
-      exact none_low h hr
-    · obtain ⟨r,s,v,w,hr,hs,⟨yes,no⟩,hw,hy⟩ := three_disagree H
-      exact split hr hs yes no hw hy one
-    · obtain ⟨i,j,k,l,hij,hik,hil,hjk,hjl,hkl⟩ := slots h
-      have quadratic (c) := on_curved (H := H) (i := i) (j := j) (k := c)
-        (V := lin H i j - quad H i j k l) (f := c^2-H^2-(c^2-H^2)^2) fun e a => by
-          rw [Pi.sub_apply, Pi.sub_apply, lin_const H _ _ _ _ hij,
-            quad_const H _ _ _ _ hij hik hil hjk hjl hkl, sub_mul (c^2-H^2)]
-      refine split (explicit_admissible H _ (.inr ⟨i,j,k,l,hij,hik,hil,hjk,hjl,hkl,rfl⟩))
-        (explicit_admissible H _ (.inl ⟨i,j,hij,rfl⟩))
-        ((quadratic (Real.sqrt (H^2+1))).mpr ?_) (mt (linear hij (Real.sqrt (H^2+1))).mp ?_)
-        ((linear hij H).mpr (sub_self _)) (mt (quadratic (Real.sqrt (H^2+2))).mp ?_) one <;>
-      rw [hk _ (by norm_num)] <;> ring_nf <;> norm_num
-  · intro e
-    obtain rfl : n = 3 := by omega
-    have h : (0 : Fin 3) ≠ 1 := by decide
-    have hr := explicit_admissible H (tors (0 : Fin 3) 1,lin H 0 1) (.inl ⟨0,1,h,rfl⟩)
-    refine ⟨_,⟨⟨_,hr,rfl⟩,keep _ ⟨_,(linear h H).mpr (sub_self _)⟩
-      ⟨_,mt (linear h (Real.sqrt (H^2+1))).mp ?_⟩⟩,fun V ⟨⟨s,hs,e⟩,_⟩ =>
-        e.trans (Set.ext (((uniform_only_four H 3).mpr rfl).2.1 s _ hs hr))⟩
-    rw [hk _ (by norm_num)]; ring_nf; norm_num
+  refine ⟨fun one => by rw [onlyThree H n Q keep one],fun e => ?_⟩
+  obtain rfl : n = 3 := by omega
+  have h : (0 : Fin 3) ≠ 1 := by decide
+  have hr := explicit_admissible H (tors (0 : Fin 3) 1,lin H 0 1) (.inl ⟨0,1,h,rfl⟩)
+  refine ⟨_,⟨⟨_,hr,rfl⟩,keep _ ⟨_,(linear h H).mpr (sub_self _)⟩
+    ⟨_,mt (linear h (Real.sqrt (H^2+1))).mp ?_⟩⟩,fun V ⟨⟨s,hs,e⟩,_⟩ =>
+      e.trans (Set.ext (((uniform_only_four H 3).mpr rfl).2.1 s _ hs hr))⟩
+  rw [root H (by norm_num)]; ring_nf; norm_num
 
 theorem uniform_uniqueVacuum (H : ℝ) (n : ℕ) :
     (∃! V, realized (uniform n H) V) ↔ n + 1 = 4 := by
   simpa using uniform_counted H n (fun _ => True) fun _ _ _ => trivial
 
-theorem uniform_stable (H : ℝ) (n : ℕ) : Entailment.stable (uniform n H) ↔ n + 1 = 4 :=
-  ⟨fun q => (uniform_uniqueVacuum H n).mp (by simpa using q (fun _ => True) fun _ _ _ => trivial),
-    fun e Q keep => (uniform_counted H n Q keep).mpr e⟩
-
-theorem explicit_three (H : ℝ) : ∃! V, realized (compare 2 (Explicit H)) V := by
-  have key (r) (hr : Explicit (n := 2) H r) (v) : (compare 2 (Explicit H)).vacuum r v ↔
-      ∀ x ∈ v.val.U, torsion v.val x = 0 ∧ curvature v.val x = const (H^2) := by
-    obtain ⟨i,j,h,rfl⟩ | ⟨i,j,k,l,h1,h2,h3,h4,h5,h6,_⟩ := hr
-    · refine forall₂_congr fun x hx => ⟨fun q => ?_,fun ⟨t,c⟩ e => ?_⟩
-      · refine ⟨detects_tors le_rfl h _ (torsion_skew _ _) fun e a b => ?_,
-          lin_two H _ _ (curvature_right _ _) (curvature_left _ v.property hx) h
-            fun e a => (q e).2 a⟩
-        rw [tors_zero]; exact (q e).1 a b
-      · rw [t, c]
-        exact ⟨fun a b => tors_zero .., fun a => (lin_const H _ _ _ _ h).trans (by ring)⟩
-    · omega
-  have h0 : Explicit (n := 2) H (tors 0 1,lin H 0 1) := .inl ⟨0,1,by decide,rfl⟩
-  exact ⟨_,⟨_,h0,rfl⟩,fun V ⟨s,hs,e⟩ =>
-    e.trans (Set.ext fun v => (key s hs v).trans (key _ h0 v).symm)⟩
-
 end Physics.Uniform
-
-namespace Physics.Corollaries
-open Foundation.Root Single Dynamics.OneStructure
-universe u v
-variable {L : Type u} {G : Type v} (S : Consequence L G)
-
-def countStep (s : Source) (h : ℝ) : Node → Trial → Prop
-  | .index, x => Entailment.stable (Uniform.uniform ((x .index).1+1) h) ∧
-      HEq (x .index).2 (x .scores (x .index).1)
-  | i, x => Entailment.step s h i x
-
-theorem countStep_iff (s : Source) (h : ℝ) (i : Node) (x : Trial) :
-    countStep s h i x ↔ Entailment.step s h i x := by
-  cases i
-  case index =>
-    exact (and_congr_left' ((Uniform.uniform_stable h _).trans
-      (Uniform.uniform_only_four h _).symm)).trans (uniformIndex s h x).symm
-  all_goals exact Iff.rfl
-
-theorem stable_complete (y : (ℝ → Trial) × AllScales) :
-    (∀ h i, countStep (source S) h i (y.1 h)) ∧ Assembles y.1 y.2 ↔
-      S.MU ∧ y = (values,determinedLaw) := by
-  simp only [countStep_iff]
-  exact Entailment.chain S y
-
-end Physics.Corollaries
 end

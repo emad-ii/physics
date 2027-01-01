@@ -17,42 +17,66 @@ open Palomar
 universe u v
 
 def represents (d : Σ A : Algebra, FullSpinor → ↥A) : Prop :=
-  ∃ e : CandidateFor d.1 ≃ Equilibrium.Heat.Candidate,
+  ∃ e : Equilibrium.Heat.Candidate ↪ CandidateFor d.1,
     ∀ (L : Type u) (G : Type v) (S : Palomar.Consequence L G) (z : CandidateFor d.1),
       z ∈ physicalModelsFor d.1 d.2 S ↔
-        ∃! y, Comparison.run S.stock y ∧ e z = Comparison.positive y.2
+        ∃! y, Comparison.run S.stock y ∧ z = e (Comparison.positive y.2)
 
 theorem models_iff :
-    ∃ e : Palomar.Candidate ≃ Equilibrium.Heat.Candidate,
+    ∃ e : Equilibrium.Heat.Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (S : Palomar.Consequence L G) (z : Palomar.Candidate),
         z ∈ Palomar.physicalModels S ↔
-          ∃! y, Comparison.run S.stock y ∧ e z = Comparison.positive y.2 := by
+          ∃! y, Comparison.run S.stock y ∧ z = e (Comparison.positive y.2) := by
   change represents.{u,v} ⟨fieldAlgebra,field⟩
   rw [field_pair_eq]
-  exact ⟨candidateEquiv,fun _ _ S z =>
-    (Palomar.models_iff S z).trans (Comparison.models_iff S.stock (candidateEquiv z))⟩
+  refine ⟨⟨lift,lift_injective⟩,fun _ _ S z => (Palomar.models_iff S z).trans ?_⟩
+  constructor
+  · rintro ⟨w,hw,rfl⟩
+    simpa [lift_injective.eq_iff] using (Comparison.models_iff S.stock w).mp hw
+  · rintro ⟨y,⟨r,rfl⟩,one⟩
+    exact ⟨_,(Comparison.models_iff S.stock _).mpr
+      ⟨y,⟨r,rfl⟩,fun t h => one t ⟨h.1,congrArg lift h.2⟩⟩,rfl⟩
 
 theorem law_iff :
-    ∃ e : Palomar.Candidate ≃ Equilibrium.Heat.Candidate,
+    ∃ e : Equilibrium.Heat.Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (S : Palomar.Consequence L G) (z : Palomar.Candidate),
-        z ∈ Palomar.physicalModels S ↔ S.MU ∧ e z = Comparison.positive determinedLaw := by
+        z ∈ Palomar.physicalModels S ↔ S.MU ∧ z = e (Comparison.positive determinedLaw) := by
   obtain ⟨e,models⟩ := models_iff.{u,v}
   refine ⟨e,fun L G S z => ?_⟩
-  rw [models L G S z,mu_stock,Comparison.positive_iff]
+  rw [models L G S z,mu_stock]
+  constructor
+  · rintro ⟨y,⟨r,rfl⟩,_⟩
+    obtain ⟨m,rfl⟩ := (Comparison.complete S.stock y).mp r
+    exact ⟨m,rfl⟩
+  · rintro ⟨m,rfl⟩
+    obtain ⟨y,r,one⟩ := (Comparison.positive_iff S.stock _).mpr ⟨m,rfl⟩
+    exact ⟨y,⟨r.1,congrArg e r.2⟩,fun t h => one t ⟨h.1,e.injective h.2⟩⟩
 
 theorem oneLaw : ∃! law : Palomar.Candidate, ∀ (L : Type u) (G : Type v)
     (S : Palomar.Consequence L G) (z : Palomar.Candidate),
     z ∈ Palomar.physicalModels S ↔
       (∃ context sentence, S.consistent context ∧ S.valid context sentence) ∧ z = law := by
   obtain ⟨e,h⟩ := law_iff.{u,v}
-  refine ⟨e.symm (Comparison.positive determinedLaw),?_,?_⟩
+  refine ⟨e (Comparison.positive determinedLaw),?_,?_⟩
   · intro L G S z
-    rw [h L G S z,e.eq_symm_apply]
+    rw [h L G S z]
     exact and_congr_left' ⟨fun ⟨⟨c,s⟩,w⟩ => ⟨c,s,w⟩,fun ⟨c,s,w⟩ => ⟨(c,s),w⟩⟩
   · intro z hz
     let S : Palomar.Consequence (PUnit.{u+1}) (PUnit.{v+1}) := ⟨fun _ => True,fun _ _ => True⟩
-    exact e.eq_symm_apply.mpr (((h _ _ S z).mp
-      ((hz _ _ S z).mpr ⟨⟨PUnit.unit,PUnit.unit,trivial,trivial⟩,rfl⟩)).2)
+    exact ((h _ _ S z).mp
+      ((hz _ _ S z).mpr ⟨⟨PUnit.unit,PUnit.unit,trivial,trivial⟩,rfl⟩)).2
+
+/-- A candidate may carry spacetimes of any dimension `v.1 + 1`. Every model
+carries at least one, and `Cartan.onlyThree` gives dimension four for each. -/
+theorem fourDimensions {L : Type u} {G : Type v} {S : Palomar.Consequence L G}
+    {z : Palomar.Candidate} (hz : z ∈ Palomar.physicalModels S) (h : Palomar.Cal) :
+    (z.1 h).patches.Nonempty ∧ ∀ v ∈ (z.1 h).patches, v.1 + 1 = 4 := by
+  obtain ⟨n,p,C,g,r,a,q⟩ := hz.1 h
+  obtain ⟨⟨hn,hp,hC,hc,hk,hv,hr⟩,ha⟩ := (hz.2 h n p C g r a).mp q
+  refine ⟨⟨_,hv⟩,fun v hv => ?_⟩
+  have k := (hz.2 h n p C ⟨g.coefficient,g.planes,v⟩ r a).mpr ⟨⟨hn,hp,hC,hc,hk,hv,hr⟩,ha⟩
+  obtain ⟨⟨⟨_,_,_,⟨one,_⟩,_⟩,_⟩,_⟩ := k
+  rw [Palomar.Cartan.onlyThree h.val v.1 one]
 
 end
 end Physics.Cascade
@@ -114,10 +138,10 @@ theorem derivedFromRun {L : Type u} {G : Type v} {S : Consequence L G}
   }
 
 theorem equationsFromModel :
-    ∃ e : Palomar.Candidate ≃ Equilibrium.Heat.Candidate,
+    ∃ e : Equilibrium.Heat.Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (S : Palomar.Consequence L G) (z : Palomar.Candidate),
         z ∈ Palomar.physicalModels S ↔ ∃! y, Comparison.run S.stock y ∧
-          e z = Comparison.positive y.2 ∧ Derived y.2 := by
+          z = e (Comparison.positive y.2) ∧ Derived y.2 := by
   obtain ⟨e,h⟩ := Cascade.models_iff.{u,v}
   refine ⟨e,fun L G S z => ?_⟩
   rw [h L G S z]
@@ -306,20 +330,26 @@ theorem internal (z : Candidate) :
       (row_report S r H ..).mpr ⟨⟨rfl,rfl,hD,rfl,rfl,hv,rfl⟩,rfl⟩⟩
 
 def realizes (d : Σ A : Palomar.Algebra, Palomar.FullSpinor → ↥A) :=
-  ∃ e : Palomar.CandidateFor d.1 ≃ Candidate,
+  ∃ e : Candidate ↪ Palomar.CandidateFor d.1,
     ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.CandidateFor d.1),
       z ∈ Palomar.physicalModelsFor d.1 d.2 T ↔
-        ∃! y, fitsLaw T.CI y ∧ e z = atPositive y
+        ∃! y, fitsLaw T.CI y ∧ z = e (atPositive y)
 
 theorem models :
-    ∃ e : Palomar.Candidate ≃ Candidate,
+    ∃ e : Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.Candidate),
         z ∈ Palomar.physicalModels T ↔
-          ∃! y, fitsLaw T.CI y ∧ e z = atPositive y := by
+          ∃! y, fitsLaw T.CI y ∧ z = e (atPositive y) := by
   change realizes.{u,v} ⟨Palomar.fieldAlgebra,Palomar.field⟩
   rw [Palomar.field_pair_eq]
-  exact ⟨Palomar.candidateEquiv,fun _ _ T z =>
-    (Palomar.models_iff T z).trans (internal T.stock _)⟩
+  refine ⟨⟨Palomar.lift,Palomar.lift_injective⟩,fun _ _ T z => (Palomar.models_iff T z).trans ?_⟩
+  constructor
+  · rintro ⟨w,hw,rfl⟩
+    obtain ⟨y,⟨r,e⟩,one⟩ := (internal T.stock w).mp hw
+    exact ⟨y,⟨r,congrArg Palomar.lift e⟩,fun t h => one t ⟨h.1,Palomar.lift_injective h.2⟩⟩
+  · rintro ⟨y,⟨r,rfl⟩,one⟩
+    exact ⟨_,(internal T.stock _).mpr
+      ⟨y,⟨r,rfl⟩,fun t h => one t ⟨h.1,congrArg Palomar.lift h.2⟩⟩,rfl⟩
 
 theorem oneLaw : ∃! z : Palomar.Candidate,
     ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (x : Palomar.Candidate),
@@ -327,8 +357,8 @@ theorem oneLaw : ∃! z : Palomar.Candidate,
   obtain ⟨e,k⟩ := models.{u,v}
   have iff (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (x : Palomar.Candidate) :
       x ∈ Palomar.physicalModels T ↔
-        Distinction T.CI ∧ x = e.symm (atPositive determinedLaw) := by
-    rw [k L G T x,e.eq_symm_apply]
+        Distinction T.CI ∧ x = e (atPositive determinedLaw) := by
+    rw [k L G T x]
     constructor
     · rintro ⟨y,⟨a,h⟩,_⟩
       obtain ⟨m,rfl⟩ := (complete T.CI y).mp a
@@ -753,26 +783,28 @@ theorem oneLaw_iff (J : Set Node) :
     exact ⟨_,full,fun z h => ((full _ _ yes z).mp ((h _ _ yes z).mpr ⟨m,rfl⟩)).2⟩
 
 theorem preservesModels_iff (J : Set Node) :
-    (∃ e : Palomar.Candidate ≃ Candidate,
+    (∃ e : Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.Candidate),
-        z ∈ Palomar.physicalModels T ↔ outputs T.stock J (e z)) ↔ J = Set.univ := by
-  obtain ⟨f,models⟩ := Cascade.models_iff.{u,v}
+        z ∈ Palomar.physicalModels T ↔ ∃ w, outputs T.stock J w ∧ z = e w) ↔ J = Set.univ := by
+  obtain ⟨f,models⟩ := Cascade.law_iff.{u,v}
+  let yes : Palomar.Consequence PUnit.{u+1} PUnit.{v+1} := ⟨fun _ => True,fun _ _ => True⟩
+  have m : yes.MU := ⟨(PUnit.unit,PUnit.unit),trivial,trivial⟩
   constructor
   · rintro ⟨e,h⟩
     apply (oneLaw_iff.{u,v} J).mp
+    obtain ⟨law,_,eq⟩ := (h _ _ yes _).mp ((models _ _ yes _).mpr ⟨m,rfl⟩)
     have same (L : Type u) (G : Type v) (T : Consequence L G) (z : Candidate) :
-        outputs T J z ↔ T.MU ∧ z = e (f.symm (Comparison.positive determinedLaw)) := by
+        outputs T J z ↔ T.MU ∧ z = law := by
       let U : Palomar.Consequence L G := ⟨T.consistent,T.valid⟩
-      have bridge := h L G U (e.symm z)
-      rw [e.apply_symm_apply,models,Comparison.positive_iff] at bridge
-      exact bridge.symm.trans (and_congr_right' (f.eq_symm_apply.symm.trans
-        e.symm_apply_eq))
-    refine ⟨_,same,fun z hz => ?_⟩
-    let T : Consequence PUnit.{u+1} PUnit.{v+1} := ⟨fun _ => True,fun _ _ => True⟩
-    exact ((same _ _ T z).mp ((hz _ _ T z).mpr ⟨⟨(PUnit.unit,PUnit.unit),trivial,trivial⟩,rfl⟩)).2
+      have bridge := (h L G U (e z)).symm.trans (models L G U (e z))
+      rw [eq,e.injective.eq_iff] at bridge
+      exact Iff.trans ⟨fun k => ⟨z,k,rfl⟩,fun ⟨_,k,q⟩ => e.injective q ▸ k⟩ bridge
+    exact ⟨law,same,fun z hz => ((same _ _ yes.stock z).mp ((hz _ _ yes.stock z).mpr ⟨m,rfl⟩)).2⟩
   · rintro rfl
     refine ⟨f,fun L G T z => ?_⟩
-    rw [models,outputs_full,Comparison.models_iff]
+    rw [models]
+    simp only [outputs_full,Comparison.models_iff,Comparison.positive_iff]
+    exact ⟨fun ⟨q,k⟩ => ⟨_,⟨q,rfl⟩,k⟩,fun ⟨_,⟨q,k⟩,l⟩ => ⟨q,k ▸ l⟩⟩
 
 theorem outputs_of_mu (m : S.MU) {J : Set Node}
     (keep : ∀ i : Node, i ≠ .words → i ∈ J) (z : Candidate) :

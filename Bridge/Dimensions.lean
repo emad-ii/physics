@@ -57,9 +57,8 @@ theorem curvature_right (v : Patch n) (x) : ∀ a b i j, curvature v x a b i j =
   · ring
   · exact Finset.sum_congr rfl fun k _ => by ring
 
-theorem vacuumFour (H : ℝ) (C) (r : Biv 3 × Vec 3) (hr : Admissible H r.1 r.2) (v : (compare 3 C).Field) :
-    (compare 3 C).vacuum r v ↔ Single.einstein Single.ground (-(H^2)) (patchEquiv v.val) := by
-  rw [← fourEquation H r ((Physics.Axes.matched H _ _).mpr ((atFour H _ _).mp hr)) ⟨patchEquiv v.val,v.property⟩]
+theorem vacuumAtFour (H : ℝ) (C) (r : Biv 3 × Vec 3) (hr : Admissible H r.1 r.2) (v : (compare 3 C).Field) :
+    (compare 3 C).vacuum r v ↔ (fourDimensional H).vacuum r ⟨patchEquiv v.val,v.property⟩ := by
   refine forall_congr' fun x => forall_congr' fun _ => ?_
   have ts := torsion_skew v.val x
   have rs := curvature_right v.val x
@@ -79,6 +78,11 @@ theorem vacuumFour (H : ℝ) (C) (r : Biv 3 × Vec 3) (hr : Admissible H r.1 r.2
       exact (volumes _ A hA).mp (fun s => congrFun (congrFun (congrFun h s) a) b) e
     · obtain ⟨A,hA⟩ := read (hr.vector_natural a) _ _ ts rs
       exact (volumes _ A hA).mp (fun s => congrFun (congrFun k s) a) e
+
+theorem vacuumFour (H : ℝ) (C) (r : Biv 3 × Vec 3) (hr : Admissible H r.1 r.2) (v : (compare 3 C).Field) :
+    (compare 3 C).vacuum r v ↔ Single.einstein Single.ground (-(H^2)) (patchEquiv v.val) :=
+  (vacuumAtFour H C r hr v).trans
+    (fourEquation H r ((Physics.Axes.matched H _ _).mpr ((atFour H _ _).mp hr)) ⟨patchEquiv v.val,v.property⟩)
 
 theorem four_pass (H : ℝ) (C : Biv 3 × Vec 3 → Prop) (live : ∃ r, C r)
     (sub : ∀ r, C r → Admissible H r.1 r.2) : Pass (compare 3 C) := by
