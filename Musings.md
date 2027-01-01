@@ -8,7 +8,7 @@ These are my thoughts on what that structure might mean for physics.
 
 You can begin with a consistent inference. In any system where you can make one, the six corollaries follow, and with them the law.
 
-Or you can begin with Lean. Its logic supplies “True, therefore True”. In that case [the theorem stands on its own](Derivations.lean#L298-L301). Lean reports its [three standard axioms](Checks.lean#L893-L915).
+Or you can begin with Lean. Its logic supplies “True, therefore True”. In that case [the theorem stands on its own](Derivations.lean#L302-L305). Lean reports its [three standard axioms](Checks.lean#L893-L915).
 
 Either way [each step determines its entry](Determination.lean#L29-L38), and together they determine the law. Any other law disagrees with it on [some configuration](Determination.lean#L71-L74).
 

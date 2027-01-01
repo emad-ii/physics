@@ -41,6 +41,10 @@ public import Derivations.ChargeLink
 public import Derivations.ThermalReconstruction
 public import Derivations.StationaryCoherence
 public import Derivations.BeforeProjection
+public import Derivations.MassCosmos
+public import Derivations.CommonCoupling
+public import Derivations.MassScale
+public import Derivations.VacuumBell
 @[expose] public section
 
 /-! Results proved from the solution of the six steps. Each clause of `Derived` states its

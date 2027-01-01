@@ -1,6 +1,6 @@
 # Ten observer measurements recover a symmetric tensor
 
-[The six corollaries](../CASCADE.md#the-six-corollaries) · [`Derived.observers`](../Derivations.lean#L73-L75) · [Curvature and waves](Curvature.md)
+[The six corollaries](../CASCADE.md#the-six-corollaries) · [`Derived.observers`](../Derivations.lean#L77-L79) · [Curvature and waves](Curvature.md)
 
 Keep the metric and the event fixed. Measure one scalar with a rest observer and nine boosted observers. The nine differences recover the trace-free part of a symmetric tensor. The rest value supplies the last component.
 

@@ -155,6 +155,65 @@ def thermalRoots : Array Name :=
     `Physics.StationaryCoherence.contrast, `Physics.StationaryCoherence.eight,
     `Physics.StationaryCoherence.stationaryFamily]
 
+/-- Every public theorem in the mass, exchange and four-mode tests. -/
+def matterRoots : Array Name := #[
+    `Physics.MassWork.sphere, `Physics.MassWork.deficit,
+    `Physics.MassWork.moments, `Physics.MassWork.momentum_rate,
+    `Physics.MassWork.energy_rate, `Physics.MassWork.work,
+    `Physics.MassWork.trace_iff, `Physics.MassWork.fixed,
+    `Physics.MassWork.conformal, `Physics.MassWork.projected,
+    `Physics.MassWork.dirac_radiation, `Physics.MassWork.norm_constant,
+    `Physics.MassWork.radiation, `Physics.MassWork.pressure_law,
+    `Physics.MassWork.cold, `Physics.MassWork.friedmann,
+    `Physics.MassTrace.trace, `Physics.MassTrace.split,
+    `Physics.MassTrace.test, `Physics.MassTrace.realizable,
+    `Physics.MassTrace.tenth, `Physics.MassTrace.friedmann,
+    `Physics.MassTrace.pair, `Physics.MassTrace.read_mass,
+    `Physics.MassTrace.cylinder, `Physics.MassTrace.fromRun,
+    `Physics.MassGeometry.Scale.inverses, `Physics.MassGeometry.Scale.regular,
+    `Physics.MassGeometry.Scale.shape, `Physics.MassGeometry.pos,
+    `Physics.MassGeometry.dr, `Physics.MassGeometry.ds,
+    `Physics.MassGeometry.regular, `Physics.MassGeometry.shape,
+    `Physics.MassCosmos.first, `Physics.MassCosmos.phase_rate,
+    `Physics.MassCosmos.moments, `Physics.MassCosmos.evolves,
+    `Physics.MassCosmos.equations, `Physics.MassCosmos.exchange,
+    `Physics.MassCosmos.totals, `Physics.MassCosmos.criterion,
+    `Physics.MassCosmos.unique, `Physics.MassCosmos.einstein,
+    `Physics.MassCosmos.clock_rate, `Physics.MassCosmos.spin_solves,
+    `Physics.MassCosmos.coordinates, `Physics.MassCosmos.joint,
+    `Physics.MassExchange.block_rate, `Physics.MassExchange.scalar_rate,
+    `Physics.MassExchange.source_iff, `Physics.MassExchange.conserved,
+    `Physics.MassExchange.weighted_iff, `Physics.MassExchange.coupling,
+    `Physics.MassExchange.friedmann, `Physics.MassExchange.gravitating,
+    `Physics.MassExchange.Example.moments, `Physics.MassExchange.Example.evolves,
+    `Physics.MassExchange.Example.equations, `Physics.MassExchange.Example.current,
+    `Physics.MassExchange.Example.density_sum, `Physics.MassExchange.Example.test,
+    `Physics.CommonCoupling.divergence_weighted, `Physics.CommonCoupling.conserved_iff,
+    `Physics.CommonCoupling.constant_iff, `Physics.CommonCoupling.equal,
+    `Physics.CommonCoupling.network, `Physics.CommonCoupling.divergence_portion,
+    `Physics.CommonCoupling.current, `Physics.CommonCoupling.exchange,
+    `Physics.CommonCoupling.calibration, `Physics.CommonCoupling.stationary_iff,
+    `Physics.CommonCoupling.fromRun, `Physics.ElectroweakMass.action,
+    `Physics.ElectroweakMass.quadratic, `Physics.ElectroweakMass.photon,
+    `Physics.ElectroweakMass.kernel, `Physics.ElectroweakMass.scale_sq,
+    `Physics.ElectroweakMass.circle, `Physics.ElectroweakMass.orthogonal,
+    `Physics.ElectroweakMass.diagonalize, `Physics.ElectroweakMass.mass_relation,
+    `Physics.ElectroweakMass.mixing_free, `Physics.ElectroweakMass.trace_iff,
+    `Physics.ElectroweakMass.calibrated_iff, `Physics.ElectroweakMass.stabilizer_iff,
+    `Physics.ElectroweakMass.lift_unique, `Physics.ElectroweakMass.coefficients,
+    `Physics.ElectroweakMass.mass_free, `Physics.ElectroweakMass.static_iff,
+    `Physics.ElectroweakMass.fromRun, `Physics.ElectroweakMass.freedom,
+    `Physics.MassScale.original, `Physics.MassScale.stationary,
+    `Physics.MassScale.minimum, `Physics.MassScale.threshold,
+    `Physics.MassScale.fixed_iff, `Physics.MassScale.scaled_value,
+    `Physics.MassScale.scaled_iff, `Physics.MassScale.exists_iff,
+    `Physics.MassScale.masses, `Physics.MassScale.limits,
+    `Physics.MassScale.growth, `Physics.MassScale.positive_limits,
+    `Physics.VacuumBell.classical, `Physics.VacuumBell.quantum,
+    `Physics.VacuumBell.fromVacuum, `Physics.VacuumBell.fromRun,
+    `Physics.VacuumBell.mixture, `Physics.VacuumBell.Test.noReproduction,
+    `Physics.VacuumBell.noReproductionFromRun]
+
 def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
     `Physics.ObserverMetric.preserves, `Physics.ObserverMetric.undo,
@@ -371,7 +430,7 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.Settling.settles, `Physics.Settling.scale, `Physics.Settling.proper,
     `Physics.Settling.interval,
     `Physics.Higgs.doublet, `Physics.Feedback.coupled, `Physics.Transport.viscosity_range,
-    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots
+    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ matterRoots
 
 def challengeStages : Array Name := #[
     `Physics.patternsComplete, `Physics.scorePair, `Physics.vacuumDimension,
@@ -588,8 +647,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 236 do
-    throw <| IO.userError s!"expected 236 proof modules, found {modules.size}"
+  unless modules.size == 247 do
+    throw <| IO.userError s!"expected 247 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -976,7 +1035,7 @@ def verify (inventory : Bool) : IO Unit := do
     quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
     #[`Physics.physical] ++ roots ++
     challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
-    equations ++ cascadeDerivedRoots ++ results.flatten ++ alternatives
+    equations ++ cascadeDerivedRoots ++ results.flatten ++ alternatives ++ matterRoots
   replayChecked selected tests.toList.eraseDups.toArray
 
 end Verification

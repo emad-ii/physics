@@ -1,8 +1,8 @@
 # The cascade
 
-**[One consistent inference entails one law.](Derivations.lean#L289-L296)** The inference system determines whether a solution exists. The equations [determine the table and its law](Determination.lean#L971-L976). [The same law](Solution.lean#L60-L64) holds for every system with a consistent inference.
+**[One consistent inference entails one law.](Derivations.lean#L293-L300)** The inference system determines whether a solution exists. The equations [determine the table and its law](Determination.lean#L971-L976). [The same law](Solution.lean#L60-L64) holds for every system with a consistent inference.
 
-For Lean’s own logic, [“True, therefore True”](#a-consistent-inference-in-lean) supplies the inference. [`Physics.fromTrue`](Derivations.lean#L298-L301) gives the unique solution and all the consequences in `Derived`.
+For Lean’s own logic, [“True, therefore True”](#a-consistent-inference-in-lean) supplies the inference. [`Physics.fromTrue`](Derivations.lean#L302-L305) gives the unique solution and all the consequences in `Derived`.
 
 [Results by subject](#results-by-subject) · [Entailment](#entailment) · [The law itself](#the-law-itself) · [The six corollaries](#the-six-corollaries) · [Measurements](#measurements-and-reconstruction) · [Further consequences](#further-consequences) · [Proof modules](Derivations/README.md) · [Verification](#verification)
 
@@ -21,7 +21,7 @@ The [full map with Lean names](docs/figures/law-of-physics.png) shows how the sa
 | Thermodynamics | [The zeroth law for thermal contact](Physics/Cascade/Consequences.lean#L347-L352), [the first law for finite Gibbs tables](Physics/Cascade/Consequences.lean#L288-L295), [the second law in terms of free energy](Physics/Cascade/Consequences.lean#L336-L341) and [the impossibility of reaching absolute zero through finitely many positive-temperature contacts](Physics/Cascade/Consequences.lean#L360-L362) |
 | Standard Model | [The gauge group](Physics/Cascade/Gauge.lean#L642-L652) $S(\mathrm U(3)\times\mathrm U(2))$, [quark and lepton charges](Physics/Cascade/Gauge.lean#L650-L652), [weak mixing trace ratio](Physics/Cascade/Gauge.lean#L627-L636) $3/8$, [three families](Physics/Cascade/Consequences.lean#L180-L184) and [cancellation of the linear and cubic charge traces](Determination.lean#L781-L784) |
 | Motion and limits | [Newton](Limits.lean#L372), [Poisson](Limits.lean#L398), [Schrödinger](Limits.lean#L1050) and [the Lorentz force](Limits.lean#L728) |
-| Further equations | [Dirac](Derivations.lean#L182-L188), [Friedmann](Derivations.lean#L210-L216) and the [Kottler solution](Derivations/Gravity.lean#L148-L158) for static spherical curvature, Schwarzschild at $H=0$ and Schwarzschild–de Sitter at $H\ne 0$ |
+| Further equations | [Dirac](Derivations.lean#L186-L192), [Friedmann](Derivations.lean#L214-L220) and the [Kottler solution](Derivations/Gravity.lean#L148-L158) for static spherical curvature, Schwarzschild at $H=0$ and Schwarzschild–de Sitter at $H\ne 0$ |
 
 ## Entailment
 
@@ -73,8 +73,8 @@ A consistent inference makes $(X_{\ast},\mathcal L_{\ast})$ a solution. Converse
 
 | Lean statement | Meaning |
 | --- | --- |
-| [`Physics.equationsFromInference`](Derivations.lean#L289-L296) | A system admits a consistent inference if and only if it has a unique solution whose law satisfies `Derived`. |
-| [`Physics.fromTrue`](Derivations.lean#L298-L301) | For propositions under implication, `True → True` supplies the consistent inference. |
+| [`Physics.equationsFromInference`](Derivations.lean#L293-L300) | A system admits a consistent inference if and only if it has a unique solution whose law satisfies `Derived`. |
+| [`Physics.fromTrue`](Derivations.lean#L302-L305) | For propositions under implication, `True → True` supplies the consistent inference. |
 | [Axiom check](#verification) | The verifier allows `propext`, `Classical.choice` and `Quot.sound`. |
 
 Given `m : S.MU`, the Lean proof of joint uniqueness is
@@ -147,8 +147,8 @@ For a fixed such system, the [projected law](Cascade.lean#L240-L252) is unique e
 | Determination | [`Physics.determination`](Determination.lean#L974) proves [`Result`](Determination.lean#L683-L691). For every system with a consistent inference, the common law covers exactly the configurations of the [joint relation](Determination.lean#L354-L363) at positive scales. |
 | Equivalence of the formulations | [`Palomar.oneLaw_iff`](Bridge/Laws.lean#L117-L124) proves both directions, preserving the quantifier order. |
 | One law across systems | [`Physics.commonLaw`](Determination.lean#L962-L964) supplies both [`Physics.Result.oneLaw`](Determination.lean#L886-L887) and [`Physics.oneLaw`](Solution.lean#L60-L64) in [Solution.lean](Solution.lean). |
-| Consequences of every solution | [`Physics.Derived`](Derivations.lean#L57-L59) specifies the conclusions and the hypotheses of each implication. [`Physics.derivedFromRun`](Derivations.lean#L238-L239) proves them for every solution. |
-| Comparisons with further data | [`Physics.Conditional`](Derivations.lean#L303-L307) gives five such comparisons. The [limits](Limits.lean) and the [calculation of signed exchange](Reflection/Consolidation.lean) have their own hypotheses. |
+| Consequences of every solution | [`Physics.Derived`](Derivations.lean#L61-L63) specifies the conclusions and the hypotheses of each implication. [`Physics.derivedFromRun`](Derivations.lean#L242-L243) proves them for every solution. |
+| Comparisons with further data | [`Physics.Conditional`](Derivations.lean#L307-L311) gives five such comparisons. The [limits](Limits.lean) and the [calculation of signed exchange](Reflection/Consolidation.lean) have their own hypotheses. |
 | Standalone comparison | [Seven challenge statements](Challenge.lean) and [seven proofs](Solution.lean) share the [formulation](Formulation.lean). |
 | Verification | [Independent statements](Checks.lean) and [kernel replay](Replay.lean) |
 
@@ -348,13 +348,13 @@ The mass box in the [map](docs/figures/law-of-physics.png) uses $c=1$. The doubl
 
 ## Further consequences
 
-[`Physics.equationsFromInference`](Derivations.lean#L289-L290) proves
+[`Physics.equationsFromInference`](Derivations.lean#L293-L294) proves
 
 ```lean
 S.MU ↔ ∃! y, Physics.Entailment.run S y ∧ Physics.Derived y.2
 ```
 
-[`Physics.derivedFromRun`](Derivations.lean#L238-L239) proves these consequences for **every solution**. Each implication specifies the initial data, state or other parameters it uses.
+[`Physics.derivedFromRun`](Derivations.lean#L242-L243) proves these consequences for **every solution**. Each implication specifies the initial data, state or other parameters it uses.
 
 ### Currents, measurements and curvature
 
@@ -371,7 +371,7 @@ S.MU ↔ ∃! y, Physics.Entailment.run S y ∧ Physics.Derived y.2
 
 ### Observers, curvature and waves
 
-[Changes of observer](docs/Observers.md) and [curvature evolution](docs/Curvature.md) develop the two clauses [`Derived.observers` and `Derived.curvature`](Derivations.lean#L73-L79) of the same theorem.
+[Changes of observer](docs/Observers.md) and [curvature evolution](docs/Curvature.md) develop the two clauses [`Derived.observers` and `Derived.curvature`](Derivations.lean#L77-L83) of the same theorem.
 
 | Topic | Result | Scope |
 | --- | --- | --- |
@@ -403,7 +403,7 @@ S.MU ↔ ∃! y, Physics.Entailment.run S y ∧ Physics.Derived y.2
 | [Reflection of occupations](Reflection/Operators.lean) and [agreement on a sector](Reflection/Conservation.lean) | The signed lift requires a half-trace correction. Agreement with the reflected generator for every matrix on weight $k$ is equivalent to $n=4k$. | The width is positive and $k\le n$. Traceless generators alone do not suffice. |
 | [Clock grading](Reflection/Grading.lean) and [two frequencies](Reflection/Signal.lean) | The specified reflections force a grading killed by three. For two positive frequencies, the two squared contrasts and a negative return determine $5/2$ and $3/2$. | The grading allows the zero map and reversal. Dropping the return leaves an ambiguity. |
 
-[`Physics.conditional`](Derivations.lean#L335) treats a flat fluid, a freely specified charge, a free mass, a potential of bounded degree with its kinetic equation, and a sourced static geometry. Each clause states the exact relation between its parameters.
+[`Physics.conditional`](Derivations.lean#L339) treats a flat fluid, a freely specified charge, a free mass, a potential of bounded degree with its kinetic equation, and a sourced static geometry. Each clause states the exact relation between its parameters.
 
 ### Evolution and projection
 
@@ -427,6 +427,14 @@ On the [moving lift of two adjacent modes](Derivations/GravityFlow.lean#L642-L64
 
 Across the moving family, require the correction to tend to zero with measured energy **uniformly over observers**. This [fixes the correction to the energy](Derivations/StepSixMatter.lean#L298-L304) and is [equivalent to the sourced equation with unit coupling](Derivations/StepSixMatter.lean#L308-L319) in the magnetic normalization. [Two paths to zero energy](docs/StepSixMatter.md) explain why uniformity matters.
 
+### Mass, energy exchange and a coupled solution
+
+[What mass measures](docs/MassAndGravity.md) distinguishes the conformal coupling from the proper mass. The [clock calculation](Derivations/MassClock.lean) gives exact radiation dilution for every projected mode with fixed conformal coupling. With fixed proper mass, [a positive initial energy margin](Derivations/MassExpansion.lean) gives the cold limit on an unbounded expanding background.
+
+[An exact example](Derivations/MassCosmos.lean) solves the doubled Dirac equation, a driven scalar equation and the sourced Einstein equation using the curvature [computed from the frame](Derivations/MassGeometry.lean). It specifies the potential and the isotropic stress. [Energy exchange](Derivations/CommonCoupling.lean) constrains the relative gravitational coefficients.
+
+The [gauge mass calculation](Derivations/ElectroweakMass.lean) retains its kinetic normalization and free couplings. The [four-mode Bell test](Derivations/VacuumBell.lean) rules out a common probability model with factorized responses for the four correlations.
+
 ## Verification
 
 Use Git, [elan](https://github.com/leanprover/elan) and about 16 GB of memory. Lean 4.35.0 and the [Mathlib manifest](lake-manifest.json) pin the build. The two-thread setting matches continuous integration. The cache command fetches compiled dependencies for a fresh checkout.
@@ -447,10 +455,10 @@ For one result, build just its module and dependencies. For example, `lake build
 
 For all further results, use `lake build +Cascade:olean +Derivations:olean +Reflection.Consolidation:olean`. After both builds, `lake env lean --run Replay.lean --inventory` reports the declarations and files used by the proof terms. Use `lake run verify` for the full kernel replay.
 
-The full verifier checks the seven challenge statements against the solution in source and compiled form. It builds all 236 proof modules, checks independent statements and follows declaration types and bodies. The challenge has seven deliberate placeholders and is excluded from the proof environment. It replays the proofs and dependencies in an empty Lean kernel. It checks the individual fields of the determination and the independence of `Physics.oneLaw` and `Physics.determination` from the derivation and reflection modules. It allows only `propext`, `Classical.choice` and `Quot.sound`.
+The full verifier checks the seven challenge statements against the solution in source and compiled form. It builds all 247 proof modules, checks independent statements and follows declaration types and bodies. The challenge has seven deliberate placeholders and is excluded from the proof environment. It replays the proofs and dependencies in an empty Lean kernel. It checks the individual fields of the determination and the independence of `Physics.oneLaw` and `Physics.determination` from the derivation and reflection modules. It allows only `propext`, `Classical.choice` and `Quot.sound`.
 
 The focused options for `lake env lean -j1 --run Replay.lean` are `--comparisons`, `--quantum-source`, `--step-six` and `--thermal`. The full replay also checks both proofs of the [six-step equivalence](Derivations/Entries.lean), the direct comparison proof and the proof through determination.
 
-For each [selected theorem](Replay.lean#L954-L980), the kernel accepts the original proof, rejects it as a proof of `False` and rejects a proof that references a missing declaration. The list includes [all 32 quantum source proofs](Replay.lean#L36-L53), [the entry counts and measurement results](Replay.lean#L56-L80), [the reconstruction and thermal results](Replay.lean#L105-L114), [the 26 observer comparison results](Replay.lean#L83-L92) and [the 51 thermal reconstruction results](Replay.lean#L130-L156).
+For each [selected theorem](Replay.lean#L1013-L1039), the kernel accepts the original proof, rejects it as a proof of `False` and rejects a proof that references a missing declaration. The list includes [all 32 quantum source proofs](Replay.lean#L36-L53), [the entry counts and measurement results](Replay.lean#L56-L80), [the reconstruction and thermal results](Replay.lean#L105-L114), [the 26 observer comparison results](Replay.lean#L83-L92), [the 51 thermal reconstruction results](Replay.lean#L130-L156) and [the 111 matter and Bell results](Replay.lean#L158-L215).
 
 The [continuous integration workflow](.github/workflows/verify.yml) runs the full verifier on pushes to `main`, on pull requests into `main` and on manual dispatch. The [MIT license](LICENSE) covers this formalization.

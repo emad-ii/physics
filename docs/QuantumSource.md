@@ -1,6 +1,6 @@
 # The transition probability fixes the radius at unit magnetic normalization
 
-Two adjacent Weyl modes of a [solution](../Derivations.lean#L289-L296) give two intensities, $q$ and $q^2$, from one transition probability $q$. For the moving family below, the mixed Einstein equation singles out the square.
+Two adjacent Weyl modes of a [solution](../Derivations.lean#L293-L300) give two intensities, $q$ and $q^2$, from one transition probability $q$. For the moving family below, the mixed Einstein equation singles out the square.
 
 The [six corollaries](../CASCADE.md#the-six-corollaries) give the vacuum solutions. For the [mixed Einstein equation](../Derivations/QuantumSource.lean#L154-L158), take the stress of a unit magnetic triad with intensity $\alpha q+\beta q^2$, where the two constants are not both zero. For a moving transition with the diagonal Ricci tensor of a closed FLRW geometry, the equation forces $\alpha=0$ and determines the positive radius at every time.
 
