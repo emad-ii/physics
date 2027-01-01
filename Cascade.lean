@@ -32,14 +32,7 @@ theorem law_iff :
         z ∈ Palomar.physicalModels S ↔ S.MU ∧ e z = Comparison.positive determinedLaw := by
   obtain ⟨e,models⟩ := models_iff.{u,v}
   refine ⟨e,fun L G S z => ?_⟩
-  rw [models L G S z,mu_stock]
-  constructor
-  · rintro ⟨y,⟨r,h⟩,_⟩
-    obtain ⟨m,rfl⟩ := (Comparison.complete S.stock y).mp r
-    exact ⟨m,h⟩
-  · rintro ⟨m,h⟩
-    exact ⟨(values,determinedLaw),⟨(Comparison.complete S.stock _).mpr ⟨m,rfl⟩,h⟩,
-      fun y hy => ((Comparison.complete S.stock y).mp hy.1).2⟩
+  rw [models L G S z,mu_stock,Comparison.positive_iff]
 
 theorem oneLaw : ∃! law : Palomar.Candidate, ∀ (L : Type u) (G : Type v)
     (S : Palomar.Consequence L G) (z : Palomar.Candidate),

@@ -555,6 +555,12 @@ run_cmd do
   IO.println s!"Determination axioms {axioms}"
 
   for n in #[`Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw,
+    `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
+    `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff, `Physics.Uniform.anyTwo,
+    `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
+    `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
+    `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
+    `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
     `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue, `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
     `Physics.Entries.LowWidths.classify, `Physics.Entries.LowWidths.count,
     `Physics.Entries.LowWidths.first_iff,
@@ -656,5 +662,52 @@ example (x : ℝ → Trial) (z : AllScales) :
 example : ∃ x y, x ≠ y ∧ Physics.Scope.downstream S x determinedLaw ∧
     Physics.Scope.downstream S y determinedLaw :=
   Physics.Scope.distinctHistories S
+
+end
+
+example (J : Set Physics.Node) :
+    (∃! law : Candidate, ∀ (L : Type u) (G : Type v) (T : Consequence L G) (z : Candidate),
+      Physics.Scope.outputs T J z ↔ T.MU ∧ z = law) ↔ J = Set.univ :=
+  Physics.Scope.oneLaw_iff J
+
+example (J : Set Physics.Node) :
+    (∃ e : Palomar.Candidate ≃ Candidate,
+      ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.Candidate),
+        z ∈ Palomar.physicalModels T ↔ Physics.Scope.outputs T.stock J (e z)) ↔ J = Set.univ :=
+  Physics.Scope.preservesModels_iff J
+
+example (H : ℝ) (n : ℕ) (a b : ℝ) :
+    Uniform.Distinguish H n a b ↔ n + 1 = 4 ∧ ¬(a^2 = H^2 ↔ b^2 = H^2) :=
+  Uniform.anyTwo H n a b
+
+open RadialComparison in
+example (t : Seq) :
+    Comparison.Exact good read (moments t) ↔
+      0 < t 0 ∧ t 0 < t 1 ∧ ∀ n, t n = t 0 + (t 1 - t 0) / 4 * RadialComparison.L n :=
+  twoModes t
+
+open RadialComparison in
+example (x y : ℝ) :
+    (∃! C : Cov, ∃ m, Comparison.Exact good read m ∧ ScalarRecovery.inverseOnModes C m ∧
+      spectrum m 0 = x ∧ spectrum m 1 = y) ↔ 0 < x ∧ x < y :=
+  ScalarRecovery.fromTwoModes x y
+
+section
+variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
+    (r : Comparison.run S y) (h : ℝ) (b : Temp)
+include r
+
+example : ThermalGauge.Recovery (y.2.2 h) b :=
+  ThermalGauge.fromSolution r h b
+
+example (M : Gauge.Five) : let C := ThermalGauge.correlation (y.2.2 h) b
+    ThermalGauge.TracelessInvariant C M ∧ ThermalGauge.IntegralSpectrum M ↔
+      ∃! k : ℤ, M = (k : ℂ) • ThermalGauge.chargeMatrix C :=
+  ThermalGauge.latticeFromSolution r h b M
+
+example (X : EightCurrent.Eight) : ThermalGauge.PreservesKernel X ↔
+    ∃! M, ThermalGauge.Central (ThermalGauge.correlation (y.2.2 h) b) M ∧
+      X = ThermalGauge.extend M :=
+  ThermalGauge.centerFromSolution r h b X
 
 end

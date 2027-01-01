@@ -147,25 +147,39 @@ def challengeStages : Array Name := #[
 
 def comparisonRoots : Array Name := #[
     `Physics.Comparison.extension, `Physics.ScoreComparison.closed_iff, `Physics.ScoreComparison.exact_anti,
-    `Physics.ScoreComparison.operator, `Physics.ScoreComparison.first,
+    `Physics.ScoreComparison.operator, `Physics.ScoreComparison.allReturns,
+    `Physics.ScoreComparison.weightedExact, `Physics.ScoreComparison.firstWith, `Physics.ScoreComparison.first,
     `Physics.OccupationComparison.scoreCAR, `Physics.OccupationComparison.originalMirror,
     `Physics.OccupationComparison.sphere, `Physics.OccupationComparison.radius,
     `Physics.OccupationComparison.orbit, `Physics.OccupationPlanes.conjugation,
     `Physics.OccupationPlanes.displacement, `Physics.SlotComparison.four,
-    `Physics.Uniform.twoProbes, `Physics.Uniform.exactVacuum,
+    `Physics.Uniform.anyTwo, `Physics.Uniform.twoProbes, `Physics.Uniform.exactVacuum,
     `Physics.RadialComparison.exact_spectrum, `Physics.RadialComparison.direction,
+    `Physics.RadialComparison.shiftCriterion, `Physics.RadialComparison.twoModes, `Physics.ScalarRecovery.fromTwoModes,
     `Physics.FiniteReturns.termination, `Physics.FiniteReturns.bounded_exact,
     `Physics.ScalarRecovery.ground_iff, `Physics.ScalarBlind.counterexample,
     `Physics.PlaneComparison.sample_iff, `Physics.Comparison.step_iff,
-    `Physics.Comparison.run_iff, `Physics.Comparison.complete, `Physics.Comparison.models_iff]
+    `Physics.Comparison.run_iff, `Physics.Comparison.complete, `Physics.Comparison.presents_at,
+    `Physics.Comparison.models_iff, `Physics.Comparison.positive_iff]
 
 def cascadeRoots : Array Name := #[
     `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw]
 
 def scopeRoots : Array Name := #[
+    `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
     `Physics.Scope.retained_iff, `Physics.Scope.uniqueRun_iff, `Physics.Scope.uniqueOutput_iff,
     `Physics.Scope.downstream_iff, `Physics.Scope.output_iff, `Physics.Scope.distinctHistories,
-    `Physics.Scope.fullRun_iff, `Physics.Scope.models_iff]
+    `Physics.Scope.fullRun_iff, `Physics.Scope.models_iff, `Physics.Scope.twoOutputs,
+    `Physics.Scope.outputs_full, `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff]
+
+def gaugeRoots : Array Name := #[
+    `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.affine,
+    `Physics.ThermalGauge.conjugate, `Physics.ThermalGauge.recovered, `Physics.ThermalGauge.projection,
+    `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.chargeLattice, `Physics.ThermalGauge.latticeFromSolution,
+    `Physics.ThermalGauge.mem_special, `Physics.ThermalGauge.mem_S32, `Physics.ThermalGauge.determinant,
+    `Physics.ThermalGauge.center_iff_preserves, `Physics.ThermalGauge.center_iff_turn,
+    `Physics.ThermalGauge.preservesKernel_iff, `Physics.ThermalGauge.fixesKernel,
+    `Physics.ThermalGauge.centerFromSolution]
 
 def derivedRoots : Array Name := #[`Physics.equationsFromInference, `Physics.equationsFromModel,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
@@ -383,7 +397,7 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference, `Physics.equ
     `Physics.Settling.settles, `Physics.Settling.scale, `Physics.Settling.proper,
     `Physics.Settling.interval,
     `Physics.Higgs.doublet, `Physics.Feedback.coupled, `Physics.Transport.viscosity_range,
-    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ comparisonRoots
+    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ comparisonRoots ++ gaugeRoots
 
 abbrev Owners := Std.HashMap Name Name
 abbrev Entries := Std.HashMap Name ConstantInfo
@@ -588,9 +602,12 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "radial selection" #[`Physics.RadialComparison.exact_spectrum]
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
-    (conclusions.push `Palomar.oneLaw_iff)
+    (conclusions ++ #[`Palomar.oneLaw_iff, `Physics.exact_answer, `Physics.raw_answer,
+      `Equilibrium.Heat.exact_class])
   for n in #[`Palomar.field_pair_eq, `Palomar.models_iff, `Physics.Comparison.step_iff,
-             `Physics.Comparison.complete, `Physics.Comparison.models_iff] ++ cascadeRoots do
+             `Physics.Comparison.complete, `Physics.Comparison.models_iff, `Physics.eq_of_coverage,
+             `Physics.Comparison.presents_at, `Physics.Comparison.positive_iff,
+             `Physics.Uniform.anyTwo, `Physics.ScoreComparison.firstWith] ++ cascadeRoots do
     unless cascade.contains n do throw <| IO.userError s!"unused part of the cascade proof {n}"
   let one ← stats env owners "oneLaw" #[`Physics.oneLaw] #[`Physics.determination]
   for n in #[`Palomar.oneLaw_iff, `Palomar.models_iff, `Palomar.geometric_iff,
@@ -617,6 +634,41 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
       unless owners[n]? == some m do throw <| IO.userError s!"unexpected owner of {n}"
   let _ ← stats env owners "scope" scopeRoots
+  let fixed ← stats env owners "fixed predicates"
+    #[`Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff]
+  for (n,_) in fixed do
+    unless owners[n]! == `Scope || owners[n]! == `Formulation do
+      throw <| IO.userError s!"unexpected dependency of the fixed predicate comparison {n}"
+  let _ ← stats env owners "deleting comparisons"
+    #[`Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff]
+    (conclusions ++ #[`Palomar.oneLaw_iff, `Physics.exact_answer, `Physics.raw_answer])
+  let _ ← stats env owners "thermal measurements"
+    #[`Physics.ThermalGauge.correlation, `Physics.ThermalGauge.chargeMatrix,
+      `Physics.ThermalGauge.stabilizer, `Physics.ThermalGauge.special, `Physics.ThermalGauge.PreservesKernel]
+    #[`Physics.Gauge.hypercharge, `Physics.Gauge.blocks, `Physics.Gauge.energy,
+      `Physics.ThermalGauge.gap, `Physics.ThermalGauge.S32, `Physics.EightCircle.turn, `Physics.EightCurrent.K]
+  let _ ← stats env owners "integral charge lattice"
+    #[`Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.chargeLattice]
+    #[`Physics.Gauge.hypercharge, `Physics.Gauge.charge, `Physics.Gauge.energy, `Physics.EightCircle.turn,
+      `Physics.ThermalGauge.recovered]
+  let _ ← stats env owners "eight-mode current kernel"
+    #[`Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
+      `Physics.ThermalGauge.preservesKernel_iff, `Physics.ThermalGauge.fixesKernel]
+    #[`Physics.Gauge.hypercharge, `Physics.Gauge.charge, `Physics.Gauge.energy, `Physics.Gauge.facts,
+      `Physics.EightCircle.turn, `Physics.EightCircle.facts, `Physics.determination]
+  let _ ← stats env owners "thermal center" #[`Physics.ThermalGauge.center_iff_preserves]
+    #[`Physics.Gauge.hypercharge, `Physics.Gauge.energy, `Physics.EightCircle.turn, `Physics.EightCircle.facts]
+  let _ ← stats env owners "center and lattice before charge identification"
+    #[`Physics.ThermalGauge.centerFromSolution, `Physics.ThermalGauge.latticeFromSolution]
+    #[`Physics.Gauge.hypercharge, `Physics.Gauge.charge, `Physics.Gauge.energy, `Physics.Gauge.facts,
+      `Physics.EightCircle.turn, `Physics.EightCircle.facts, `Physics.ThermalGauge.recovered]
+  let _ ← stats env owners "thermal symmetry from a solution"
+    #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
+      `Physics.ThermalGauge.centerFromSolution] conclusions
+  let consequences ← stats env owners "consequences of a model" #[`Physics.equationsFromModel]
+  for n in #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
+             `Physics.ThermalGauge.latticeFromSolution, `Physics.ThermalGauge.correlation, `Physics.EightCurrent.silent, `Physics.Response.pair] do
+    unless consequences.contains n do throw <| IO.userError s!"missing thermal recovery {n}"
   let mut derived : Std.HashSet Name := {}
   for (n,_) in more do derived := derived.insert owners[n]!
   let mut used : Std.HashSet Name := {}
@@ -734,7 +786,8 @@ def verify (inventory : Bool) : IO Unit := do
       `Physics.Corollaries.completion, `Physics.Corollaries.uniformIndex,
       `Physics.Opposite.balanced_iff, `Physics.Uniform.uniform_only_four,
       `Physics.FixedLambda.vacuum, `Physics.FixedLambda.matter] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
-      challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots)
+      challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++
+      #[`Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff])
 
 end Verification
 

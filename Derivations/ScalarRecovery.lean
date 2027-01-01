@@ -35,6 +35,37 @@ theorem resolve {m : Seq} {b s : ℝ} (hs : 0 < s)
   simp only [HilbertBasis.repr_apply_apply,completedBasis_apply]
   exact (h f k).trans (e f k).symm
 
+theorem fromTwoModes (x y : ℝ) :
+    (∃! C : Cov, ∃ m, Exact good read m ∧ inverseOnModes C m ∧
+      spectrum m 0 = x ∧ spectrum m 1 = y) ↔ 0 < x ∧ x < y := by
+  have formula (m : Seq) (h : Exact good read m) (a : spectrum m 0 = x) (c : spectrum m 1 = y) :
+      0 < x ∧ x < y ∧ ∀ n, spectrum m n = x + (y-x)/4 * L n := by
+    have r := twoModes (spectrum m)
+    rw [show moments (spectrum m) = m from inject (inverse _),a,c] at r
+    exact r.mp h
+  constructor
+  · rintro ⟨_,⟨m,h,_,a,c⟩,_⟩
+    exact ⟨(formula m h a c).1,(formula m h a c).2.1⟩
+  · rintro ⟨hx,hy⟩
+    let b := (y-x)/4
+    have hb : 0 < b := div_pos (sub_pos.mpr hy) (by norm_num)
+    have hs : 0 < x/b := div_pos hx hb
+    let C : Cov := ((b⁻¹ : ℝ) : ℂ) • massiveResolvent (x/b) hs
+    have fit (n) : spectrum (affine x b) n = b*(L n+x/b) := by
+      rw [affine_spectrum,mul_add,mul_div_cancel₀ _ hb.ne',add_comm]
+    refine ⟨C,⟨affine x b,(selection _).mpr ⟨b,x/b,hb,hs,fit⟩,
+      (resolve hs fit C).mpr fun _ => rfl,?_,?_⟩,?_⟩
+    · simp [affine_spectrum,level]
+    · rw [affine_spectrum,level]
+      unfold b
+      push_cast
+      ring
+    · rintro D ⟨m,h,u,a,c⟩
+      have eq : m = affine x b := inject <| funext fun n =>
+        ((formula m h a c).2.2 n).trans (affine_spectrum x b n).symm
+      subst m
+      exact ContinuousLinearMap.ext ((resolve hs fit D).mp u)
+
 theorem massive (C : Cov) :
     (∃ m, Exact good read m ∧ inverseOnModes C m) ↔ C ∈ Observables.massiveCovariances 5 := by
   constructor

@@ -89,16 +89,52 @@ theorem complete (y : (ℝ → Trial) × AllScales) :
 
 def positive (z : AllScales) : Candidate := (fun h => z.1 h.val,fun h => z.2 h.val)
 
+open Dynamics.OneStructure Dynamics.SolutionLaw
+
+private theorem inference_of_geometric {H n p C g r a} (h : geometric S H n p C g r a) : S.MU := by
+  obtain ⟨_,_,_,_,q,_⟩ := h.1.1
+  exact ((Physics.scored S _ _).mp q).1
+
+private theorem geometric_iff_raw (m : S.MU) (H : Cal) (n p C g r a) :
+    geometric S H.val n p C g r a ↔ raw H.val n p C g r a := by
+  have full : Equilibrium.Context.patterns S = cube := by
+    funext k
+    apply Finset.eq_univ_of_forall
+    intro f
+    simp only [Equilibrium.Context.patterns, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Equilibrium.Context.all_of_mu S m f
+  rw [geometric,raw,Physics.comparison,full,SignedSpin.normal_iff H.property.ne' H,
+    nearby_solution H.val H]
+
+theorem presents_at {y} (hy : run S y) (H : Cal) (n p C g r a) :
+    geometric S H.val n p C g r a ↔ (y.2.1 H.val).covers n p C g r ∧ a = y.2.2 H.val := by
+  obtain ⟨m,rfl⟩ := (complete S y).mp hy
+  exact (geometric_iff_raw S m H n p C g r a).trans (projected H.val ..)
+
 theorem models_iff (z : Candidate) :
     z ∈ physicalModels S ↔ ∃! y, run S y ∧ z = positive y.2 := by
-  rw [exact_answer]
   constructor
-  · rintro ⟨m,rfl⟩
-    exact ⟨(values,determinedLaw),⟨(complete S _).mpr ⟨m,rfl⟩,rfl⟩,
-      fun y h => ((complete S y).mp h.1).2⟩
+  · rintro ⟨live,agree⟩
+    obtain ⟨_,_,_,_,_,_,ok⟩ := live ⟨1,one_pos⟩
+    have h := (complete S _).mpr ⟨inference_of_geometric S ok,rfl⟩
+    have each (H : Cal) : (z.1 H,z.2 H) = (determinedLaw.1 H.val,determinedLaw.2 H.val) :=
+      eq_of_coverage (geometric S) H.val _ _ (live H) (agree H) (presents_at S h H)
+    exact ⟨_,⟨h,Prod.ext (funext fun H => congrArg Prod.fst (each H))
+      (funext fun H => congrArg Prod.snd (each H))⟩,fun y t => ((complete S y).mp t.1).2⟩
   · rintro ⟨y,⟨hy,rfl⟩,_⟩
-    obtain ⟨m,rfl⟩ := (complete S y).mp hy
-    exact ⟨m,rfl⟩
+    refine ⟨fun H => ?_,presents_at S hy⟩
+    obtain ⟨n,p,C,g,r,a,ok⟩ := has_row H.val
+    exact ⟨n,p,C,g,r,a,(geometric_iff_raw S ((complete S y).mp hy).1 H ..).mpr ok⟩
+
+theorem positive_iff (z : Candidate) :
+    (∃! y, run S y ∧ z = positive y.2) ↔ S.MU ∧ z = positive determinedLaw := by
+  constructor
+  · rintro ⟨y,⟨r,h⟩,_⟩
+    obtain ⟨m,rfl⟩ := (complete S y).mp r
+    exact ⟨m,h⟩
+  · rintro ⟨m,h⟩
+    exact ⟨(values,determinedLaw),⟨(complete S _).mpr ⟨m,rfl⟩,h⟩,
+      fun y hy => ((complete S y).mp hy.1).2⟩
 
 end
 end Physics.Comparison

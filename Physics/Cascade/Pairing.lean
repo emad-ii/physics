@@ -78,35 +78,46 @@ def Spectrum (S : M) : Prop :=
   let G := (skew S)ᴴ * skew S
   G.charpoly = X^51 * (X-1)^20 * (X-2)^10
 
-private theorem spectrum {S : M} (g : (L S)ᴴ * L S = 1+P) : Spectrum S := by
-  let A := extended S
-  let T := Aᴴ * A
-  let B := A * Aᴴ
-  have e : T = (1+P) ⊗ₖ I₅ := by
-    have x : T = (L S ⊗ₖ I₅)ᴴ * (L S ⊗ₖ I₅) := by
-      ext i j
-      rw [show T = Aᴴ*A by rfl, Matrix.mul_apply, Fintype.sum_sum_type]
-      simp [A,extended, Matrix.mul_apply]
-    rw [x,Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-      Matrix.conjTranspose_one,one_mul,g]
-  have c : (skew S)ᴴ * skew S = Matrix.fromBlocks T 0 0 Bᵀ := by
-    simp [skew,Matrix.fromBlocks_conjTranspose,Matrix.fromBlocks_multiply,
-      T,B,A, Matrix.transpose_mul]
+/-- The skew block construction duplicates each nonzero Gram eigenvalue.
+    The difference of the two dimensions contributes the extra zero roots. -/
+private theorem block_charpoly {I J : Type} [Fintype I] [Fintype J]
+    [DecidableEq I] [DecidableEq J] (A : Matrix J I ℂ) (le : Fintype.card I ≤ Fintype.card J) :
+    let K := Matrix.fromBlocks (0 : Matrix I I ℂ) (-Aᵀ) A (0 : Matrix J J ℂ)
+    (Kᴴ * K).charpoly =
+      X ^ (Fintype.card J - Fintype.card I) * ((Aᴴ * A).charpoly)^2 := by
+  let K := Matrix.fromBlocks (0 : Matrix I I ℂ) (-Aᵀ) A (0 : Matrix J J ℂ)
+  have c : Kᴴ * K = Matrix.fromBlocks (Aᴴ * A) 0 0 (A * Aᴴ)ᵀ := by
+    simp [K,Matrix.fromBlocks_conjTranspose,Matrix.fromBlocks_multiply,Matrix.transpose_mul]
     rfl
+  dsimp only
+  rw [c,Matrix.charpoly_fromBlocks_zero₁₂,Matrix.charpoly_transpose,
+    Matrix.charpoly_mul_comm_of_le A Aᴴ le]
+  ring
+
+private theorem extended_gram {S : M} (g : (L S)ᴴ * L S = 1+P) :
+    (extended S)ᴴ * extended S = (1+P) ⊗ₖ I₅ := by
+  have x : (extended S)ᴴ * extended S = (L S ⊗ₖ I₅)ᴴ * (L S ⊗ₖ I₅) := by
+    ext i j
+    rw [Matrix.mul_apply,Fintype.sum_sum_type]
+    simp [extended,Matrix.mul_apply]
+  rw [x,Matrix.conjTranspose_kronecker,← Matrix.mul_kronecker_mul,
+    Matrix.conjTranspose_one,one_mul,g]
+
+private theorem small_spectrum :
+    ((1+P) ⊗ₖ I₅).charpoly = (X-1)^10 * (X-2)^5 := by
+  rw [weights,← Matrix.diagonal_one,Matrix.diagonal_kronecker_diagonal,Matrix.charpoly_diagonal,
+    Fintype.prod_prod_type,Fin.prod_univ_three]
+  norm_num [map_ofNat]
+  exact (show ∀ u v : Polynomial ℂ, u^5*v^5*u^5=u^10*v^5 by intros; ring) _ _
+
+private theorem spectrum {S : M} (g : (L S)ᴴ * L S = 1+P) : Spectrum S := by
+  have q := block_charpoly (extended S) (by norm_num)
+  norm_num only [Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at q
   unfold Spectrum
   dsimp only
-  rw [c]
-  have h : T.charpoly = (X-1)^10 * (X-2)^5 := by
-    rw [e,weights,← Matrix.diagonal_one,Matrix.diagonal_kronecker_diagonal,Matrix.charpoly_diagonal,
-      Fintype.prod_prod_type, Fin.prod_univ_three]
-    norm_num [map_ofNat]
-    exact (show ∀ u v : Polynomial ℂ, u^5*v^5*u^5=u^10*v^5 by intros; ring) _ _
-  have q := Matrix.charpoly_mul_comm_of_le A Aᴴ (by norm_num)
-  norm_num only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] at q
-  rw [Matrix.charpoly_fromBlocks_zero₁₂,Matrix.charpoly_transpose]
-  exact Eq.trans (congrArg₂ (· * ·) h (q.trans (congrArg (X^51 * ·) h))) (by
-    exact (show ∀ u v w : Polynomial ℂ, u^10*v^5*(w^51*(u^10*v^5))=w^51*u^20*v^10 by
-      intros; ring) _ _ _)
+  rw [skew,q,extended_gram g,small_spectrum]
+  exact (show ∀ u v w : Polynomial ℂ, w^51*(u^10*v^5)^2 = w^51*u^20*v^10 by
+    intros;ring) _ _ _
 
 open scoped Matrix.Norms.Operator MatrixOrder in
 private theorem polar {S : M} (g : (L S)ᴴ * L S = 1+P)

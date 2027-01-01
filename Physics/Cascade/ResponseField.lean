@@ -156,7 +156,7 @@ def read (z : Pair) (f : Fin 8 → ℂ) : ℂ :=
     (star u*v+star v*u)*f 3 + (u+star u)*f 4/2 + I*(star u-u)*f 5/2 +
     (v+star v)*f 6/2 + I*(star v-v)*f 7/2
 
-private theorem evaluates (M : Five) (z : Pair) (h : unitPoint z) :
+theorem evaluates (M : Five) (z : Pair) (h : unitPoint z) :
     read z (source M).1 = (T z * M * (T z)ᴴ).trace ∧
     ∀ i, read z ((source M).2 i) = I * (clifford i * (T z * M * (T z)ᴴ)).trace := by
   simp only [unitPoint,Fin.sum_univ_two,Complex.star_def] at h
@@ -469,6 +469,17 @@ def sampled (z : Fin n → Pair) : Five →ₗ[ℂ] (Fin n → Fin 6 → ℂ) wh
 private theorem field_sub (M N : Five) (p : Fin 4) (i : Fin 6) :
     readout (M-N) p i = readout M p i - readout N p i :=
   congrFun (congrFun (map_sub (sampled sample) M N) p) i
+
+theorem source_injective : Function.Injective source := by
+  intro M N h
+  have tr : M.trace = N.trace := congrArg (fun q : Source => q.1 0) h
+  have eq : response M = response N := by rw [response,response,h]
+  apply sub_eq_zero.mp
+  apply reconstruct _ (by rw [Matrix.trace_sub,tr,sub_self])
+  intro p i
+  rw [field_sub]
+  unfold readout channels
+  rw [eq,sub_self]
 
 structure Facts : Prop where
   derivatives : Derivatives

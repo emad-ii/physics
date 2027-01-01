@@ -240,17 +240,24 @@ theorem existsSigning (d : ℕ) : anti (ordered (d+3)) := by
 
 def total (x : V) := ∑ w, fourth A x w
 
-theorem oneNumber (k : I) :
-    total A (theta (label k)) = total A (label k) ↔ anti A := by
+theorem weightedNumber (weight : W → ℝ) (pos : ∀ w, 0 < weight w) (k : I) :
+    (∑ w, weight w * fourth A (theta (label k)) w) =
+      (∑ w, weight w * fourth A (label k) w) ↔ anti A := by
   rw [← reflectionTest A k]
-  refine ⟨fun h => ?_,fun h => Finset.sum_congr rfl fun w _ => h w⟩
+  refine ⟨fun h => ?_,fun h => Finset.sum_congr rfl fun w _ => by rw [h w]⟩
   have nonneg (w) (_ : w ∈ Finset.univ) :
-      0 ≤ fourth A (theta (label k)) w - fourth A (label k) w := by
+      0 ≤ weight w * fourth A (theta (label k)) w - weight w * fourth A (label k) w := by
+    rw [← mul_sub]
+    apply mul_nonneg (pos w).le
     rw [axisValue,← theta_isometry,sub_nonneg,← diagonal A _ w,fourth]
     exact Finset.single_le_sum (fun i _ => sq_nonneg _) (Finset.mem_univ w)
   have t := (Finset.sum_eq_zero_iff_of_nonneg nonneg).mp
     (by rw [Finset.sum_sub_distrib];exact sub_eq_zero.mpr h)
-  exact fun w => sub_eq_zero.mp (t w (Finset.mem_univ _))
+  exact fun w => mul_left_cancel₀ (pos w).ne' (sub_eq_zero.mp (t w (Finset.mem_univ _)))
+
+theorem oneNumber (k : I) :
+    total A (theta (label k)) = total A (label k) ↔ anti A := by
+  simpa only [total,one_mul] using weightedNumber A (fun _ => 1) (fun _ => one_pos) k
 
 def repeats (z : V) (i : I) := total A (z - label i)
 def record (z : V) :=
@@ -342,13 +349,60 @@ def presents (p : Matrix I I ℝ × Matrix I I ℝ) : Prop :=
   (∀ i j w, p.1 i j = 1 - amp A (label i - label j) w w / 2) ∧
     ∃ c : ℝ, Complete (shifted A c) (fun x => p.2 *ᵥ x)
 
-theorem first (p : Matrix I I ℝ × Matrix I I ℝ) :
-    (∃ B : Lift (d+3), Exact (fun _ => True) record B ∧ presents B p) ↔
+def returns (B : Lift (d+3)) (z : V) (i : I) (w : W) := fourth B (z - label i) w
+
+variable {Y : Type}
+
+def recordWith (f : (I → W → ℝ) → Y) (B : Lift (d+3)) (z : V) :=
+  (fun i => amp B (z - label i) (fun _ => false) (fun _ => false), f (returns B z))
+
+def presentsWith (f : (I → W → ℝ) → Y) (B : Lift (d+3))
+    (p : Matrix I I ℝ × Matrix I I ℝ) : Prop :=
+  (∀ i j w, p.1 i j = 1 - amp B (label i - label j) w w / 2) ∧
+    ∃ c : ℝ, Complete (fun x : V => recordWith f B (fun j => x j + c)) (fun x => p.2 *ᵥ x)
+
+private theorem recordWith_eq (f : (I → W → ℝ) → Y) (B : Lift (d+3)) (z : V) :
+    recordWith f B z = (score z,f (returns B z)) :=
+  Prod.ext (Prod.mk.inj (record_eq B z)).1 rfl
+
+private theorem returns_eq (B : Lift (d+3)) (h : anti B) (z t : V) (e : score z = score t) :
+    returns B z = returns B t := by
+  funext i w
+  have hi := congrFun e i
+  rw [score_eq,score_eq] at hi
+  rw [returns,returns,(sharp B _ _).mpr (noLeak B h _ _),(sharp B _ _).mpr (noLeak B h _ _),hi]
+
+theorem exactWith_iff (f : (I → W → ℝ) → Y) (B : Lift (d+3)) :
+    Exact (fun _ => True) (recordWith f) B ↔
+      ∀ z t, score z = score t → f (returns B z) = f (returns B t) := by
+  have e : recordWith f = fun C z => (score z,f (returns C z)) :=
+    funext fun C => funext (recordWith_eq f C)
+  rw [e]
+  exact Comparison.extension score (fun C z => f (returns C z))
+    ⟨ordered (d+3),fun z t h => congrArg f (returns_eq _ (existsSigning d) z t h)⟩ B
+
+theorem allReturns (B : Lift (d+3)) :
+    Exact (fun _ => True) (recordWith id) B ↔ anti B := by
+  rw [exactWith_iff]
+  refine ⟨fun h => (reflectionTest B 0).mp fun w => ?_,fun h => returns_eq B h⟩
+  have eq := congrFun (congrFun (h _ _ (reflected 0 0)) 0) w
+  simpa only [id,returns,add_sub_cancel_right] using eq
+
+
+theorem weightedExact (weight : W → ℝ) (pos : ∀ w, 0 < weight w) :
+    Exact (fun _ => True) (recordWith (fun r i => ∑ w, weight w * r i w)) A ↔ anti A := by
+  rw [exactWith_iff]
+  refine ⟨fun h => (weightedNumber A weight pos 0).mp ?_,fun h z t e => ?_⟩
+  · simpa only [returns,add_sub_cancel_right] using congrFun (h _ _ (reflected 0 0)) 0
+  · rw [returns_eq A h z t e]
+
+theorem firstWith (f : (I → W → ℝ) → Y) (p : Matrix I I ℝ × Matrix I I ℝ) :
+    (∃ B : Lift (d+3), Exact (fun _ => True) (recordWith f) B ∧ presentsWith f B p) ↔
       InferenceOpening.matchesScores Finset.univ p := by
   change _ ↔ matchesTable p
   rw [(BinaryComparison.determination (d:=d)).2.2.2]
-  have same (B : Lift (d+3)) (ok : Exact (fun _ => True) record B) :
-      presents B p ↔ Compatibility.first p := by
+  have same (B : Lift (d+3)) (ok : Exact (fun _ => True) (recordWith f) B) :
+      presentsWith f B p ↔ Compatibility.first p := by
     have table (i j : I) (w : W) :
         1 - amp B (label i - label j) w w / 2 = Dynamics.Opening.reading i j := by
       rw [diagonal,Dynamics.Opening.reading_delta]
@@ -362,15 +416,17 @@ theorem first (p : Matrix I I ℝ × Matrix I I ℝ) :
             split <;> norm_num
         simp only [euclidean,term,Finset.sum_add_distrib,ite_eq_right e]
         norm_num
-    have fibre (c : ℝ) (y x : V) : shifted B c y = shifted B c x ↔
+    have fibre (c : ℝ) (y x : V) :
+        recordWith f B (fun j => y j + c) = recordWith f B (fun j => x j + c) ↔
         score (fun j => y j + c) = score (fun j => x j + c) := by
-      rw [shifted,shifted,record_eq,record_eq]
+      rw [recordWith_eq,recordWith_eq]
       exact ⟨fun e => (Prod.mk.inj e).1,fun e =>
-        Prod.ext e ((descends B).mpr ((exact_anti _).mp ok) _ _ e)⟩
-    have full (c : ℝ) : Complete (shifted B c) (fun x => p.2 *ᵥ x) ↔
+        Prod.ext e ((exactWith_iff f B).mp ok _ _ e)⟩
+    have full (c : ℝ) :
+        Complete (fun x : V => recordWith f B (fun j => x j + c)) (fun x => p.2 *ᵥ x) ↔
         Complete (fun x : V => score (fun j => x j + c)) (fun x => p.2 *ᵥ x) := by
       simp only [Complete,fibre]
-    simp only [presents,Compatibility.first,table,full,forall_const]
+    simp only [presentsWith,Compatibility.first,table,full,forall_const]
     apply and_congr_right'
     have eq : Complete profile (fun x => p.2 *ᵥ x) ↔
         Complete Compatibility.observe (fun x => p.2 *ᵥ x) := by
@@ -382,8 +438,14 @@ theorem first (p : Matrix I I ℝ × Matrix I I ℝ) :
       exact h
     · exact fun h => ⟨1/((d+3:ℕ):ℝ),h⟩
   refine ⟨fun ⟨B,h,t⟩ => (same B h).mp t,fun p => ?_⟩
-  obtain ⟨B,h,_⟩ := attained d
-  exact ⟨B,h,(same B h).mpr p⟩
+  have ok := (exactWith_iff f (ordered (d+3))).mpr
+    (fun z t h => congrArg f (returns_eq _ (existsSigning d) z t h))
+  exact ⟨_,ok,(same _ ok).mpr p⟩
+
+theorem first (p : Matrix I I ℝ × Matrix I I ℝ) :
+    (∃ B : Lift (d+3), Exact (fun _ => True) record B ∧ presents B p) ↔
+      InferenceOpening.matchesScores Finset.univ p :=
+  firstWith (fun r i => ∑ w, r i w) p
 
 end
 end Physics.ScoreComparison

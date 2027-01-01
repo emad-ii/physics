@@ -1167,23 +1167,31 @@ theorem has_row (H : ℝ) : ∃ n p C g r a, raw H n p C g r a := by
   exact ⟨5,ground,C,⟨-(H^2),standard,v⟩,Equilibrium.answer,resolved,
     (projected ..).mpr ⟨⟨rfl,rfl,hc,rfl,rfl,hv,rfl⟩,rfl⟩⟩
 
+theorem eq_of_coverage (T : Rows) (H : ℝ)
+    (u v : Equilibrium.Law × Profile)
+    (live : ∃ n p C g r a, T H n p C g r a)
+    (left : ∀ n p C g r a, T H n p C g r a ↔ u.1.covers n p C g r ∧ a = u.2)
+    (right : ∀ n p C g r a, T H n p C g r a ↔ v.1.covers n p C g r ∧ a = v.2) :
+    u = v := by
+  obtain ⟨n,p,C,⟨a,R,w⟩,r,t,ok⟩ := live
+  obtain ⟨⟨hn,hp,hc,ha,hR,hv,hr⟩,ht⟩ := (right ..).mp ok
+  obtain ⟨⟨hn',hp',hc',ha',hR',hv',hr'⟩,ht'⟩ := (left ..).mp ok
+  refine Prod.ext (Equilibrium.Law.ext (hn'.symm.trans hn) (hp'.symm.trans hp) ?_
+    (ha'.symm.trans ha) (hR'.symm.trans hR) ?_ (hr'.symm.trans hr)) (ht'.symm.trans ht)
+  · ext D
+    have e := (left n p D ⟨a,R,w⟩ r t).symm.trans (right ..)
+    exact ⟨fun d => (e.mp ⟨⟨hn',hp',d,ha',hR',hv',hr'⟩,ht'⟩).1.2.2.1,
+      fun d => (e.mpr ⟨⟨hn,hp,d,ha,hR,hv,hr⟩,ht⟩).1.2.2.1⟩
+  · ext b
+    have e := (left n p C ⟨a,R,b⟩ r t).symm.trans (right ..)
+    exact ⟨fun z => (e.mp ⟨⟨hn',hp',hc',ha',hR',z,hr'⟩,ht'⟩).1.2.2.2.2.2.1,
+      fun z => (e.mpr ⟨⟨hn,hp,hc,ha,hR,z,hr⟩,ht⟩).1.2.2.2.2.2.1⟩
+
 theorem raw_answer (z : AllScales) : z ∈ models raw ↔ z = determinedLaw := by
   constructor
   · rintro ⟨live, precise⟩
-    have eq (H : ℝ) : (z.1 H,z.2 H) = (atScale H,resolved) := by
-      obtain ⟨n,p,C,⟨a,R,v⟩,r,t,ok⟩ := live H
-      obtain ⟨⟨hn,hp,hc,ha,hR,hv,hr⟩,ht⟩ := (projected H ..).mp ok
-      obtain ⟨⟨hn',hp',hc',ha',hR',hv',hr'⟩,ht'⟩ := (precise H ..).mp ok
-      refine Prod.ext (Equilibrium.Law.ext (hn'.symm.trans hn) (hp'.symm.trans hp) ?_
-        (ha'.symm.trans ha) (hR'.symm.trans hR) ?_ (hr'.symm.trans hr)) (ht'.symm.trans ht)
-      · ext D
-        have e := (precise H n p D ⟨a,R,v⟩ r t).symm.trans (projected H ..)
-        exact ⟨fun d => (e.mp ⟨⟨hn',hp',d,ha',hR',hv',hr'⟩,ht'⟩).1.2.2.1,
-          fun d => (e.mpr ⟨⟨hn,hp,d,ha,hR,hv,hr⟩,ht⟩).1.2.2.1⟩
-      · ext w
-        have e := (precise H n p C ⟨a,R,w⟩ r t).symm.trans (projected H ..)
-        exact ⟨fun z => (e.mp ⟨⟨hn',hp',hc',ha',hR',z,hr'⟩,ht'⟩).1.2.2.2.2.2.1,
-          fun z => (e.mpr ⟨⟨hn,hp,hc,ha,hR,z,hr⟩,ht⟩).1.2.2.2.2.2.1⟩
+    have eq (H : ℝ) : (z.1 H,z.2 H) = (atScale H,resolved) :=
+      eq_of_coverage raw H _ _ (live H) (precise H) (projected H)
     exact Prod.ext (funext fun h => congrArg Prod.fst (eq h))
       (funext fun h => congrArg Prod.snd (eq h))
   rintro rfl

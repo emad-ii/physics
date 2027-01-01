@@ -203,5 +203,30 @@ theorem exact_spectrum (t : Seq) : Exact good read (moments t) ↔
     ∃ b s : ℝ, 0 < b ∧ 0 < s ∧ ∀ n, t n = b*(L n+s) := by
   rw [selection,inverse]
 
+theorem shiftCriterion (m : Seq) (g : good m) {k : ℕ} (hk : 2 < k) :
+    Exact good read m ↔ read m 2 = read m k := by
+  rw [exact_short]
+  refine ⟨fun h => (high h.2 le_rfl).trans (high h.2 hk.le).symm,fun e => ⟨g,fun n => ?_⟩⟩
+  rw [add_comm]
+  exact shiftZero e hk.ne n
+
+theorem twoModes (t : Seq) :
+    Exact good read (moments t) ↔
+      0 < t 0 ∧ t 0 < t 1 ∧ ∀ n, t n = t 0 + (t 1 - t 0) / 4 * L n := by
+  rw [exact_spectrum]
+  constructor
+  · rintro ⟨b,s,hb,hs,h⟩
+    have h0 : t 0 = b*s := by simpa [level] using h 0
+    have h1 : t 1 - t 0 = 4*b := by rw [h 1,h0,level]; push_cast; ring
+    refine ⟨h0.symm ▸ mul_pos hb hs,sub_pos.mp (h1.symm ▸ mul_pos (by norm_num) hb),fun n => ?_⟩
+    rw [h1,h0,h n]
+    ring
+  · rintro ⟨h0,h1,h⟩
+    let b := (t 1 - t 0) / 4
+    have hb : 0 < b := div_pos (sub_pos.mpr h1) (by norm_num)
+    refine ⟨b,t 0 / b,hb,div_pos h0 hb,fun n => ?_⟩
+    rw [mul_add,mul_div_cancel₀ _ hb.ne',add_comm]
+    exact h n
+
 end
 end Physics.RadialComparison

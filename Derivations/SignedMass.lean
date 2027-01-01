@@ -76,19 +76,30 @@ theorem polynomial {s : ℝ} {A : V} (g : Aᴴ * A = (s:ℂ) • (1:F)) :
       Matrix.fromBlocks_smul]
 
 open Polynomial (X C) in
+/-- A scalar Gram matrix determines the spectrum of the squared Hermitian block
+    for every pair of finite index types with at least as many rows as columns. -/
+private theorem block_square_charpoly {I J : Type} [Fintype I] [Fintype J]
+    [DecidableEq I] [DecidableEq J] {A : Matrix J I ℂ} {t : ℂ}
+    (g : Aᴴ * A = t • (1 : Matrix I I ℂ)) (le : Fintype.card I ≤ Fintype.card J) :
+    let B := Matrix.fromBlocks (0 : Matrix I I ℂ) Aᴴ A (0 : Matrix J J ℂ)
+    (B ^ 2).charpoly =
+      X ^ (Fintype.card J - Fintype.card I) * (X - C t) ^ (Fintype.card I * 2) := by
+  let B := Matrix.fromBlocks (0 : Matrix I I ℂ) Aᴴ A (0 : Matrix J J ℂ)
+  have e : B ^ 2 = Matrix.fromBlocks (Aᴴ * A) 0 0 (A * Aᴴ) := by
+    simp [B,pow_two,Matrix.fromBlocks_multiply]
+  have h : (Aᴴ * A).charpoly = (X - C t) ^ Fintype.card I := by
+    rw [g,← Matrix.diagonal_one,← Matrix.diagonal_smul,Matrix.charpoly_diagonal]
+    simp only [Pi.smul_apply,smul_eq_mul,mul_one,Finset.prod_const,Finset.card_univ]
+  dsimp only
+  rw [e,Matrix.charpoly_fromBlocks_zero₁₂,Matrix.charpoly_mul_comm_of_le A Aᴴ le,h,pow_mul]
+  ring
+
+open Polynomial (X C) in
 theorem spectrum {s : ℝ} {A : V} (g : Aᴴ * A = (s:ℂ) • (1:F)) :
     (block A ^ 2).charpoly = X^51 * (X - C (s:ℂ))^30 := by
-  have e : block A ^ 2 = Matrix.fromBlocks (Aᴴ * A) 0 0 (A * Aᴴ) := by
-    simp [block,pow_two,Matrix.fromBlocks_multiply]
-  have h : (Aᴴ * A).charpoly = (X - C (s:ℂ))^15 := by
-    rw [g,← Matrix.diagonal_one,← Matrix.diagonal_smul,Matrix.charpoly_diagonal]
-    simp only [Pi.smul_apply,smul_eq_mul,mul_one,Finset.prod_const,
-      Finset.card_univ,Fintype.card_prod,Fintype.card_fin]
-  have q := Matrix.charpoly_mul_comm_of_le A Aᴴ (by norm_num [Input,Pairing.Output])
-  norm_num only [Input,Pairing.Output,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at q
-  rw [e,Matrix.charpoly_fromBlocks_zero₁₂]
-  refine Eq.trans (congrArg₂ (· * ·) h (q.trans (congrArg (X^51 * ·) h))) ?_
-  exact (show ∀ u v : Polynomial ℂ, u^15*(v^51*u^15) = v^51*u^30 by intros; ring) _ _
+  have h := block_square_charpoly g (by norm_num [Input,Pairing.Output])
+  norm_num only [Input,Pairing.Output,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at h
+  exact h
 
 def vacuumPair : Cal × Cal := (⟨1,one_pos⟩,⟨2,by norm_num⟩)
 

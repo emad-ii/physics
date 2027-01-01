@@ -16,6 +16,7 @@ public import Derivations.Operators
 public import Derivations.SlotComparison
 public import Derivations.SplitMoments
 public import Derivations.StepSixMatter
+public import Derivations.ThermalCenter
 public import Derivations.ThermalGeometry
 public import Derivations.ThermalReconstruction
 
@@ -36,6 +37,12 @@ structure Derived (z : AllScales) : Prop where
   observers : ObserverResponse.Facts z
   curvature : CurvatureDynamics.Facts z
   dynamics : ∀ h, BeforeReading.Together z h
+  thermalGauge : ∀ h b, ThermalGauge.Recovery (z.2 h) b
+  chargeLattice : ∀ h b M, let C := ThermalGauge.correlation (z.2 h) b
+    ThermalGauge.TracelessInvariant C M ∧ ThermalGauge.IntegralSpectrum M ↔
+      ∃! k : ℤ, M = (k : ℂ) • ThermalGauge.chargeMatrix C
+  kernelCenter : ∀ h b X, ThermalGauge.PreservesKernel X ↔
+    ∃! M, ThermalGauge.Central (ThermalGauge.correlation (z.2 h) b) M ∧ X = ThermalGauge.extend M
   thermalClock : ∀ h (b : Temp) σ, HorizonFlow.FromTables ((z.2 h).family b) σ ↔
     σ = HorizonFlow.scaled (z.2 h).flow b.val
   common : ∀ H, CrossChecks.Joint z H
@@ -106,6 +113,9 @@ theorem derivedFromRun {L : Type u} {G : Type v} {S : Consequence L G}
   let d := determination.{u,v}
   refine ⟨c,FibreDynamics.fromRun r,FrameMeeting.fromRun r,ObserverResponse.together r,
     CurvatureDynamics.together r c.geometry,BeforeReading.fromRun r,
+    ThermalGauge.fromSolution ((Comparison.run_iff S y).mpr r),
+    ThermalGauge.latticeFromSolution ((Comparison.run_iff S y).mpr r),
+    ThermalGauge.centerFromSolution ((Comparison.run_iff S y).mpr r),
     fun h b _ => HorizonFlow.unique_extension r h b,
     CrossChecks.fromRun r,NullData.complete d.eightCurrent,
     MatterDuality.same_source d.eightCurrent,MatterDuality.retained r,

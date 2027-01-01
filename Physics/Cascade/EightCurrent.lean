@@ -192,24 +192,27 @@ private theorem read_zero (f : Radiation.Band)
   funext i
   fin_cases i <;> assumption
 
-private theorem visible_zero (r : Radiation.Facts) (inv : Radiation.Inverse.Facts)
-    (M : Five) (h : ∀ z, unitPoint z → Gauge.T z * M * (Gauge.T z)ᴴ = 0) : M = 0 := by
+private def FaithfulFive : Prop :=
+  ∀ M : Five, (∀ z, unitPoint z → Gauge.T z * M * (Gauge.T z)ᴴ = 0) → M = 0
+
+private theorem visible_zero
+    (readings : ∀ M z, unitPoint z → Radiation.read z (Radiation.source M).1 = MaxCurrent.density M z ∧
+      ∀ i, Radiation.read z ((Radiation.source M).2 i) = MaxCurrent.flux M z i)
+    (inj : Function.Injective Radiation.source) : FaithfulFive := by
+  intro M h
   have zero (N : Five) (n : ∀ z, unitPoint z → Gauge.T z * N * (Gauge.T z)ᴴ = 0) :
       Radiation.source N = 0 := by
     apply Prod.ext
     · apply read_zero
       intro z hz
-      rw [(r.evaluation N z hz).1,MaxCurrent.density,MaxCurrent.lifted,n z hz]
+      rw [(readings N z hz).1,MaxCurrent.density,MaxCurrent.lifted,n z hz]
       simp
     · funext i
       apply read_zero
       intro z hz
-      rw [(r.evaluation N z hz).2 i,MaxCurrent.flux,MaxCurrent.lifted,n z hz]
+      rw [(readings N z hz).2 i,MaxCurrent.flux,MaxCurrent.lifted,n z hz]
       simp
-  apply inv.bijection.1
-  let f := fun q : Radiation.Source => (q.1 0,Radiation.Inverse.lightField q)
-  change f (Radiation.source M) = f (Radiation.source 0)
-  rw [zero M h,zero 0 (by intros; simp)]
+  exact inj ((zero M h).trans (zero 0 (by intros; simp)).symm)
 
 private theorem isolated (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 : ℂ)
     (_h0 : x1 + x10 - x11 + x2 = 0)
@@ -281,11 +284,11 @@ private theorem mixed (X : Matrix (Fin 5) (Fin 3) ℂ)
   fin_cases i <;> fin_cases j <;> simp only [Matrix.zero_apply] <;> grind only
 
 
-private theorem assemble_zero (r : Radiation.Facts) (inv : Radiation.Inverse.Facts)
+private theorem assemble_zero (faithful : FaithfulFive)
     (x : Blocks) (h : Invisible (assemble x)) : x = 0 := by
   have v := vanish x h
   apply Prod.ext
-  · exact visible_zero r inv x.1 (fun z u => (v z u).1)
+  · exact faithful x.1 (fun z u => (v z u).1)
   apply Prod.ext
   · exact mixed x.2.1 (fun z u => (v z u).2.1)
   · have e : x.2.2ᴴ = 0 := by
@@ -298,7 +301,7 @@ private theorem assemble_zero (r : Radiation.Facts) (inv : Radiation.Inverse.Fac
 private theorem injectiveK : Function.Injective K :=
   fun A B e => (spare_K A).symm.trans ((congrArg spare e).trans (spare_K B))
 
-private theorem reduction (r : Radiation.Facts) (inv : Radiation.Inverse.Facts) : Kernel := by
+private theorem reduction (faithful : FaithfulFive) : Kernel := by
   refine ⟨?_,spare_K,trace_K,spare_assemble,trace_assemble,blocks_assemble,
     Function.LeftInverse.injective blocks_assemble,assemble_blocks⟩
   intro M
@@ -310,7 +313,7 @@ private theorem reduction (r : Radiation.Facts) (inv : Radiation.Inverse.Facts) 
       rw [observe,Matrix.mul_sub,Matrix.sub_mul]
       exact sub_eq_zero.mpr ((h t ht z hz).trans (invisible _ t ht z hz).symm)
     have e := assemble_blocks M
-    rw [assemble_zero r inv (normalize M) u,map_zero] at e
+    rw [assemble_zero faithful (normalize M) u,map_zero] at e
     exact ⟨_,sub_eq_zero.mp e.symm,fun D d => injectiveK (d.symm.trans (sub_eq_zero.mp e.symm))⟩
   · rintro ⟨D,rfl,-⟩
     exact invisible D
@@ -430,6 +433,10 @@ private theorem actual (a : Affine.Facts) (M : Eight) : silent M ↔ Invisible M
     exact h _ (by rw [Complex.star_def,Complex.mul_conj,Complex.normSq_eq_norm_sq,
       Complex.norm_exp_ofReal_mul_I,one_pow,Complex.ofReal_one]) _ (a.unit x)
 
+theorem silent_iff (M : Eight) : silent M ↔ ∃! D, M = K D :=
+  (actual Affine.facts M).trans
+    ((reduction (visible_zero Radiation.evaluates Radiation.source_injective)).kernel M)
+
 structure Facts : Prop where
   reduction : Kernel
   gram : ∀ r : ℂ, r * star r = 1 → ∀ z, unitPoint z → T r z * (T r z)ᴴ = (4:ℂ) • (1:Two)
@@ -443,7 +450,8 @@ structure Facts : Prop where
 
 theorem facts (a : Affine.Facts) (r : Radiation.Facts) (inv : Radiation.Inverse.Facts) :
     Facts :=
-  let k := reduction r inv
+  let f := fun q : Radiation.Source => (q.1 0,Radiation.Inverse.lightField q)
+  let k := reduction (visible_zero r.evaluation (fun _ _ e => inv.bijection.1 (congrArg f e)))
   ⟨k,gram,lowFormula,injectiveK,rank k,eigen a,wave_eq a,actual a⟩
 
 end

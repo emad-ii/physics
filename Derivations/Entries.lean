@@ -17,7 +17,7 @@ abbrev Pair := (ℝ → Trial) × AllScales
 def found : Pair := (values,determinedLaw)
 
 theorem six (y : Pair) : run S y ↔ S.MU ∧ y = found :=
-  (Physics.determination.entailment S).complete y
+  Entailment.chain S y
 
 theorem seventh (P : Pair → Prop) : (∀ y, run S y ∧ P y ↔ run S y) ∨ ∀ y, ¬(run S y ∧ P y) := by
   simp only [six]
@@ -87,24 +87,28 @@ theorem free {J : Set Node} {i : Node} (out : i ∉ J) (m : S.MU ∨ i = .words 
       | exact base c .planes
   · cases i <;> exact ⟨rfl,((builds_iff h (atScale h,resolved)).mpr rfl).2⟩
 
-theorem differ (i : Node) (z : Pair) :
-    ∃ c, other S i c ≠ z ∧ ((other S i c).2 = z.2 → i = .words) := by
-  by_contra! n
-  have k c : (other S i c).2 = z.2 := (em (other S i c = z)).elim (congrArg Prod.snd) fun e => (n c e).1
-  have eq {X} (r : Equilibrium.Law → X) :=
-    congrArg (fun z : AllScales => r (z.1 0)) ((k 0).trans (k 1).symm)
+theorem distinguishAt (i : Node) (h : ℝ)
+    (e : (other S i 0).2.1 h = (other S i 1).2.1 h) : i = .words := by
+  have eq {X} (r : Equilibrium.Law → X) := congrArg r e
   cases i with
-  | words =>
-    have f c : other S .words c = z := by_contra fun e => (n c e).2 rfl
-    exact absurd (congrArg (fun y : Pair => ((y.1 0 .words : Words) 0).card) ((f 0).trans (f 1).symm))
-      (show Finset.card ({_f | (0:ℝ) = 0 → 3 ≤ 0} : Finset (Fin 0 → Bool)) ≠
-        Finset.card ({_f | (1:ℝ) = 0 → 3 ≤ 0} : Finset (Fin 0 → Bool)) by simp)
+  | words => rfl
   | scores | index =>
     exact absurd (eq (·.pair.1 0 0)) (show ((0:ℝ) • (1:Mat)) 0 0 ≠ ((1:ℝ) • (1:Mat)) 0 0 by simp)
   | fields => exact absurd (eq (·.coefficient)) (show -(0:ℝ)^2 ≠ -1^2 by norm_num)
   | operators =>
-    exact two.2.2 (((Set.ext_iff.mp (eq (·.scalars)) _).mpr ⟨two.2.1,fun k => absurd k one_ne_zero⟩).2 rfl)
-  | planes => exact zero_ne_one (eq (·.coefficient))
+    exact False.elim <| two.2.2 (((Set.ext_iff.mp (eq (·.scalars)) _).mpr ⟨two.2.1,fun k => absurd k one_ne_zero⟩).2 rfl)
+  | planes => exact False.elim <| zero_ne_one (eq (·.coefficient))
+
+theorem differ (i : Node) (z : Pair) :
+    ∃ c, other S i c ≠ z ∧ ((other S i c).2 = z.2 → i = .words) := by
+  by_contra! n
+  have k c : (other S i c).2 = z.2 := (em (other S i c = z)).elim (congrArg Prod.snd) fun e => (n c e).1
+  have first := distinguishAt S i 0 (congrArg (fun z : AllScales => z.1 0) ((k 0).trans (k 1).symm))
+  subst i
+  have f c : other S .words c = z := by_contra fun e => (n c e).2 rfl
+  exact absurd (congrArg (fun y : Pair => ((y.1 0 .words : Words) 0).card) ((f 0).trans (f 1).symm))
+    (show Finset.card ({_f | (0:ℝ) = 0 → 3 ≤ 0} : Finset (Fin 0 → Bool)) ≠
+      Finset.card ({_f | (1:ℝ) = 0 → 3 ≤ 0} : Finset (Fin 0 → Bool)) by simp)
 
 theorem needed (m : S.MU) (i : Node) : ∃ y, Holds S {i}ᶜ y ∧ (¬∀ h, step (source S) h i (y.1 h)) ∧
     (y.2 = determinedLaw ↔ i = .words) := by
