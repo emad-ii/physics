@@ -9,8 +9,6 @@ public import Cascade
 open Physics Single Equilibrium.Heat Foundation.Root
 universe u v
 
--- Exactness recovers the full common information, even for observables
--- with codomain different from that of the readers.
 section
 open Physics.Comparison
 variable {R X Y Z : Type*} {A : R → Prop} {read : R → X → Y} {r s : R}
@@ -392,7 +390,18 @@ run_cmd do
     throwError "Unexpected determination axioms {axioms}"
   IO.println s!"Determination axioms {axioms}"
 
-  for n in #[`Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw,
+  for n in #[`Physics.SoundDistinction.whole, `Physics.SoundDistinction.four, `Physics.SoundDistinction.time,
+    `Physics.SoundDistinction.operator_iff, `Physics.Mutual.product, `Physics.MetricCore.upToSign,
+    `Physics.SingleReading.offsets, `Physics.SingleReading.zero_iff, `Physics.SingleReading.rigid,
+    `Physics.Mutual.unique_candidate, `Physics.Mutual.inference, `Physics.OwnPlanes.lock,
+    `Physics.OwnPlanes.uniform_iff, `Physics.OwnPlanes.direction, `Physics.Temperature.factorized,
+    `Physics.Temperature.calibrated, `Physics.Direct.complete, `Physics.Direct.inference,
+    `Physics.Direct.temperature, `Physics.Direct.no_finite, `Physics.OwnPlanes.change_iff,
+    `Physics.Direct.row_iff, `Physics.Direct.row_report, `Physics.Direct.models,
+    `Physics.Direct.oneLaw, `Physics.Direct.challenge,
+    `Physics.ThermalClosure.classification, `Physics.OwnPlanes.repeated, `Physics.Recovery.complete,
+    `Physics.Recovery.original, `Physics.Recovery.returned, `Physics.Recovery.consequences,
+    `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw,
     `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
     `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff, `Physics.Uniform.anyTwo,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,

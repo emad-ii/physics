@@ -12,16 +12,13 @@ public import Physics.Cascade.FreeFall
 public import Physics.Cascade.Kernel
 public import Physics.Cascade.Opening
 public import Physics.Cascade.Transfer
-public import Physics.Cascade.ResponseField
-public import Physics.Cascade.SignedAction
 public import Physics.Cascade.VacuumReading
 
 @[expose] public section
 
 namespace Physics
 noncomputable section
-open Single
-open Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
+open Single Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
 
 structure Determination (s : Source) (T : Rows) : Prop where
   step : ∀ h, Local s h
@@ -74,7 +71,6 @@ private theorem closed : Determination allWords raw where
     apply ne
     refine (Physics.raw_answer z).mp ⟨Physics.has_row, fun h n p C g r a => ?_⟩
     exact Classical.byContradiction fun b => no ⟨h, n, p, C, g, r, a, b⟩
-
 
 open Foundation.Root
 universe u v
@@ -247,7 +243,6 @@ private theorem oriented (H : ℝ) (t : strip) (w : ℝ) :
     rw [← sq_abs w,e]
     exact norm h 1
 
-
 structure Intrinsic (h : ℝ) : Prop where
   displacements : LinearIndependent ℝ (Adjoint.gen h) ↔ h ≠ 0
   score : ∀ a, Adjoint.represents h a → (7/3 < Tree.reading a ↔ h ≠ 0)
@@ -311,8 +306,7 @@ private theorem physical_iff (H n p C g r a) :
     ← Physics.nearby_solution H ⟨1,one_pos⟩]
   rfl
 
-private theorem admissible (H : ℝ) :
-    (∃ n p C g r a, geometric S H n p C g r a) ↔ S.MU ∧ H ≠ 0 := by
+private theorem admissible (H : ℝ) : (∃ n p C g r a, geometric S H n p C g r a) ↔ S.MU ∧ H ≠ 0 := by
   constructor
   · rintro ⟨n,p,C,g,r,a,u⟩
     have e := (physical_iff S H n p C g r a).mp u
@@ -326,8 +320,7 @@ theorem row (m : S.MU) (h : Cal) (n p C g r a) : geometric S h.val n p C g r a �
   rw [physical_iff S,and_iff_right h.property.ne',rows,cube_eq S m]
   exact Physics.projected ..
 
-theorem exact_answer (z : Candidate) :
-    z ∈ physicalModels S ↔ S.MU ∧ z = fixedLaw := by
+theorem exact_answer (z : Candidate) : z ∈ physicalModels S ↔ S.MU ∧ z = fixedLaw := by
   constructor
   · rintro ⟨live,precise⟩
     have m := ((admissible S _).mp (live ⟨1,one_pos⟩)).1
@@ -536,7 +529,6 @@ theorem chain (y : (ℝ → Trial) × AllScales) :
   · rintro ⟨m,rfl⟩
     rw [source_eq S m]
     exact ⟨(Physics.sequence_iff _).mpr rfl,fun h => (Physics.builds_iff h _).mpr rfl⟩
-
 
 def Independent (T : Rows) : Prop :=
   ∀ h n p C g r a n' p' C' g' r' a', T h n p C g r a → T h n' p' C' g' r' a' →

@@ -191,4 +191,3 @@ theorem flow_unique (α β : Flow) (hm : ∀ t k, α t (algebraMode k) = β t (a
 end
 end Single
 end
-
