@@ -2,12 +2,10 @@ module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.LinearAlgebra.Dimension.RankNullity
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Module
@@ -46,16 +44,6 @@ theorem radial_connected {C : Set E} {r : ℝ} (hr : 0 < r) (hz : (0:E) ∉ C)
   rw [← image_eq]
   exact hC.image f cont
 
-theorem sphere_complement_connected {K : Submodule ℝ E}
-    (codim : 1 < Module.rank ℝ (E ⧸ K)) {r : ℝ} (hr : 0 < r) :
-    IsConnected (sphere (0:E) r ∩ (K : Set E)ᶜ) := by
-  apply radial_connected hr
-  · simp
-  · intro a ha x hxa h
-    apply hxa
-    change x ∈ K
-    simpa [smul_smul, inv_mul_cancel₀ ha.ne'] using K.smul_mem a⁻¹ h
-  · exact isConnected_compl_of_one_lt_codim codim
 end Radial
 
 def components {E : Type*} [TopologicalSpace E] (S : Set E) : Set (Set E) :=
@@ -139,82 +127,10 @@ theorem hyperplane_separates_sphere (L : E →L[ℝ] ℝ) (surj : Function.Surje
       exact ⟨x, by simp [hx]⟩
     simpa [W] using positive_half_sphere (-L) negsurj hr
 
-omit [NormedSpace ℝ E] in
-private theorem no_two_of_preconnected {S : Set E} (conn : IsPreconnected S) :
-    ¬ twoComponents S := by
-  rintro ⟨a,b,ne,he⟩
-  have hall : components S ⊆ {S} := by
-    rintro A ⟨x, hx, rfl⟩
-    simpa using conn.connectedComponentIn hx
-  have ha : a ∈ components S := by simp [he]
-  have hb : b ∈ components S := by simp [he]
-  exact ne ((mem_singleton_iff.mp (hall ha)).trans (mem_singleton_iff.mp (hall hb)).symm)
-
-theorem two_components_iff_codim_one [FiniteDimensional ℝ E] (K : Submodule ℝ E)
-    {r : ℝ} (hr : 0 < r) :
-    twoComponents (sphere (0:E) r ∩ (K : Set E)ᶜ) ↔ Module.finrank ℝ (E ⧸ K) = 1 := by
-  constructor
-  · intro h
-    by_contra hn
-    rcases Nat.eq_zero_or_pos (Module.finrank ℝ (E ⧸ K)) with hzero | hpos
-    · have := (Module.finrank_eq_zero_iff_of_free ℝ (E ⧸ K)).mp hzero
-      have ht : (K : Set E)ᶜ = ∅ := by
-        apply Set.eq_empty_iff_forall_notMem.mpr
-        intro x hx
-        exact hx ((Submodule.Quotient.mk_eq_zero (p := K)).mp (Subsingleton.elim _ _))
-      rw [ht, inter_empty] at h
-      exact no_two_of_preconnected isPreconnected_empty h
-    · have hdim : 1 < Module.finrank ℝ (E ⧸ K) := by omega
-      have hrank : 1 < Module.rank ℝ (E ⧸ K) := by
-        rw [← Module.finrank_eq_rank]
-        exact_mod_cast hdim
-      exact no_two_of_preconnected (sphere_complement_connected hrank hr).2 h
-  · intro h
-    obtain ⟨e⟩ := Module.nonempty_linearEquiv_of_finrank_eq_one h
-    let F : E →ₗ[ℝ] ℝ := e.symm.toLinearMap.comp K.mkQ
-    let L : E →L[ℝ] ℝ := ⟨F, F.continuous_of_finiteDimensional⟩
-    have surj : Function.Surjective L := e.symm.surjective.comp K.mkQ_surjective
-    have ker : LinearMap.ker L.toLinearMap = K := by
-      ext x
-      change e.symm (K.mkQ x) = 0 ↔ x ∈ K
-      rw [← e.symm.map_zero, e.symm.injective.eq_iff, Submodule.mkQ_apply,
-        Submodule.Quotient.mk_eq_zero]
-    rw [← ker]
-    exact hyperplane_separates_sphere L surj hr
-
-def negative (T : E →ₗ[ℝ] E) := LinearMap.ker (T + LinearMap.id)
 def fixed (T : E →ₗ[ℝ] E) := LinearMap.ker (T - LinearMap.id)
-
-theorem mem_negative (T : E →ₗ[ℝ] E) (x : E) :
-    x ∈ negative T ↔ T x = -x := add_eq_zero_iff_eq_neg
 
 theorem mem_fixed (T : E →ₗ[ℝ] E) (x : E) :
     x ∈ fixed T ↔ T x = x := sub_eq_zero
-
-theorem negative_is_range {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : E →ₗ[ℝ] E) (h : Function.Involutive T) :
-    LinearMap.range (T - LinearMap.id) = LinearMap.ker (T + LinearMap.id) := by
-  ext x
-  change (∃ y, T y - y = x) ↔ T x + x = 0
-  constructor
-  · rintro ⟨y, rfl⟩
-    rw [map_sub, h y]
-    abel
-  · intro hx
-    have he := add_eq_zero_iff_eq_neg.mp hx
-    refine ⟨(-1/2 : ℝ) • x, ?_⟩
-    rw [map_smul, he]
-    module
-
-theorem separating_iff_negative_one [FiniteDimensional ℝ E]
-    (T : E →ₗ[ℝ] E) (invol : Function.Involutive T) {r : ℝ} (hr : 0 < r) :
-    twoComponents (sphere (0:E) r ∩ (fixed T : Set E)ᶜ) ↔
-      Module.finrank ℝ (negative T) = 1 := by
-  rw [two_components_iff_codim_one _ hr]
-  have h := (T - LinearMap.id).quotKerEquivRange.finrank_eq
-  rw [negative_is_range T invol] at h
-  change Module.finrank ℝ (E ⧸ fixed T) = Module.finrank ℝ (negative T) at h
-  rw [h]
 
 end Hyperplane
 end FieldTheory.Foundation
@@ -228,31 +144,6 @@ open scoped BigOperators Matrix
 def MU {S : Type*} (valid : S → Prop) (entails : S → S → Prop) : Prop :=
   ∃ p q, valid p ∧ entails p q
 
-section Carrier
-variable {n : ℕ}
-
-theorem gram_identity (M : Matrix (Fin n) (Fin n) ℝ) :
-    (∀ i, 0 < M i i) ∧ (∀ i j, (M i j)^2 = if i = j then 1 else 0) ↔ M = 1 := by
-  constructor
-  · rintro ⟨positive, square⟩
-    ext i j
-    by_cases h : i = j
-    · subst j
-      simp
-      have hs := square i i
-      simp at hs
-      rcases hs with hs | hs
-      · exact hs
-      · linarith [positive i]
-    · simp [h]
-      have hs := square i j
-      simpa [h] using hs
-  · rintro rfl
-    simp only [Matrix.one_apply, ↓reduceIte, zero_lt_one, implies_true, true_and]
-    intro i j
-    split <;> norm_num
-end Carrier
-
 section Reflection
 variable {m : ℕ}
 local notation "I" => Fin (m+3)
@@ -260,28 +151,6 @@ local notation "V" => (I → ℝ)
 
 noncomputable def mean (x : V) : ℝ := (∑ j, x j) / (m+3 : ℕ)
 noncomputable def theta (x : V) : V := fun i => x i - 2 * mean x
-
-def PermInvariant (M : Matrix I I ℝ) : Prop :=
-  ∀ (p : Equiv.Perm I) i j, M (p i) (p j) = M i j
-
-theorem uniform_entries (M : Matrix I I ℝ) (h : PermInvariant M) :
-    ∃ a b : ℝ, ∀ i j, M i j = if i = j then a else b := by
-  refine ⟨M 0 0, M 0 1, ?_⟩
-  intro i j
-  by_cases e : i = j
-  · subst j
-    simpa using (h (Equiv.swap 0 i) 0 0)
-  · let p : Equiv.Perm I := Equiv.swap 0 i
-    have hi : p 0 = i := Equiv.swap_apply_left 0 i
-    have hj : p 1 ≠ i := by
-      rw [← hi, ne_eq, p.injective.eq_iff]
-      intro hzero
-      have hv : (1:ℕ) = 0 := congrArg Fin.val hzero
-      omega
-    let r : Equiv.Perm I := Equiv.swap (p 1) j
-    have r0 : r i = i := Equiv.swap_apply_of_ne_of_ne (Ne.symm hj) e
-    have r1 : r (p 1) = j := Equiv.swap_apply_left _ _
-    simpa [Equiv.trans_apply, hi, r0, r1, e] using (h (p.trans r) 0 1)
 
 theorem uniform_action (M : Matrix I I ℝ) {a b : ℝ}
     (h : ∀ i j, M i j = if i = j then a else b) (x : V) (i : I) :
@@ -293,99 +162,6 @@ theorem uniform_action (M : Matrix I I ℝ) {a b : ℝ}
       intro j _
       split_ifs <;> ring
     _ = _ := by simp [Finset.sum_add_distrib, Finset.mul_sum]
-
-def oneline (T : V → V) : Prop :=
-  (∃ x : V, x ≠ 0 ∧ T x = -x) ∧
-  ∀ u v : V, u ≠ 0 → T u = -u → T v = -v → ∃ r : ℝ, ∀ i, v i = r * u i
-
-theorem unique_counting_reflection (M : Matrix I I ℝ) (perm : PermInvariant M)
-    (invol : Function.Involutive fun x => M *ᵥ x)
-    (negline : oneline fun x => M *ᵥ x) :
-    ∀ x, M *ᵥ x = theta x := by
-  obtain ⟨a, b, h⟩ := uniform_entries M perm
-  let d := a-b
-  let s := d + b * (m+3 : ℕ)
-  have hs : (0:ℝ) < (m+3 : ℕ) := by positivity
-  have hzero (x : V) (hx : ∑ j, x j = 0) (i : I) :
-      (M *ᵥ x) i = d * x i := by rw [uniform_action M h, hx, mul_zero, add_zero]
-  let u : V := fun i => (if i = 0 then 1 else 0) - (if i = 1 then 1 else 0)
-  let v : V := fun i => (if i = 0 then 1 else 0) - (if i = 2 then 1 else 0)
-  have hu : ∑ i, u i = 0 := by simp [u, Finset.sum_sub_distrib]
-  have hv : ∑ i, v i = 0 := by simp [v, Finset.sum_sub_distrib]
-  have h01 : (0 : I) ≠ 1 := fun h => by
-    have : (0:ℕ) = 1 := congrArg Fin.val h
-    omega
-  have h02 : (0 : I) ≠ 2 := fun h => by
-    have : (0:ℕ) = 2 := congrArg Fin.val h
-    omega
-  have h12 : (1 : I) ≠ 2 := fun h => by
-    have : (1:ℕ) = 2 := congrArg Fin.val h
-    omega
-  have hu0 : u 0 = 1 := by simp [u, h01]
-  have hu2 : u 2 = 0 := by simp [u, Ne.symm h02, Ne.symm h12]
-  have hv2 : v 2 = -1 := by simp [v, Ne.symm h02]
-  have sumMu : ∑ j, (M *ᵥ u) j = 0 := by
-    simp [hzero u hu, ← Finset.mul_sum, hu]
-  have hd2 : d*d = 1 := by
-    have hh := congrFun (invol u) (0:I)
-    change (M *ᵥ (M *ᵥ u)) 0 = u 0 at hh
-    simpa [hzero _ sumMu, hzero u hu, hu0] using hh
-  have hd : d = 1 := by
-    by_contra hn
-    have hneg : d = -1 := by
-      have hh := (mul_eq_zero.mp (show (d-1)*(d+1)=0 by nlinarith [hd2])).resolve_left (sub_ne_zero.mpr hn)
-      linarith
-    have un : M *ᵥ u = -u := by ext i; simp [hzero u hu, hneg]
-    have vn : M *ᵥ v = -v := by ext i; simp [hzero v hv, hneg]
-    have une : u ≠ 0 := by
-      intro he
-      have hh := congrFun he (0:I)
-      simp [hu0] at hh
-    obtain ⟨r, hr⟩ := negline.2 u v une un vn
-    have hh := hr 2
-    rw [hu2, hv2, mul_zero] at hh
-    norm_num at hh
-  have constAct (r : ℝ) (i : I) : (M *ᵥ (fun _ => r)) i = s*r := by
-    rw [uniform_action M h]
-    simp [s, d, Finset.sum_const]
-    ring
-  have hs2 : s*s = 1 := by
-    have hc : (M *ᵥ (fun _ => 1)) = fun _ => s := funext fun i => by simp [constAct]
-    have hh := congrFun (invol (fun _ => 1)) (0:I)
-    change (M *ᵥ (M *ᵥ (fun _ => 1))) 0 = 1 at hh
-    rw [hc, constAct] at hh
-    exact hh
-  have hsn : s ≠ 1 := by
-    intro he
-    have hb : b = 0 := by
-      have hh := show s = d + b * (m+3 : ℕ) from rfl
-      rw [he, hd] at hh
-      rcases mul_eq_zero.mp (show b * (m+3 : ℕ) = 0 by linarith) with hb | hb
-      · exact hb
-      · exact (ne_of_gt hs hb).elim
-    obtain ⟨x, hn, hx⟩ := negline.1
-    apply hn
-    ext i
-    have hi := congrFun hx i
-    change (M *ᵥ x) i = -x i at hi
-    rw [uniform_action M h, show a-b=d by rfl, hd, hb] at hi
-    change x i = 0
-    simp at hi
-    linarith
-  have hsm : s = -1 := by
-    have hh : (s-1)*(s+1)=0 := by nlinarith [hs2]
-    have he := (mul_eq_zero.mp hh).resolve_left (sub_ne_zero.mpr hsn)
-    linarith
-  intro x
-  ext i
-  rw [uniform_action M h, show a-b=d by rfl, hd, one_mul, theta, mean]
-  have hb : b * (m+3 : ℕ) = -2 := by
-    have hh := show s = d + b * (m+3 : ℕ) from rfl
-    rw [hsm, hd] at hh
-    linarith
-  have hb' : b = -2 / (m+3 : ℕ) := (eq_div_iff (ne_of_gt hs)).mpr hb
-  rw [hb']
-  ring
 
 theorem mean_theta (x : V) : mean (theta x) = -mean x := by
   have hn : (0:ℝ) < (m+3 : ℕ) := by positivity
@@ -422,59 +198,6 @@ noncomputable def euclideanAction (M : Matrix I I ℝ) :
   (EuclideanSpace.equiv (𝕜 := ℝ) (ι := I)).symm.toLinearEquiv.toLinearMap.comp
     (M.mulVecLin.comp (EuclideanSpace.equiv (𝕜 := ℝ) (ι := I)).toLinearEquiv.toLinearMap)
 
-theorem separating_counting_reflection (M : Matrix I I ℝ) (perm : PermInvariant M)
-    (invol : Function.Involutive (euclideanAction M)) {r : ℝ} (hr : 0 < r)
-    (h : twoComponents (Metric.sphere (0 : EuclideanSpace ℝ I) r ∩
-      (fixed (euclideanAction M) : Set (EuclideanSpace ℝ I))ᶜ)) :
-    ∀ x, M *ᵥ x = theta x := by
-  let e : EuclideanSpace ℝ I ≃L[ℝ] V := EuclideanSpace.equiv I ℝ
-  let T := euclideanAction M
-  have Tcoord (x : V) : T (e.symm x) = e.symm (M *ᵥ x) := by
-    change e.symm (M *ᵥ e (e.symm x)) = e.symm (M *ᵥ x)
-    rw [e.apply_symm_apply]
-  have matrix_invol : Function.Involutive fun x => M *ᵥ x := by
-    intro x
-    apply e.symm.injective
-    change e.symm (M *ᵥ (M *ᵥ x)) = e.symm x
-    rw [← Tcoord, ← Tcoord]
-    exact invol (e.symm x)
-  have hn (x : V) : M *ᵥ x = -x ↔ e.symm x ∈ negative T := by
-    rw [mem_negative, Tcoord, ← map_neg, e.symm.injective.eq_iff]
-  obtain ⟨basis⟩ := Module.nonempty_linearEquiv_of_finrank_eq_one
-    ((separating_iff_negative_one T invol hr).mp h)
-  have b0 : (basis 1 : EuclideanSpace ℝ I) ≠ 0 := by
-    have hh : basis 1 ≠ 0 := by simp
-    exact fun h => hh (Subtype.ext h)
-  have col (x : negative T) :
-      (x : EuclideanSpace ℝ I) = (basis.symm x) • (basis 1 : EuclideanSpace ℝ I) := by
-    have h := basis.map_smul (basis.symm x) (1:ℝ)
-    rw [smul_eq_mul, mul_one, basis.apply_symm_apply] at h
-    exact congrArg Subtype.val h
-  apply unique_counting_reflection M perm matrix_invol
-  refine ⟨⟨e (basis 1), ?_, (hn _).mpr (by simpa only [e.symm_apply_apply] using (basis 1).property)⟩, ?_⟩
-  · exact fun h => b0 (e.injective (h.trans e.map_zero.symm))
-  · intro u v une hu hv
-    let u' : negative T := ⟨e.symm u, (hn _).mp hu⟩
-    let v' : negative T := ⟨e.symm v, (hn _).mp hv⟩
-    have c0 : basis.symm u' ≠ 0 := by
-      intro hc
-      apply une
-      have he := col u'
-      rw [hc, zero_smul] at he
-      exact e.symm.injective (he.trans e.symm.map_zero.symm)
-    have equivEq (x : V) (hx : M *ᵥ x = -x) :
-        x = basis.symm ⟨e.symm x, (hn x).mp hx⟩ • e (basis 1) := by
-      have h := congrArg e (col ⟨e.symm x, (hn x).mp hx⟩)
-      simpa using h
-    refine ⟨basis.symm v' / basis.symm u', fun i => ?_⟩
-    have hh (x : V) (hx : M *ᵥ x = -x) :
-        x i = basis.symm ⟨e.symm x, (hn x).mp hx⟩ * (e (basis 1)) i :=
-      congrFun (equivEq x hx) i
-    rw [hh u hu, hh v hv]
-    change _ = basis.symm v' / basis.symm u' * (basis.symm u' * e (basis 1) i)
-    field_simp
-    ring
-
 noncomputable def thetaMatrix : Matrix I I ℝ :=
   Matrix.of fun i j => if i = j then 1 - 2 / (m+3 : ℕ) else -(2 / (m+3 : ℕ))
 
@@ -482,11 +205,6 @@ theorem thetaMatrix_action (x : V) : thetaMatrix *ᵥ x = theta x := by
   ext i
   rw [uniform_action thetaMatrix (fun _ _ => rfl), theta, mean]
   ring
-
-theorem thetaMatrix_permutation : PermInvariant (thetaMatrix (m := m)) := by
-  intro p i j
-  change (if p i = p j then _ else _) = if i = j then _ else _
-  simp [p.injective.eq_iff]
 
 theorem thetaMatrix_realizes {r : ℝ} (hr : 0 < r) :
     Function.Involutive (euclideanAction (thetaMatrix (m := m))) ∧
@@ -529,40 +247,6 @@ theorem thetaMatrix_realizes {r : ℝ} (hr : 0 < r) :
       simp [theta, mean, h]
   exact ⟨invol, by rw [ke]; exact hyperplane_separates_sphere L surj hr⟩
 
-theorem reflection_determination {r : ℝ} (hr : 0 < r) :
-    {M : Matrix I I ℝ | PermInvariant M ∧ Function.Involutive (euclideanAction M) ∧
-      twoComponents (Metric.sphere (0 : EuclideanSpace ℝ I) r ∩
-        (fixed (euclideanAction M) : Set (EuclideanSpace ℝ I))ᶜ)} =
-      {thetaMatrix} := by
-  ext M
-  constructor
-  · rintro ⟨p, inv, sep⟩
-    apply Set.mem_singleton_iff.mpr
-    apply Matrix.ext_iff_mulVec.mpr
-    intro x
-    rw [thetaMatrix_action, separating_counting_reflection M p inv hr sep]
-  · intro h
-    obtain rfl := Set.mem_singleton_iff.mp h
-    exact ⟨thetaMatrix_permutation, thetaMatrix_realizes hr⟩
-
-theorem orthogonal_reflection_determination {r : ℝ} (hr : 0 < r) :
-    {M : Matrix I I ℝ | PermInvariant M ∧ Function.Involutive (euclideanAction M) ∧
-      twoComponents (Metric.sphere (0 : EuclideanSpace ℝ I) r ∩
-        (fixed (euclideanAction M) : Set (EuclideanSpace ℝ I))ᶜ) ∧
-      ∀ x y, euclidean (M *ᵥ x) (M *ᵥ y) = euclidean x y} = {thetaMatrix} := by
-  ext M
-  constructor
-  · rintro ⟨p, inv, sep, _⟩
-    apply Set.mem_singleton_iff.mpr
-    apply Matrix.ext_iff_mulVec.mpr
-    intro x
-    rw [thetaMatrix_action, separating_counting_reflection M p inv hr sep]
-  · intro h
-    obtain rfl := Set.mem_singleton_iff.mp h
-    obtain ⟨inv, sep⟩ := thetaMatrix_realizes (m := m) hr
-    exact ⟨thetaMatrix_permutation, inv, sep, fun x y => by
-      rw [thetaMatrix_action, thetaMatrix_action, theta_isometry]⟩
-
 end Reflection
 end FieldTheory.Foundation
 end
@@ -572,7 +256,6 @@ section
 namespace FieldTheory.RealForm
 
 variable {Z T : Type*}
-
 
 open Complex
 

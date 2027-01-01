@@ -72,14 +72,6 @@ noncomputable def roundZ (x : Fin 4 → ℝ) : Fin 4 → ℝ := ![-x 3,x 2,-x 1,
 
 noncomputable def dot (x y : Fin 4 → ℝ) : ℝ := ∑ i, x i*y i
 
-theorem round_frame_gram (x : Fin 4 → ℝ) (unit : dot x x = 1) :
-    dot x (roundX x) = 0 ∧ dot x (roundY x) = 0 ∧ dot x (roundZ x) = 0 ∧
-    dot (roundX x) (roundY x) = 0 ∧ dot (roundY x) (roundZ x) = 0 ∧
-    dot (roundZ x) (roundX x) = 0 ∧ dot (roundX x) (roundX x) = 1 ∧
-    dot (roundY x) (roundY x) = 1 ∧ dot (roundZ x) (roundZ x) = 1 := by
-  simp [dot, Fin.sum_univ_succ, roundX, roundY, roundZ] at unit ⊢
-  repeat' first | constructor | ring1 | linear_combination unit
-
 noncomputable def spinA : Matrix (Fin 2) (Fin 2) ℂ :=
   !![Complex.I, 0; 0, -Complex.I]
 noncomputable def spinB : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]

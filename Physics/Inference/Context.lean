@@ -33,15 +33,39 @@ def comparison (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
   (fits (solution h) r.1 ∧ Extends r.1 r.2.1 a ∧
     ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
 
-theorem bridge_comparison (h n p C g r a) :
-    comparison S h n p C g r a ↔ Heat.comparison (premise S) (step S) h n p C g r a := by
-  simp only [comparison,Heat.comparison,starts,InferenceOpening.starts,beginsAt,
-    InferenceOpening.beginAt,bridge_patterns]
-
 theorem case_iff (h n p C g r a) :
     comparison S h n p C g r a ↔
       S.MU ∧ (Equilibrium.selectedLaw h).covers n p C g r ∧ a = resolved := by
-  rw [bridge_comparison,Heat.case_iff,bridge_mu]
+  constructor
+  · rintro ⟨⟨⟨k,⟨q,D,v⟩,hd,hn,⟨sc,mass,b,hb,e⟩,hp,hC,hv⟩,co,pl⟩,fit,ext,obs⟩
+    obtain rfl := selected h k hd
+    change p = q at hp
+    change C = D at hC
+    change g.patch = v.val at hv
+    obtain ⟨m,hq⟩ := (Equilibrium.Context.scored S 2 q).mp sc
+    obtain rfl : p = ground := hp.trans hq
+    subst D
+    change C ∈ Observables.acceptedCovariances (0 : Ix) at mass
+    rw [Observables.scalarCovarianceFibre (0 : Ix) (by decide)] at mass
+    obtain ⟨vac,prof⟩ := (extends_iff fit _ _).mp ext
+    refine ⟨m,⟨hn,rfl,mass,(readCoefficient_iff h C mass _).mp co,(readPlanes_iff C mass _).mp pl,?_,
+      (Equilibrium.complete h r).mp ⟨fit,vac,obs⟩⟩,prof⟩
+    change einstein ground (-(h.val^2)) g.patch
+    rw [hv]
+    exact (fourVacuum h b hb v).mp e
+  · rintro ⟨m,⟨hn,hp,mass,co,pl,hv,hr⟩,rfl⟩
+    change p = ground at hp
+    subst p
+    change einstein ground (-(h.val^2)) g.patch at hv
+    obtain ⟨b,hb⟩ := (fourPass h).1
+    obtain ⟨fit,vac,obs⟩ := (Equilibrium.complete h r).mpr hr
+    have mass' : C ∈ Observables.acceptedCovariances (0 : Ix) := by
+      rw [Observables.scalarCovarianceFibre (0 : Ix) (by decide)]
+      exact mass
+    exact ⟨⟨⟨2,(ground,C,⟨g.patch,hv.1⟩),fourPass h,hn,
+      ⟨(Equilibrium.Context.scored S 2 _).mpr ⟨m,rfl⟩,mass',b,hb,(fourVacuum h b hb _).mpr hv⟩,rfl,rfl,rfl⟩,
+      (readCoefficient_iff h C mass _).mpr co,(readPlanes_iff C mass _).mpr pl⟩,
+      fit,(extends_iff fit _ _).mpr ⟨vac,rfl⟩,obs⟩
 
 end
 end Equilibrium.Context

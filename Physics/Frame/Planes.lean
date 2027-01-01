@@ -160,22 +160,7 @@ abbrev Vec := Ix → ℝ
 abbrev Mat := Matrix Ix Ix ℝ
 abbrev Cal := {h : ℝ // 0 < h}
 
-def seed (h : Cal) (p : Mat × Mat) : Prop :=
-  ((∀ i, 0 < p.1 i i) ∧ ∀ i j, (p.1 i j)^2 = if i = j then 1 else 0) ∧
-  PermInvariant (m := 2) p.2 ∧ Function.Involutive (euclideanAction (m := 2) p.2) ∧
-  twoComponents (Metric.sphere (0 : EuclideanSpace ℝ Ix) h.val⁻¹ ∩
-    (fixed (euclideanAction (m := 2) p.2) : Set (EuclideanSpace ℝ Ix))ᶜ) ∧
-  ∀ x y, euclidean (m := 2) (p.2 *ᵥ x) (p.2 *ᵥ y) = euclidean (m := 2) x y
-
 def ground : Mat × Mat := (1, thetaMatrix (m:=2))
-theorem seed_iff (h : Cal) (p : Mat × Mat) : seed h p ↔ p = ground := by
-  have e := Set.ext_iff.mp (orthogonal_reflection_determination (m:=2) (inv_pos.mpr h.property)) p.2
-  change _ ↔ p.2 = thetaMatrix (m:=2) at e
-  unfold seed
-  rw [gram_identity]
-  rw [Prod.ext_iff]
-  exact and_congr_right fun _ => e
-
 def S (x : Vec) := ∑ i, x i
 def s := Real.sqrt 5
 theorem hs : s ^ 2 = 5 := Real.sq_sqrt (by norm_num)

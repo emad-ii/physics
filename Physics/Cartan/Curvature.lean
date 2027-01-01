@@ -80,40 +80,6 @@ theorem q_is_trace_reversal (K : Curvature) (hl : SkewLeft K) (hr : SkewRight K)
 
 abbrev Torsion := Idx → Idx → Idx → ℝ
 
-noncomputable def torsionVolume (T : Torsion) (s a b : Idx) : ℝ :=
-  (1 / 2) * ∑ c, ∑ d, ∑ i, ∑ j,
-    epsilon a b c d * epsilon i j d s * T c i j
-
-def canonicalT (T : Torsion) (c i j : Idx) : ℝ :=
-  if i = j then 0 else (if i ≤ j then 1 else -1) * T c (min i j) (max i j)
-
-private theorem canonicalT_eq (T : Torsion) (hs : ∀ c i j, T c i j = -T c j i)
-    (c i j : Idx) : T c i j = canonicalT T c i j := by
-  by_cases h : i = j
-  · subst j
-    simp only [canonicalT, ite_true]
-    linear_combination hs c i i / 2
-  by_cases hj : i ≤ j
-  · simp [canonicalT, h, hj]
-  · rw [hs c i j]
-    have hj' : j ≤ i := (lt_of_not_ge hj).le
-    simp [canonicalT, h, hj, hj']
-
-set_option maxHeartbeats 2000000 in
-theorem torsion_is_detector (T : Torsion) (hs : ∀ c i j, T c i j = -T c j i)
-    (s a b : Idx) : torsionVolume T s a b = -torsionDetector T s a b := by
-  simp only [torsionVolume, torsionDetector, torsionTrace]
-  simp_rw [canonicalT_eq T hs]
-  fin_cases s <;> fin_cases a <;> fin_cases b <;>
-    norm_num [Fin.sum_univ_succ, epsilon, inversion, canonicalT] <;> ring
-
-theorem torsionVolume_zero_iff (T : Torsion) (hs : ∀ c i j, T c i j = -T c j i) :
-    torsionVolume T = 0 ↔ T = 0 := by
-  have he : torsionVolume T = -torsionDetector T := by
-    funext s a b
-    exact torsion_is_detector T hs s a b
-  rw [he, neg_eq_zero, torsionDetector_zero_iff (by decide)]
-
 theorem qVolume_zero_iff (K : Curvature) (hl : SkewLeft K) (hr : SkewRight K) :
     qVolume K = 0 ↔ mixedRicci K = 0 := by
   have he : qVolume K = -traceReverse (mixedRicci K) := by

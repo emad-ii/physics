@@ -153,7 +153,7 @@ abbrev VectorEqAt (M : Mat ℝ) (V : RawVec) : Prop :=
   ∀ d : RawData, ∀ a : Idx,
     (∑ b, M b a * V b (mapData (actOne M) (actJoint M) d)) = V a d
 
-private theorem action_axis (M : Mat ℝ) (a : Idx) :
+theorem action_axis (M : Mat ℝ) (a : Idx) :
     actOne M (VectorContraction.axis a) = ∑ b, M b a • VectorContraction.axis b := by
   funext b
   simp [actOne, VectorContraction.axis, Pi.single_apply, mul_ite]

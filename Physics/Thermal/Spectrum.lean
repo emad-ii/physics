@@ -1,6 +1,6 @@
 module
 
-public import Physics.Inference.Scores
+public import Physics.Frame.Configuration
 
 @[expose] public section
 

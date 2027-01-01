@@ -209,8 +209,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 105 do
-    throw <| IO.userError s!"expected 105 proof modules, found {modules.size}"
+  unless modules.size == 103 do
+    throw <| IO.userError s!"expected 103 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -300,7 +300,7 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`geometry, `gauge, `families, `turns, `spin, `solutions, `car, `generator, `spectrum,
       `realized, `parity, `period, `least, `fields, `scalar, `zeroth, `differential, `finiteTables, `finiteWarm]
   let _ ← stats env owners "full cubes" #[direct]
-    #[`Foundation.Root.Consequence.MU, `Physics.physicalModels, `Equilibrium.Heat.answers]
+    #[`Foundation.Root.Consequence.MU, `Physics.physicalModels]
   let evidence := owners.keysArray.filter fun n =>
     #[`Physics.Entailment.chain, `Physics.physical_iff].contains (privateToUserName n)
   unless evidence.size == 2 do throw <| IO.userError "missing uniqueness proofs"
@@ -361,7 +361,7 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
     (conclusions ++ #[`Palomar.oneLaw_iff, `Physics.exact_answer, `Physics.raw_answer,
-      `Equilibrium.Heat.exact_class])
+      `Equilibrium.Context.case_iff])
   for n in #[`Palomar.field_pair_eq, `Palomar.models_iff, `Physics.Comparison.step_iff,
              `Physics.Comparison.complete, `Physics.Comparison.models_iff, `Physics.eq_of_coverage,
              `Physics.Comparison.presents_at, `Physics.Comparison.positive_iff,

@@ -54,7 +54,7 @@ private theorem intercept (V : RawVec) (n : ∀ a, NaturalAlt (V a))
     simp only [combined,base,d,mapData,pullback,Pi.zero_apply,map_zero,smul_zero,Finset.sum_const_zero]
     congr 1
     funext r
-    rw [Function.comp_apply,Function.comp_apply,CanonicalResponse.axis_expand]
+    rw [Function.comp_apply,Function.comp_apply,action_axis]
     apply Fintype.sum_equiv e
     intro p
     simp [b,Pi.single_apply,mul_ite]
@@ -88,15 +88,7 @@ private theorem wedge (c : ℝ) (i j : Idx) :
     _ = _ := by simp [e,wedgeAxis,Pi.single_apply,ite_and]; split_ifs <;> simp
 
 private theorem cycle (i j a k : Idx) : epsilon i j a k = epsilon j k a i := by
-  rw [← CanonicalResponse.vol_axis,← CanonicalResponse.vol_axis]
-  let d := ![axis i,axis j,axis a,axis k]
-  have h := (Matrix.detRowAlternating (n:=Idx) (R:=ℝ)).map_swap d (show (0:Idx) ≠ 1 by decide)
-  have l := (Matrix.detRowAlternating (n:=Idx) (R:=ℝ)).map_swap
-    (d ∘ Equiv.swap 0 1) (show (1:Idx) ≠ 3 by decide)
-  rw [h,neg_neg] at l
-  rw [show (d ∘ Equiv.swap 0 1) ∘ Equiv.swap 1 3 = ![axis j,axis k,axis a,axis i] by
-    funext t;fin_cases t <;> rfl] at l
-  exact l.symm
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases k <;> norm_num [epsilon, inversion]
 
 def response (V : RawVec) (c : ℝ) (a : Idx) (x : Fin 3 → Idx) :=
   V a (combined (axis ∘ x) 0 (fun p q => raised (constantCurvature c) (x p) (x q)))
@@ -257,7 +249,7 @@ end Physics.Axes
 
 namespace Physics
 noncomputable section
-open Single hiding Report
+open Single
 open Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
 open FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
 
@@ -361,8 +353,8 @@ def formulation (H : ℝ) : ℕ → Comparison
   | m+3 => higherDimensional m H
 
 theorem canonicalMatched (H : ℝ) :
-    (fourDimensional H).admissible (CanonicalResponse.bivector, CanonicalVector.vector H) :=
-  (Axes.matched H _ _).mpr (FourDimensions.canonical H)
+    (fourDimensional H).admissible (Uniform.witness H) :=
+  (Axes.matched H _ _).mpr (Uniform.canonical H)
 
 theorem fourEquation (H : ℝ) (r : (fourDimensional H).Response) (hr : (fourDimensional H).admissible r)
     (v : (fourDimensional H).Field) :
@@ -411,8 +403,8 @@ theorem uniqueVacuum (H : ℝ) (d : ℕ) :
   rintro rfl
   change ∃! V, realized (fourDimensional H) V
   refine ⟨{v | einstein ground (-(H ^ 2)) v.val},
-    ⟨(CanonicalResponse.bivector,CanonicalVector.vector H),canonicalMatched H,?_⟩,?_⟩
-  · exact (Set.ext (fourEquation H (CanonicalResponse.bivector,CanonicalVector.vector H) (canonicalMatched H))).symm
+    ⟨Uniform.witness H,canonicalMatched H,?_⟩,?_⟩
+  · exact (Set.ext (fourEquation H (Uniform.witness H) (canonicalMatched H))).symm
   · rintro V ⟨r,hr,e⟩
     exact e.trans (Set.ext (fourEquation H r hr))
 
@@ -713,8 +705,7 @@ theorem dimensionCriterion (H : ℝ) (d : ℕ) : Pass (formulation H d) ↔ d + 
   · intro eq
     obtain rfl : d = 2 := by omega
     change Pass (fourDimensional H)
-    refine ⟨⟨(CanonicalResponse.bivector, CanonicalVector.vector H),
-      canonicalMatched H⟩,?_,?_⟩
+    refine ⟨⟨Uniform.witness H,canonicalMatched H⟩,?_,?_⟩
     · intro r s hr hs v
       exact (fourEquation H r hr v).trans (fourEquation H s hs v).symm
     · obtain ⟨v,hv,hc⟩ := curvedWitness H
@@ -788,7 +779,7 @@ end
 end SignedSpin
 
 noncomputable section
-open Single hiding Report
+open Single
 open Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
 open FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
 open RealContinuation SignedSpin

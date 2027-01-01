@@ -409,28 +409,6 @@ theorem fieldEvolution_add (t s : ℝ) (A : FieldAlgebra) :
   simp only [ambient, occupation_time_add, LinearIsometryEquiv.conjStarAlgEquiv_trans,
     StarAlgEquiv.trans_apply]
 
-private theorem occupation_fixes_vacuum (t : ℝ) : occupationUnitary t vacuum = vacuum := by
-  apply lp.ext
-  funext s
-  change Evolution.phase (occupancyFrequency s) t * vacuum s = vacuum s
-  by_cases h : s = ∅
-  · subst s
-    simp [occupancyFrequency, Evolution.phase]
-  · simp [vacuum, lp.single_apply, Pi.single_eq_of_ne h]
-
-theorem fieldEvolution_preserves_vacuum (t : ℝ) (A : FieldAlgebra) :
-    completedWeylState (fieldEvolution t A) = completedWeylState A := by
-  change vacuumState (ambient t (A : Operators)) = vacuumState (A : Operators)
-  have hv : (occupationUnitary t).symm vacuum = vacuum := by
-    apply (occupationUnitary t).injective
-    rw [LinearIsometryEquiv.apply_symm_apply, occupation_fixes_vacuum]
-  rw [vacuumState_apply, vacuumState_apply, ambient,
-    LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, hv]
-  calc
-    _ = inner ℂ (occupationUnitary t vacuum) (occupationUnitary t ((A : Operators) vacuum)) := by
-      rw [occupation_fixes_vacuum]
-    _ = _ := (occupationUnitary t).inner_map_map _ _
-
 theorem implements_physicalEvolution (t : ℝ) (f : FullSpinor) :
     (fieldEvolution t ⟨physicalField f,physicalField_mem f⟩ : Operators) =
       physicalField (physicalEvolution t f) := by
@@ -454,7 +432,7 @@ end
 section
 namespace FieldTheory.Vacuum.ModeReadings
 
-open WeylOccupation WeylBasis ConcreteWeyl GlobalOccupation FieldEvolution
+open WeylOccupation WeylBasis ConcreteWeyl
 open scoped ComplexOrder
 noncomputable section
 
@@ -466,58 +444,6 @@ theorem field_mode (k : Mode) : field (completedBasis k) = algebraMode k := rfl
 theorem field_smul (z : ℂ) (f : FullSpinor) : field (z • f) = z • field f := by
   apply Subtype.ext
   exact map_smul physicalField z f
-
-theorem scaled_reading (φ : State FieldAlgebra) (k : Mode) (z : ℂ) :
-    φ (field (z • completedBasis k) * star (field (z • completedBasis k))) =
-      (‖z • completedBasis k‖ ^ 2 : ℝ) * φ (algebraMode k * star (algebraMode k)) := by
-  have hn : ‖completedBasis k‖ = 1 := by
-    rw [completedBasis_apply]
-    exact orthonormal_fullMode.norm_eq_one k
-  rw [field_smul, field_mode, star_smul, smul_mul_assoc, mul_smul_comm,
-    smul_smul, map_smul, norm_smul, hn, mul_one, smul_eq_mul]
-  rw [← Complex.normSq_eq_norm_sq]
-  exact congrArg (fun x : ℂ => x * φ (algebraMode k * star (algebraMode k)))
-    (Complex.mul_conj z)
-
-theorem normalized_iff_scaled (φ : State FieldAlgebra) :
-    (∀ k, φ (algebraMode k * star (algebraMode k)) = if 0 < omega k then 1 else 0) ↔
-    (∀ k (z : ℂ), φ (field (z • completedBasis k) * star (field (z • completedBasis k))) =
-      if 0 < omega k then ((‖z • completedBasis k‖ ^ 2 : ℝ) : ℂ) else 0) := by
-  constructor
-  · intro h k z
-    rw [scaled_reading, h]
-    split_ifs <;> simp
-  · intro h k
-    have hn : ‖completedBasis k‖ = 1 := by
-      rw [completedBasis_apply]
-      exact orthonormal_fullMode.norm_eq_one k
-    simpa [field_mode, hn] using h k (1 : ℂ)
-
-theorem completed_signed_determination :
-    ∃! φ : State FieldAlgebra, φ 1 = 1 ∧
-      ∀ k (z : ℂ), φ (field (z • completedBasis k) * star (field (z • completedBasis k))) =
-        if 0 < omega k then ((‖z • completedBasis k‖ ^ 2 : ℝ) : ℂ) else 0 := by
-  simpa only [← normalized_iff_scaled] using completed_weyl_determination
-
-theorem signed_vacuum_fixed :
-    ∃! φ : State FieldAlgebra,
-      (φ 1 = 1 ∧ ∀ k (z : ℂ),
-        φ (field (z • completedBasis k) * star (field (z • completedBasis k))) =
-          if 0 < omega k then ((‖z • completedBasis k‖ ^ 2 : ℝ) : ℂ) else 0) ∧
-      ∀ t A, φ (fieldEvolution t A) = φ A := by
-  have h1 : completedWeylState 1 = 1 := vacuumState_one
-  have hr : ∀ k, completedWeylState (algebraMode k * star (algebraMode k)) =
-      if 0 < omega k then 1 else 0 := by
-    intro k
-    change vacuumState (physicalField (completedBasis k) *
-      star (physicalField (completedBasis k))) = _
-    rw [physicalField_basis, signed_reading, modePositive_label]
-    split_ifs <;> simp_all
-  have h := And.intro h1 ((normalized_iff_scaled completedWeylState).mp hr)
-  obtain ⟨u, _, hu⟩ := completed_signed_determination
-  refine ⟨completedWeylState, ⟨h, fieldEvolution_preserves_vacuum⟩, ?_⟩
-  intro φ hφ
-  exact (hu φ hφ.1).trans (hu _ h).symm
 
 end
 end FieldTheory.Vacuum.ModeReadings
@@ -624,33 +550,6 @@ theorem mixed (u v : FullSpinor) :
 theorem ordinary (u v : FullSpinor) : field u * field v + field v * field u = 0 := by
   apply Subtype.ext
   exact (car u v).2
-
-theorem nilpotent (u : FullSpinor) : field u * field u = 0 := by
-  have h := ordinary u u
-  rw [← two_smul ℂ] at h
-  exact (smul_eq_zero.mp h).resolve_left two_ne_zero
-
-theorem normalized_projection (u : FullSpinor) (hn : ‖u‖ = 1) :
-    IsStarProjection (field u * star (field u)) := by
-  let a := field u
-  have hs : a * star a + star a * a = 1 := by
-    simpa [a,inner_self_eq_norm_sq_to_K,hn] using mixed u u
-  have hrev : star a * a = 1 - a * star a := by rw [← hs]; abel
-  have hnil : a*a = 0 := nilpotent u
-  apply isStarProjection_iff'.mpr
-  constructor
-  · calc
-      (a * star a) * (a * star a) = (a * (star a * a)) * star a := by simp only [mul_assoc]
-      _ = (a - (a * a) * star a) * star a := by rw [hrev,mul_sub,mul_one,mul_assoc]
-      _ = a * star a := by rw [hnil,zero_mul,sub_zero]
-  · simp
-
-theorem normalized_probability (u : FullSpinor) (hn : ‖u‖ = 1) :
-    0 ≤ completedWeylState (field u * star (field u)) ∧
-    completedWeylState (field u * star (field u)) ≤ 1 := by
-  have hp := normalized_projection u hn
-  exact ⟨completedWeylState.map_nonneg hp.nonneg,
-    (completedWeylState.monotone hp.le_one).trans_eq vacuumState_one⟩
 
 end
 end Observables.SmearedCAR

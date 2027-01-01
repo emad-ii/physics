@@ -12,7 +12,7 @@ public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Topology.Baire.CompleteMetrizable
 public import Physics.Dimension.Fields
-public import Physics.Dimension.Torsion
+public import Physics.Dimension.Witness
 public import Physics.Scalar.Fock
 
 @[expose] public section
@@ -90,7 +90,7 @@ theorem fourVacuum (h : Cal) (r : (four h).Response) (hr : (four h).admissible r
     ⟨fun hv => ⟨v.property, hv⟩, And.right⟩
 
 theorem fourPass (h : Cal) : Pass (four h) := by
-  refine ⟨⟨(CanonicalResponse.bivector, CanonicalVector.vector h.val), canonical h.val⟩, ?_, ?_⟩
+  refine ⟨⟨Physics.Uniform.witness h.val, Physics.Uniform.canonical h.val⟩, ?_, ?_⟩
   · intro r s hr hs f
     exact (fourVacuum h r hr f).trans (fourVacuum h s hs f).symm
   · obtain ⟨v, he, hc⟩ := curved h
