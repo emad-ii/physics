@@ -21,9 +21,6 @@ public import Physics.Frame.Planes
 @[expose] public section
 
 section
-/-! In three Lorentzian dimensions a curvature tensor with the
-Riemann symmetries vanishes if its Ricci tensor vanishes. The
-proof recovers its components from the Ricci contractions. -/
 
 namespace FieldTheory.Cartan.LowDimension
 
@@ -75,14 +72,9 @@ end FieldTheory.Cartan.LowDimension
 end
 
 section
-/-! The arguments in dimensions two and three use only one-dimensional
-restriction and the curvature trace, respectively. -/
 
 namespace FieldTheory.Cartan.DimensionBridge
 
-/-- In dimension two the output is a one-form. Its pullback samples the
-two-forms twice on the same vector, so every evaluation is already equal to
-a calibrated evaluation. No polynomial classification is needed. -/
 theorem dim2_calibration_kills_response {U W : Type*} [AddCommGroup W] [Module ℝ W]
     {F : FieldTheory.Cartan.Naturality.Input (Fin 1) U W → ℝ}
     (cal : ∀ h, F ⟨h, 0⟩ = 0)
@@ -101,9 +93,6 @@ end FieldTheory.Cartan.DimensionBridge
 end
 
 section
-/-! The linear and quadratic curvature terms are determinant
-contractions. Each curvature factor occupies two coframe
-positions, so the quadratic term needs at least four positions. -/
 
 namespace FieldTheory.Cartan.HigherDimensionWitness
 
@@ -170,12 +159,9 @@ private theorem det_flip_rows (X : Rows I) (i j : I) (hij : i ≠ j) (u v : Vect
   rw [← h]
   exact A.map_swap F hij
 
-/-- Replace two coframe positions by a bivector in the internal
-determinant. The normalization counts unordered pairs once. -/
 def contractPair (K X : Rows I) (i j : I) : ℝ :=
   (1/2) * ∑ a, ∑ b, K a b * ((X.updateRow i (unitRow a)).updateRow j (unitRow b)).det
 
-/-- A decomposable bivector fills two positions of the determinant. -/
 theorem contract_wedge (X : Rows I) (i j : I) (hij : i ≠ j) (u v : Vector I) :
     contractPair (wedge u v) X i j = ((X.updateRow i u).updateRow j v).det := by
   unfold contractPair wedge
@@ -190,18 +176,13 @@ theorem contract_smul (x : ℝ) (K X : Rows I) (i j : I) :
   simp only [Matrix.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
   ring
 
-/-- Place curvature in a second disjoint pair of positions. -/
 def contractTwo (K L X : Rows I) (i j k l : I) : ℝ :=
   (1/2) * ∑ a, ∑ b, L a b * contractPair K ((X.updateRow k (unitRow a)).updateRow l (unitRow b)) i j
 
-/-- One shifted-curvature insertion evaluates to x times the oriented
-coframe volume on a space form. -/
 theorem first_channel_space_form (X : Rows I) (i j : I) (hij : i ≠ j) (x : ℝ) :
     contractPair (x • wedge (X i) (X j)) X i j = x * X.det := by
   rw [contract_smul, contract_wedge X i j hij, Matrix.updateRow_eq_self, Matrix.updateRow_eq_self]
 
-/-- Two insertions of x times the coframe wedge, at four distinct positions, evaluate to x² times
-the oriented coframe volume. -/
 theorem second_channel_space_form (X : Rows I) (i j k l : I)
     (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l) (x : ℝ) :
     contractTwo (x • wedge (X i) (X j)) (x • wedge (X k) (X l)) X i j k l =
@@ -238,8 +219,6 @@ private theorem relabel_det (X : Rows (Option I)) (σ : Equiv.Perm I) :
   change A (f ∘ σ.optionCongr) = Equiv.Perm.sign σ • A f
   rw [A.map_perm, Equiv.optionCongr_sign]
 
-/-- Fix the output vector test in the row indexed by none. Alternating
-the other slots gives the complete determinant wedge readout. -/
 def firstChannel (X : Rows (Option I)) (K : I → I → Rows (Option I)) (i j : I) : ℝ :=
   (∑ σ : Equiv.Perm I, Equiv.Perm.sign σ •
     contractPair (K (σ i) (σ j)) (relabel X σ) (some i) (some j)) /
@@ -292,8 +271,6 @@ theorem secondChannel_space_form (X : Rows (Option I)) (x : ℝ)
   simp only [secondChannel, h, relabel_det, cancellation]
   exact normalized_constant_sum _
 
-/-- The wedge of coframe rows as a bilinear map. It supplies the coframe term subtracted from the
-curvature in the determinant channels. -/
 def coframeWedge : Rows (Option I) →ₗ[ℝ] Rows (Option I) →ₗ[ℝ]
     (I → I → Rows (Option I)) where
   toFun X :=
@@ -326,8 +303,6 @@ end FieldTheory.Cartan.HigherDimensionWitness
 end
 
 section
-/-! The calibrated flat slicing in arbitrary dimension, checked in
-coordinate components before making either constant coframe rescaling. -/
 
 namespace FieldTheory.Cartan.HigherDeSitter
 
@@ -380,7 +355,6 @@ def scale (H : ℝ) (p : Point I) : Index I → ℝ
 def e (H : ℝ) (p : Point I) (a i : Index I) : ℝ :=
   if a = i then scale H p i else 0
 
-/-- The nonzero mixed-index connection entries are the 0i boosts. -/
 def omega (H : ℝ) (p : Point I) (a b i : Index I) : ℝ :=
   match a, b, i with
   | some a, none, some i => if a = i then speed H (p none) else 0
@@ -401,7 +375,6 @@ def curvature (H : ℝ) (p : Point I) (a b i j : Index I) : ℝ :=
     ∑ c, (omega H p a c i * omega H p c b j - omega H p a c j * omega H p c b i)
 
 set_option linter.unusedSimpArgs false in
-/-- The coordinate Cartan torsion equation of the field. -/
 theorem torsion_free (H : ℝ) (p : Point I) (a i j : Index I) :
     torsion H p a i j = 0 := by
   classical
@@ -419,9 +392,6 @@ private theorem coord_speed (H : ℝ) (i : Index I) (p : Point I) :
   rw [coord_deriv, speed_deriv]
 
 set_option linter.unusedSimpArgs false in
-/-- In any dimension the coordinate formula for the
-connection gives the curvature as a wedge of the calibrated
-coframe forms after raising the second internal index. -/
 theorem raised_curvature (H : ℝ) (p : Point I) (a b i j : Index I) :
     curvature H p a b i j * eta b =
       H^2 * (e H p a i * e H p b j - e H p a j * e H p b i) := by
@@ -431,7 +401,6 @@ theorem raised_curvature (H : ℝ) (p : Point I) (a b i j : Index I) :
       Fintype.sum_option, ite_mul, mul_ite, Finset.sum_sub_distrib, speed]
   all_goals (try split_ifs) <;> (try simp_all [coord_speed, coord_deriv, coord_const, speed_deriv, speed, mul_comm]) <;> ring
 
-/-- Coefficient of the rescaled calibrated coframe: h=cHe. -/
 def solder (H c : ℝ) (p : Point I) (a i : Index I) : ℝ := (c * H) * e H p a i
 
 def solderTorsion (H c : ℝ) (p : Point I) (a i j : Index I) : ℝ :=
@@ -440,8 +409,6 @@ def solderTorsion (H c : ℝ) (p : Point I) (a i j : Index I) : ℝ :=
     ∑ b, (omega H p a b i * solder H c p b j -
       omega H p a b j * solder H c p b i)
 
-/-- Multiplying the coframe by a constant c commutes with exterior
-differentiation. The rescaled coframe has zero torsion for the same connection. -/
 theorem rescaled_torsion_free (H c : ℝ) (p : Point I) (a i j : Index I) :
     solderTorsion H c p a i j = 0 := by
   have der (b k l : Index I) :
@@ -500,8 +467,6 @@ private theorem scale_eval (H c : ℝ) (p : Point I) (v : Point I) (a : Index I)
   intro i _
   ring
 
-/-- The shifted curvature on every vector list has the rescaled
-space-form ratio. The output probe remains arbitrary. -/
 theorem shifted_test_ratio (H c x : ℝ) (hc : c^2 * (1+x) = 1)
     (p : Point I) (probe : Point I) (axes : I → Point I) :
     shiftedTest H c p probe axes = shiftedForm (testRows H c p probe axes) x := by
@@ -542,8 +507,6 @@ private theorem coordinate_rows (H c : ℝ) (p : Point I) :
       simp
     · simp [h, Ne.symm h]
 
-/-- The coframe has nonzero determinant at every point of the
-flat chart, including after either rescaling. -/
 theorem coordinate_rows_invertible (H c : ℝ) (hH : H ≠ 0) (hc : c ≠ 0) (p : Point I) :
     (testRows H c p (timeProbe H c) coordinateAxes).det ≠ 0 := by
   rw [coordinate_rows, Matrix.det_diagonal]
@@ -552,8 +515,6 @@ theorem coordinate_rows_invertible (H c : ℝ) (hH : H ≠ 0) (hc : c ≠ 0) (p 
   apply mul_ne_zero (mul_ne_zero hc hH)
   cases i <;> simp [scale, warp, Real.exp_ne_zero]
 
-/-- Both alternating contractions evaluated on the
-constant-curvature chart and arbitrary test vectors. -/
 theorem actual_channel_values (m : ℕ) (H c x : ℝ) (hc : c^2 * (1+x) = 1)
     (p : Point (Fin (m+4))) (probe : Point (Fin (m+4))) (axes : Fin (m+4) → Point (Fin (m+4))) :
     let X := testRows H c p probe axes
@@ -571,10 +532,6 @@ theorem actual_channel_values (m : ℕ) (H c x : ℝ) (hc : c^2 * (1+x) = 1)
   · apply secondChannel_space_form <;> intro h <;> have h' := congrArg Fin.val h <;>
       norm_num [mod₂, mod₃] at h'
 
-/-- A single smooth de Sitter field shows that the two
-higher-dimensional zero sets differ. At the half-curvature scaling
-the difference channel vanishes on ALL probes and carrier lists, while
-the linear channel is nonzero already on basis tests at every point. -/
 theorem smooth_disagreement (m : ℕ) (H : ℝ) (hH : H ≠ 0) :
     let c := (Real.sqrt 2)⁻¹
     (∀ p : Point (Fin (m+4)), ∀ a i j, solderTorsion H c p a i j = 0) ∧
@@ -604,8 +561,6 @@ theorem smooth_disagreement (m : ℕ) (H : ℝ) (hH : H ≠ 0) :
     rw [h₁, one_mul]
     exact coordinate_rows_invertible H c hH cnz p
 
-/-- The original coframe calibrates both channels, and a second
-constant rescaling makes the difference nonzero on a torsion-free test. -/
 theorem calibrated_and_difference_nontrivial (m : ℕ) (H : ℝ) (hH : H ≠ 0) :
     (∀ p probe : Point (Fin (m+4)), ∀ axes : Fin (m+4) → Point (Fin (m+4)),
       let X := testRows H 1 p probe axes

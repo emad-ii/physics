@@ -11,8 +11,6 @@ noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 open scoped ContDiff
 
-/- A patch consists of a frame, connection and domain. Regularity
-and the vacuum equations are predicates on these data. -/
 structure Patch where
   E : FieldVacuum.Frame
   Γ : FieldVacuum.Connection
@@ -28,8 +26,6 @@ def vacuum (h : Cal) (v : Patch) : Prop :=
     ∀ x ∈ v.U, originalVolumes B V (FieldVacuum.torsion v.E v.Γ x)
       (FieldVacuum.curvature v.E v.Γ x) = 0
 
-/- Take axis 4 as the spacelike basepoint direction. Axes 0,1,2,3
-   of the adapted frame are tangent. Fin.castSucc keeps their labels. -/
 def tangentMetric (p : Mat × Mat) (i j : J) :=
   polarized p (axis i.castSucc) (axis j.castSucc)
 theorem tangent_metric (i j : J) : tangentMetric ground i j = lorentzMetric i j := by
@@ -210,9 +206,6 @@ open scoped lp ComplexOrder ComplexConjugate
 
 abbrev Flow := ℝ → (FieldAlgebra ≃⋆ₐ[ℂ] FieldAlgebra)
 
-/- Convention: phase ν t = exp(-iνt). A positive ν lowers energy.
-   This covers all exact eigenoperators of the reported flow and
-   does not refer to a basis, a particle label or an occupation. -/
 def oneSided (α : Flow) (φ : State FieldAlgebra) : Prop :=
   φ 1 = 1 ∧ ∀ A : FieldAlgebra, ∀ ν : ℝ, 0 < ν →
     (∀ t, α t A = Evolution.phase ν t • A) → φ (star A * A) = 0
@@ -305,8 +298,6 @@ open FieldTheory.Vacuum FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeR
 open FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
 open scoped lp ComplexOrder
 
-/- Each core eigenvector of frequency ν gives a field transported
-by the phase of ν. The condition ranges over all eigenvectors. -/
 def carries (L : strip → Op) (α : Flow) : Prop :=
   ∀ (x : Spinor) (ν : ℝ), (∀ t, L t x = (ν : ℂ) • x) →
     ∀ s, α s (field (embedIsometry x)) = Evolution.phase ν s • field (embedIsometry x)

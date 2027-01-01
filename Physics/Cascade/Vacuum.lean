@@ -5,13 +5,11 @@ public import Physics.Cascade.Equations
 
 @[expose] public section
 
-/-! ## From the fermion vacuum to the scalar field correlations -/
 namespace Physics.Zonal
 noncomputable section
 open Filter Topology Real
 set_option maxHeartbeats 1000000
 open scoped ComplexConjugate
-/-- The degree n character on the two phases z, conjugate z. -/
 def character (n : ℕ) (z : ℂ) := ∑ k ∈ Finset.range (n+1), z^k * conj z^(n-k)
 
 def weight (n : ℕ) : ℝ := 1 / (2 * (n+1:ℝ))
@@ -50,7 +48,6 @@ private theorem generate {z : ℂ} (hz : ‖z‖ = 1) {r : ℝ} (hr : |r| < 1) :
 
 def G (u : ℝ) := 1 / (8*π^2*(1-u))
 
-/-- Radial form of the Laplacian on the unit four-sphere, in the inner product variable. -/
 def radial (g : ℝ → ℝ) (u : ℝ) := (1-u^2) * deriv (deriv g) u - 4*u * deriv g u
 
 private theorem shifted {u : ℝ} (hu : u < 1) (s : ℝ) :
@@ -103,7 +100,6 @@ private theorem mode (n : ℕ) (s : ℝ) (hs : 0 < s) :
   field_simp
   constructor <;> intro h <;> linarith
 
-/-- Zonal profiles are compared off the diagonal, including antipodal pairs. -/
 def Extends (g : ℝ → ℝ) : Prop := ∀ z : ℂ, ‖z‖ = 1 → z.re < 1 →
     Tendsto (fun r : ℝ => ∑' n, (r:ℂ)^n * weight n * projected n z) (𝓝[<] 1) (𝓝 (g z.re : ℂ))
 
@@ -141,8 +137,6 @@ open scoped RealInnerProductSpace
 
 abbrev Point := EuclideanSpace ℝ (Fin 5)
 
-/-- If an orthogonally invariant two-point kernel on the four-sphere equals G of the inner product
-at all pairs of distinct points of one equator, then it does so at all pairs of distinct points. -/
 def Equator : Prop := ∀ (n : Point), ‖n‖ = 1 → ∀ K : Point → Point → ℝ,
   (∀ R : Point ≃ₗᵢ[ℝ] Point, ∀ x y, K (R x) (R y) = K x y) →
   (∀ x y, ‖x‖ = 1 → ‖y‖ = 1 → x ≠ y → ⟪n,x⟫ = 0 → ⟪n,y⟫ = 0 →
@@ -175,7 +169,6 @@ private theorem equator : Equator := by
   rw [← inv R x y, given (R x) (R y) ((R.norm_map _).trans hx) ((R.norm_map _).trans hy)
     (R.injective.ne ne) (on x (subset_span (by simp))) (on y (subset_span (by simp))), R.inner_map_map]
 
-/-- The pole has unit mass for the radial four-sphere volume. -/
 def Identity (g : ℝ → ℝ) (s : ℝ) : Prop := ∀ f : ℝ → ℝ, ContDiff ℝ 2 f →
   (∫ u in (-1:ℝ)..1, 2*π^2*(1-u^2)*g u*(-radial f u + s*f u)) = f 1
 
@@ -225,8 +218,6 @@ private theorem normalized {g : ℝ → ℝ} (h : Extends g) (s : ℝ) : Identit
   · rintro rfl
     exact id
 
-/-- For every n there is a zonal function with value one at the pole on which minus the radial
-Laplacian acts as n(n+3). -/
 private theorem zonalModes (n : ℕ) :
     ∃ p : ℝ → ℝ, ContDiff ℝ 2 p ∧ p 1 = 1 ∧
       ∀ u, -radial p u = (n:ℝ)*(n+3)*p u := by
@@ -269,8 +260,6 @@ private theorem zonalModes (n : ℕ) :
     field_simp
     linear_combination u*op
 
-/-- Normalized zonal tests exist at every degree. Their integrals against
-the Abel profile recover exactly the adjacent scalar multipliers. -/
 def Harmonics : Prop := ∀ (g : ℝ → ℝ), Extends g → ∀ n : ℕ,
     ∃ p : ℝ → ℝ, ContDiff ℝ 2 p ∧ p 1 = 1 ∧
     (∀ u, -radial p u = (n:ℝ)*(n+3)*p u) ∧
@@ -307,7 +296,6 @@ theorem facts : Facts := ⟨harmonics,equator,normalized,mode,generate,fun _ => 
 end
 end Physics.Zonal
 
-/-! ## The scalar trace of the fermion vacuum on the three-sphere -/
 namespace Physics.VacuumScalar
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -333,7 +321,6 @@ private theorem mode (k : Mode) :
     rw [show (k.1:ℂ)+1/2+(k.1+3/2) = 2*(k.1+1) by ring,
       one_div,inv_mul_cancel₀ (by exact_mod_cast (show (2*(k.1+1):ℝ) ≠ 0 by positivity)),one_smul]
 
-/-- The fermion vacuum on the completed field algebra, including off-diagonal probes. -/
 def Positive : Prop := ∀ {n : ℕ} {x : Spinor} (_ : x ∈ layer piece n) (v : FullSpinor),
     completedWeylState (field (embed x) * star (field v)) = inner ℂ v (embed (project n x))
 
@@ -434,12 +421,9 @@ noncomputable section
 open Single Equilibrium.Round
 open FieldTheory.Scalar.RoundBasis FieldTheory.Scalar.RoundClosed FieldTheory.Scalar.RoundEigenvalues
 
-/-- Adjacent mode weights, on the entire scalar Hilbert basis. -/
 def adjacent (C : Cov) : Prop :=
   ∀ k : Mode 5, coeff (C (fullMode k)) k = (4 * Zonal.weight k.1 * Zonal.weight (k.1+1) : ℝ)
 
-/-- Every positive pair occurs. The adjacent product selects precisely the
-unit-amplitude shift two, with precisions two and six at levels zero and four. -/
 def Spectrum : Prop := ∀ (z : AllScales) (_ : z ∈ models raw) (H : ℝ),
     let p : Cal × Cal := (⟨1,one_pos⟩,⟨2,by norm_num⟩)
     (∀ n : ℕ, (∃ k : Mode 5, eigenvalue k = lambda 5 n) ∧
@@ -490,8 +474,6 @@ private theorem reconstruction : Spectrum := by
   rw [h i,h j,a,a,hi,hj]
   norm_num [line,p]
 
-/-- The adjacent product generates the entire positive family by a bounded
-operator shift. Its inverse is explicit on the full Hilbert space. -/
 def Resolvent : Prop := ∀ (z : AllScales) (_ : z ∈ models raw) (H : ℝ)
     (V C : Cov) (_ : V ∈ (z.1 H).scalars) (_ : adjacent V)
     (_ : C ∈ (z.1 H).scalars) (p : Cal × Cal) (_ : readsPair C p),
@@ -553,8 +535,6 @@ noncomputable section
 def blend {ι : Type*} [Fintype ι] (w s : ι → ℝ) (t : ℝ) :=
   ∑ i, w i / (t + s i)
 
-/-- Three scalar levels distinguish the adjacent resolvent even among finite
-positive mixtures. The first two alone admit a second response. -/
 def Mixture : Prop :=
   (∀ {ι : Type*} [Fintype ι] (w s : ι → ℝ), (∀ i, 0 < w i) → (∀ i, 0 < s i) →
     let C := blend w s

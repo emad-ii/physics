@@ -7,11 +7,6 @@ public import Physics.Thermal.Statistics
 @[expose] public section
 
 section
-/-! The states depend continuously on the inverse temperature b, and as b falls to zero they
-converge on every observable to `state 0`, the unique normalized tracial state. On finitely many
-modes `state 0` gives uniform weights, and the vacuum state gives weight one to the block on which
-every signed number operator `number i` is zero. For a mode of negative frequency, `number i` counts
-holes, so in the vacuum state that mode is filled. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -111,10 +106,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The pointwise cost scale is made explicit. Additive surprise for
-products and strict decrease imply logarithmic surprise on all positive
-real inputs. A mean difference of point surprises therefore determines
-KL up to the same positive scale. No absolute unit is selected. -/
 namespace Equilibrium.ThermalTable
 noncomputable section
 open Finset
@@ -211,8 +202,6 @@ end Equilibrium.ThermalTable
 end
 
 section
-/-! Conclusions at the measured tables. None of them is used in
-`Candidate`, in `comparison` or in `answers`. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -298,9 +287,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The main theorem for every inference system in which some p and q satisfy valid p and entails p
-q. Its first part says that fixedLaw is the only member of `answers`, and its second part,
-Consequences, lists properties of fixedLaw. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -409,9 +395,6 @@ end Equilibrium.Heat
 namespace Equilibrium
 open FieldTheory.Foundation Heat
 
-/-- If some p and q satisfy valid p and entails p q, fixedLaw is the only member of `answers`. It is
-the determined law at every scale together with the thermal profile resolved, and it has the
-properties listed in Consequences. -/
 theorem thermalDetermination {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
     (mu : MU valid entails) :
     Heat.answers valid entails = {Heat.fixedLaw} ∧
@@ -425,7 +408,6 @@ end Equilibrium
 end
 
 section
-/-! Differential identities of the finite tables in every direction of variation. -/
 namespace Equilibrium.ThermalTable
 noncomputable section
 open Finset
@@ -544,8 +526,6 @@ end Equilibrium.ThermalTable
 end
 
 section
-/-! Equilibrium response on all finite energy lists. No dynamics, ergodicity
-or thermodynamic limit is used. -/
 namespace Equilibrium.ThermalTable
 noncomputable section
 variable {ι : Type*} [Fintype ι] [Nonempty ι]

@@ -14,15 +14,12 @@ def phase (x : Weight) : ℤ :=
   let k := b 1+b 2+b 3+b 4+b 6+b 7
   b 1+b 3+b 5+b 7 + b 5*(b 1+b 3+b 6) + b 6*b 7 + if k = 3 then 1 else 0
 
-/-- Basis signs for the ordered quadratic with slots i < j. -/
 def twist (i j : Fin 8) (x : Weight) : ℤ :=
   let s := if x i = x j then 0 else 1
   if i = 0 then (if j = 5 then 1 else (j.val:ℤ)+s)
   else if i = 5 then s else if j = 5 then 1+s
   else (i.val:ℤ)+j.val+(if i=6 then 1 else 0)
 
-/-- Products of two ordered creation or annihilation operators count the occupied slots from i
-through j-1. The two signs outside that interval cancel. The quadratic root toggles those two slots. -/
 def agreement (x : Weight) (i j : Fin 8) : Prop :=
   let r : Weight := fun k => if k = i ∨ k = j then -2*x k else 0
   let cross := ∑ k : Fin 8, if i ≤ k ∧ k < j then bit x k else 0
@@ -32,13 +29,8 @@ def good (x : Weight) : Prop :=
     (phase x + phase (-x) + ∑ k : Fin 8, (7 - (k.val:ℤ))*bit x k) % 2 = 0 ∧
     ∀ i j : Fin 8, i < j → agreement x i j
 
-/-- On each of the 128 occupation patterns, the root sign of a quadratic toggling slots i < j
-equals, after the change of basis signs `phase`, the sign `twist` times the parity of the occupied
-slots from i through j-1. A further condition relates `phase` on a pattern to `phase` on its
-complement. -/
 def Agreement : Prop := ∀ x ∈ occupation, good x
 
--- Separate kernel reductions bound peak memory during verification.
 def holds (l : List Weight) := ∀ x ∈ l, good x
 
 private theorem join (l : List Weight) (a : holds (l.take 32)) (b : holds (l.drop 32)) :
@@ -77,9 +69,6 @@ namespace Physics.SignedAction
 open Physics Physics.TwoClocks Physics.Pairing
 set_option maxHeartbeats 36000000
 
-/- Check the signed action on the kernel columns. Each column is
-a list of nonzero root coefficients. The two leaves of a star cancel
-at its centre, with their relative sign fixed by the Cartan cocycle. -/
 abbrev Col := List (Weight × ℤ)
 def sgn (i j : Fin 3) (r x : Weight) : ℤ :=
   if Rotation.sign (Rotation.order i j r) (Rotation.order i j x) % 2 = 0 then 1 else -1
@@ -90,7 +79,6 @@ def cols (i j : Fin 3) : List Col :=
     let b := partner 2 j x
     [(a,1),(b,-sgn i j x a * sgn i j x b)]
 
-/-- Lowering on a simple root and its transpose. -/
 def act (i j : Fin 3) (k : Fin 4) (down : Bool) (v : Col) : Col :=
   let r := transported i j (five k.succ - five k.castSucc)
   v.flatMap fun (x,t) =>
@@ -134,9 +122,6 @@ def check (i j : Fin 3) : Bool :=
         if a = p ∧ b ≠ q then wedge i j v q b else
         if b = p ∧ a ≠ q then wedge i j v a q else []))
 
-/-- For distinct i and j, the signed raising and lowering operators of the four simple roots act on
-the 51 kernel columns as three copies of the exterior square of the five, three copies of the dual
-of the five, and six singlets, up to an overall sign of each column. -/
 def Agreement : Prop := ∀ i j : Fin 3, i ≠ j → check i j = true
 
 private theorem left : ∀ j : Fin 3, 0 ≠ j → check 0 j = true := by decide +kernel

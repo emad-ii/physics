@@ -7,9 +7,6 @@ public import Physics.Thermal.Spectrum
 @[expose] public section
 
 section
-/-! Determine every decreasing, compositional exchange ratio at once.
-No continuity assumption and no prescribed exponential. The positive
-index is recovered from the ratio at unit frequency. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -103,9 +100,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! Use the rotated coordinate z = a - it so that Re z is the height
-of the physical strip. Hadamard interpolation gives uniqueness already
-from the lower boundary, as well as uniform control on differences. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -210,9 +204,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! Full bounded analytic Kubo–Martin–Schwinger boundary condition for
-arbitrary algebra elements. In z = a - it the two edges are a = 0,b.
-The lower edge alone determines a unique function on the entire strip. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -294,9 +285,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! Analytic continuation of all correlation functions for this same
-field. The left observable is arbitrary throughout. Completeness enters
-through the uniform estimate on the right observable. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -391,9 +379,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The continuation uses no mode measurements, no basis and no formula for a state.
-Given a velocity fitting the solution curves, the vacuum report is equivalent to the cold end of
-this family. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -473,9 +458,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The comparison with a thermal profile. It is InferenceOpening.question with Extends as the
-relation for the state. By the theorem pointwise, it holds exactly when InferenceOpening.question
-holds and the profile is resolved, the field evolution with its KMS states. -/
 
 namespace Equilibrium.Heat
 noncomputable section
@@ -542,9 +524,6 @@ theorem graph (z : Candidate) :
       exact ⟨n,p,C,g,r,resolved,(pointwise valid entails h n p C g r _).mpr ⟨q,rfl⟩⟩
     · rw [eq,pointwise,precise]
 
-/-- If, for every x, the points with the same profile as x are exactly x and M x, then some p and q
-satisfy valid p and entails p q. Without such a pair the profile takes the same value at zero and at
-a nonzero difference of labels, while M fixes zero. -/
 theorem necessary {k : ℕ} {M : Matrix (Fin (k+3)) (Fin (k+3)) ℝ}
     (ok : Complete (InferenceOpening.profile (InferenceOpening.patterns valid entails (k+3)))
       (fun x => M *ᵥ x)) : MU valid entails := by

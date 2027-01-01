@@ -7,8 +7,6 @@ public import Physics.Spinor.Weyl
 @[expose] public section
 
 section
-/-! The finite orthogonal layers of polynomials give a
-Hilbert basis of the scalar L² space on the sphere. -/
 namespace FieldTheory.Scalar.RoundBasis
 
 open FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.PolynomialDensity FieldTheory.Vacuum.PolynomialSymmetry
@@ -97,7 +95,6 @@ theorem fullMode_dense : Dense (↑(Submodule.span ℂ (Set.range (fullMode (d :
   | add x y _ _ hx hy => exact Submodule.add_mem _ hx hy
   | smul c x _ hx => exact Submodule.smul_mem _ _ hx
 
-/-- Orthonormal eigenfunction coordinates for L² on the sphere. -/
 def completedBasis (n : ℕ) : HilbertBasis (Mode n) ℂ
     (Lp ℂ 2 (roundMeasure (E := EuclideanSpace ℝ (Fin n)))) :=
   HilbertBasis.mk (orthonormal_fullMode (d := n))
@@ -128,8 +125,6 @@ end FieldTheory.Scalar.RoundBasis
 end
 
 section
-/-! The closure of the polar-trace graph is the diagonal graph in Fourier
-coordinates. Finite sums of modes approximate every point of that graph. -/
 namespace FieldTheory.Scalar.RoundClosed
 
 open MeasureTheory Filter FieldTheory.Vacuum.PolynomialDensity FieldTheory.Vacuum.PolynomialSymmetry
@@ -144,8 +139,6 @@ local notation "H" => Lp ℂ 2 ν
 
 abbrev coeff (u : H) (k : Mode d) : ℂ := inner ℂ (fullMode k) u
 
-/-- A pair is in the diagonal graph if all measured mode coefficients agree with multiplication by
-the round eigenvalue. -/
 def spectralGraph : Set (H × H) :=
   {z | ∀ k : Mode d, coeff z.2 k = (eigenvalue k : ℂ) * coeff z.1 k}
 
@@ -174,7 +167,6 @@ theorem coreGraph_sub_spectral : coreGraph (d := d) ⊆ spectralGraph := by
   rintro _ ⟨u,rfl⟩
   exact core_coeff u
 
-/-- The same finite mode sum approximates both coordinates of a graph point. -/
 def truncate (u : H) (A : Finset (Mode d)) : F :=
   ∑ k ∈ A, coeff u k • coreMode k
 
@@ -248,8 +240,6 @@ def massiveDiagonal (s : ℝ) (hs : 0 < s) : ℓ²(Mode d,ℂ) →L[ℂ] ℓ²(M
       rw [Real.norm_of_nonneg (inv_nonneg.mpr (add_nonneg (eigenvalue_nonneg k) hs.le))]
       exact inv_anti₀ hs (le_add_of_nonneg_left (eigenvalue_nonneg k)))
 
-/-- The bounded resolvent on the
-L² space of the unit sphere. -/
 def massiveResolvent (s : ℝ) (hs : 0 < s) : H →L[ℂ] H :=
   let b := (completedBasis d).repr.toContinuousLinearEquiv
   b.symm.toContinuousLinearMap.comp ((massiveDiagonal s hs).comp b.toContinuousLinearMap)
@@ -267,8 +257,6 @@ theorem massiveResolvent_coeff (s : ℝ) (hs : 0 < s) (f : H) (k : Mode d) :
   rw [LinearIsometryEquiv.apply_symm_apply]
   exact diagonal_apply ..
 
-/-- For every L² source f, membership of (u, f − s·u)
-in the closed graph is equivalent to u = (L + s)⁻¹ f. -/
 theorem massiveResolvent_iff (s : ℝ) (hs : 0 < s) (f u : H) :
     (u,f-(s:ℂ) • u) ∈ closure coreGraph ↔ u = massiveResolvent s hs f := by
   rw [graph_closure_exact]
@@ -308,8 +296,6 @@ end FieldTheory.Scalar.RoundClosed
 end
 
 section
-/-! Marked reflection commutes with the scalar polynomial Casimir.
-The signs on first derivatives disappear on squaring. -/
 namespace FieldTheory.Scalar.RoundParity
 
 open MvPolynomial FieldTheory.Scalar.PolynomialFold FieldTheory.Scalar.RotationCore
@@ -505,7 +491,6 @@ end FieldTheory.Scalar.RoundParity
 end
 
 section
-/-! Variational identities on the closed round operator graph. -/
 namespace FieldTheory.Scalar.RoundPositivity
 
 open FieldTheory.Scalar.RoundClosed FieldTheory.Scalar.RoundBasis FieldTheory.Scalar.RoundParity
@@ -582,8 +567,6 @@ theorem graph_sub {u v w z : H} (h₁ : (u,v) ∈ G) (h₂ : (w,z) ∈ G) :
   rw [inner_sub_right, inner_sub_right, mul_sub]
   exact congrArg₂ Sub.sub (h₁ k) (h₂ k)
 
-/-- The massive round inverse maximizes the quadratic on its
-closed graph, including all polynomial competitors. -/
 theorem objective_le_resolvent (s : ℝ) (hs : 0 < s) (f : H) {z : H × H} (hz : z ∈ G) :
     objective s f z ≤ pairing f (massiveResolvent s hs f) := by
   rcases z with ⟨u,v⟩
@@ -625,8 +608,6 @@ theorem resolvent_graph_objective (s : ℝ) (hs : 0 < s) (f : H) :
   change (inner ℂ _ _).re = (inner ℂ _ _).re at h
   linarith
 
-/-- If `g` equals `f` times the sign of the marked coordinate almost everywhere, then the pairings
-of `f` with `folded a n q` tend to the pairing of `g` with `X a * q`. The equator is a null set. -/
 theorem fold_pairing_limit (a : Fin d) (f g : H)
     (hfg : ∀ᵐ x ∂ν, (smoothSign 0 (mark a x.val):ℂ) * f x = g x)
     (q : Pol ℂ d) :
@@ -686,8 +667,6 @@ theorem fold_pairing_limit (a : Fin d) (f g : H)
 
 local notation "flipP" => FieldTheory.Scalar.PolynomialFold.flip
 
-/-- Folding odd polynomial tests and using graph
-density gives the estimate for the odd resolvent. -/
 theorem parity_resolvent_comparison (s : ℝ) (hs : 0 < s) (a : Fin d) (f g : H)
     (hfg : ∀ᵐ x ∂ν, (smoothSign 0 (mark a x.val):ℂ) * f x = g x)
     (hg : pull a g = -g) :
@@ -768,8 +747,6 @@ private theorem sign_zero_pos {t : ℝ} (ht : 0 < t) : smoothSign 0 t = 1 := by
 private theorem sign_zero_neg {t : ℝ} (ht : t < 0) : smoothSign 0 t = -1 := by
   simp [smoothSign,Real.sqrt_sq_eq_abs,abs_of_neg ht,ht.ne]
 
-/-- Every complex L² source supported in the marked open hemisphere has nonnegative reflection form
-for the massive resolvent. -/
 theorem reflection_positive (s : ℝ) (hs : 0 < s) (a : Fin d) (u : H)
     (hu : ∀ᵐ x ∂ν, mark a x.val ≤ 0 → u x = 0) :
     0 ≤ pairing (pull a u) (massiveResolvent s hs u) := by
@@ -815,8 +792,6 @@ end FieldTheory.Scalar.RoundPositivity
 end
 
 section
-/-! Euler’s identity identifies each
-spectral layer from its polynomial degree. -/
 namespace FieldTheory.Scalar.RoundEigenvalues
 
 open MvPolynomial MeasureTheory FieldTheory.Scalar.RotationEnergy FieldTheory.Scalar.RotationMetric
@@ -910,8 +885,6 @@ theorem flatTrace_lower {n : ℕ} {p : P} (hp : p.IsHomogeneous n) :
   · simp [hz]
   · exact (hh.totalDegree hz).le
 
-/-- On the quotient by polynomials of degree at most n,
-the degree-(n+1) term alone determines the eigenvalue. -/
 theorem top_degree (n : ℕ) (u : F) (hu : u ∈ W (n+1)) :
     roundL u - (lambda d (n+1):ℂ) • u ∈ W n := by
   obtain ⟨p,hp,hpu⟩ := hu
@@ -962,8 +935,6 @@ theorem layer_eigen (n : ℕ) (u : F) (hu : u ∈ layer W n) :
     have hz := inner_self_eq_zero.mp hh
     exact sub_eq_zero.mp hz
 
-/-- The completed basis found by orthogonal polynomial layers has the
-exact classical eigenvalue for every mode, including zero modes. -/
 theorem eigenvalue_exact (k : Mode d) : eigenvalue k = lambda d k.1 := by
   have hu : coreMode k ∈ layer W k.1 :=
     (layerBasis W roundL roundL_symmetric roundL_preserves k.1 k.2).property
@@ -979,8 +950,6 @@ end FieldTheory.Scalar.RoundEigenvalues
 end
 
 section
-/-! For dimensions at least two, each formal degree is realized by a
-nonzero concrete mode. This complements the exhaustion by polynomial layers. -/
 namespace FieldTheory.Scalar.RoundSpectrum
 
 open MeasureTheory FieldTheory.Scalar.RoundBasis FieldTheory.Scalar.RoundClosed FieldTheory.Scalar.RoundEigenvalues

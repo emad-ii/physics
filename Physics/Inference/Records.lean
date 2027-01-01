@@ -21,8 +21,6 @@ local notation "I" => Fin (d+3)
 local notation "V" => (I → ℝ)
 local notation "Mat" => Matrix I I ℝ
 
-/-- The sign of answer i in pattern f is 1 for yes and −1 for no. The function `reading` averages
-products of two such signs over all answer patterns. -/
 def sign (f : I → Bool) (i : I) : ℝ := if f i then 1 else -1
 
 def toggle {n : ℕ} (i : Fin n) (f : Fin n → Bool) : Fin n → Bool :=
@@ -84,7 +82,6 @@ local notation "V" => (I → ℝ)
 local notation "M" => Matrix I I ℝ
 
 def contrast (x : V) (i j : I) := x i - x j
-/-- The second moment of the signed probes over all patterns of yes/no answers. -/
 def power (x : V) := ∑ i, ∑ j, x i * x j * Dynamics.Opening.reading i j
 
 theorem power_eq (x : V) : power x = euclidean x x := by
@@ -92,7 +89,6 @@ theorem power_eq (x : V) : power x = euclidean x x := by
 
 def observe (x : V) := (contrast x, power x)
 
-/-- The record of x has exactly the completions x and theta x. -/
 theorem record_iff (x y : V) :
     observe y = observe x ↔ y = x ∨ y = theta x := by
   constructor
@@ -141,16 +137,10 @@ theorem completeTheta : Complete observe (theta (m:=d)) := by
     exact (congrArg observe h.symm).trans hz
   · exact fun h => ⟨y,h,rfl⟩
 
-/-- F ranges over all maps from V to V, with no linearity or continuity assumed. The reflection
-theta is the only one for which, at every x, the points with the same value of observe as x are
-exactly x and F x. -/
 theorem unique_companion (F : V → V) :
     Complete observe F ↔ F = theta := by
   exact ⟨fun hf => funext (agree hf completeTheta),fun h => h.symm ▸ completeTheta⟩
 
-/-- The first matrix has entries `reading i j`. Multiplication by the second sends x to its partner.
-The points with the same `observe` value as x are exactly x and that partner. The theorem
-`same_start` identifies `first` with the predicate `readings` in Configuration.lean. -/
 def first (p : M × M) : Prop :=
   (∀ i j, p.1 i j = Dynamics.Opening.reading i j) ∧
   Complete observe (fun x => p.2 *ᵥ x)
@@ -194,21 +184,16 @@ local notation "M" => Matrix I I ℝ
 
 def label (i : I) : V := fun j => if j = i then 1 else 0
 
-/-- The table. Only addition, multiplication and normalized counting. -/
 def score (z : V) (i : I) : ℝ :=
   (∑ f : I → Bool, ((∑ j, z j * Dynamics.Opening.sign f j) - Dynamics.Opening.sign f i)^2) /
     (Fintype.card (I → Bool) : ℝ)
 
-/-- Center the argument at the average label. -/
 def profile (x : V) : V :=
   score (fun j => x j + 1 / ((d + 3 : ℕ) : ℝ))
 
-/-- R ranges over all functions on coordinate displacements. -/
 def Fits (R : V → ℝ) : Prop :=
   ∀ z i, R (z - label i) = score z i
 
-/-- B is symmetric, additive in its first argument, and its diagonal fits the score table.
-Positivity, scalar linearity and continuity are not assumed. -/
 def Represents (B : V → V → ℝ) : Prop :=
   (∀ x y, B x y = B y x) ∧ (∀ x y z, B (x + y) z = B x z + B y z) ∧
     Fits (fun x => B x x)
@@ -383,15 +368,11 @@ open scoped Matrix BigOperators
 
 variable {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
 
-/-- Vary all sound yes/no questions and all input pairs. A yes certifies a consistent inference. A
-no says only that this particular question does not hold at the pair. -/
 def attainable {n : ℕ} (f : Fin n → Bool) : Prop :=
   ∃ (a b : S) (T : Fin n → S → S → Prop),
     (∀ i x y, T i x y → valid x ∧ entails x y) ∧
     (∀ i, f i = true ↔ T i a b)
 
-/-- One consistent inference suffices for every finite pattern of yes/no answers, even on a
-singleton carrier. Conversely any yes answer to a sound question gives a consistent inference. -/
 private theorem support :
     (∀ n (f : Fin n → Bool), attainable valid entails f) ↔ MU valid entails :=
   ⟨fun all =>
@@ -404,7 +385,6 @@ private theorem support :
       ⟨a,b,fun i x y => f i = true ∧ valid x ∧ entails x y,
         fun _ _ _ t => t.2, fun _ => ⟨fun eq => ⟨eq,h⟩,fun t => t.1⟩⟩⟩
 
-/-- Every pattern of yes and no that can occur, counted once. No measure on the questions. -/
 def patterns (n : ℕ) : Finset (Fin n → Bool) := by
   classical
   exact Finset.univ.filter (attainable valid entails)
@@ -434,8 +414,6 @@ def matchesScores (A : Finset (I → Bool)) (p : Mtx × Mtx) : Prop :=
     ∀ i j, p.1 i j = B (label i) (label j)) ∧
   Complete (profile A) (fun x => p.2 *ᵥ x)
 
-/-- Without a consistent inference every answer is no. At least three distinct points then give the
-same profile, even for an empty system. -/
 private theorem collapsed (none : ¬ MU valid entails) (i j : I) :
     profile (patterns valid entails (d+3)) (label i) =
       profile (patterns valid entails (d+3)) (label j) := by
@@ -470,7 +448,6 @@ private theorem impossible (none : ¬ MU valid entails) (p : Mtx × Mtx) :
   have bc : b ≠ c := fun h => Nat.noConfusion (Nat.succ.inj (congrArg Fin.val h : 1 = 2))
   exact distinct bc ((eq b ba).trans (eq c ca).symm)
 
-/-- Comparison before the dimension is determined, for every matrix pair. -/
 theorem entry (p : Mtx × Mtx) :
     matchesScores (patterns valid entails (d+3)) p ↔
       MU valid entails ∧ Compatibility.first p := by

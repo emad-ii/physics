@@ -4,11 +4,6 @@ public import Physics.Spinor.Weyl
 
 @[expose] public section
 
-/-! A homogeneous Yang–Mills sector of the round Weyl frame, Aᵢ = a γᵢ in temporal gauge. The
-spatial bracket of the frame is [Xⱼ,Xₖ] = 2 Xᵢ in cyclic order, so on spatially constant
-coefficients the magnetic curvature is [Aⱼ,Aₖ] - 2 Aᵢ, and the covariant curl includes both
-connection terms. Among the static solutions of the form a γᵢ the spin lift is the only one with
-nonzero curvature. -/
 namespace Physics.RoundGauge
 open FieldTheory.Vacuum FieldTheory.Vacuum.Geometry
 open ConcreteWeyl WeylBridge
@@ -31,7 +26,6 @@ def covCurl (A B : Triple) : Triple :=
 
 def gauss (A V : Triple) := ∑ i, bracket (A i) (V i)
 
-/-- V and W are the first two temporal derivatives of A. -/
 def vacuum (A V W : Triple) : Prop :=
   gauss A V = 0 ∧ W + covCurl A (magnetic A) = 0
 
@@ -121,7 +115,6 @@ theorem distinguished (a : ℂ) :
   · rintro rfl
     exact ⟨Or.inr (Or.inr rfl),by norm_num⟩
 
-/-- The covariant Laplacian on spatially constant doublets. -/
 def lap (A : Triple) : M := ∑ i, A i * A i
 
 theorem lap_frame (a : ℂ) : lap (frame a) = (-3*a^2) • (1:M) := by
@@ -129,8 +122,6 @@ theorem lap_frame (a : ℂ) : lap (frame a) = (-3*a^2) • (1:M) := by
   simp only [lap, Fin.sum_univ_three,frame,Matrix.smul_mul,Matrix.mul_smul,smul_smul]
   simp [clifford,aa,bb,cc]; module
 
-/-- A test doublet on the spin background. The static unit-norm field equation
-for a quartic potential fixes only the sum of the two coefficients. -/
 theorem unit_probe (μ quartic : ℂ) :
     -lap spin + (μ+quartic) • (1:M) = 0 ↔ μ+quartic = -3/4 := by
   rw [actual,lap_frame,← neg_smul,← add_smul,smul_eq_zero,or_iff_left one_ne_zero]

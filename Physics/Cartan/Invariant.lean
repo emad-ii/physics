@@ -15,8 +15,6 @@ public import Mathlib.Tactic.Ring
 @[expose] public section
 
 section
-/-! Invariance of a rank-four coefficient after the Lorentz action has been
-continued to coordinate quarter-turns in a complex orthonormal frame. -/
 
 namespace FieldTheory.Cartan.Invariant
 
@@ -27,7 +25,6 @@ def turn (a b i : Index) : Index := if i = a then b else if i = b then a else i
 
 def turnSign (b i : Index) : ℂ := if i = b then -1 else 1
 
-/-- A quarter-turn sends eₐ to eᵦ and eᵦ to −eₐ. -/
 def QuarterInvariant (T : Tensor) : Prop :=
   ∀ a b, a ≠ b → ∀ i j k l,
     T i j k l =
@@ -80,8 +77,6 @@ private theorem normalized_pivots {T : Tensor} (h : QuarterInvariant T)
       | (apply vanish 0 1 <;> norm_num [turn, turnSign]; done)
       | (apply vanish 0 2 <;> norm_num [turn, turnSign])
 
-/-- A quarter-turn invariant tensor, skew in its first pair, vanishes when its entries T 0 1 0 1 and
-T 0 1 2 3 vanish. -/
 theorem zero_of_pivots {T : Tensor} (h : QuarterInvariant T) (skew : SkewFirst T)
     (hM : T 0 1 0 1 = 0) (hV : T 0 1 2 3 = 0) : T = 0 := by
   have on0 (j k l : Index) (hj : j ≠ 0) : T 0 j k l = 0 := by
@@ -109,8 +104,6 @@ theorem zero_of_pivots {T : Tensor} (h : QuarterInvariant T) (skew : SkewFirst T
   rw [ht, hi', on0 _ _ _ hji]
   simp
 
-/-- The space of invariant skew coefficients injects into two coordinates,
-independently of how the invariant tensors were obtained. -/
 theorem ext_of_pivots {S T : Tensor}
     (hs : QuarterInvariant S) (ht : QuarterInvariant T)
     (ss : SkewFirst S) (st : SkewFirst T)
@@ -161,10 +154,8 @@ private theorem epsilonZ_inv : InvariantZ epsilonZ := by
   unfold InvariantZ
   decide
 
-/-- Crossed Kronecker contractions in the complex orthonormal frame. -/
 def metricWedge : Tensor := fun i j k l => (metricWedgeZ i j k l : ℂ)
 
-/-- The volume tensor in the positively oriented orthonormal frame. -/
 def epsilon : Tensor := fun i j k l => (epsilonZ i j k l : ℂ)
 
 private theorem cast_inv {Z : Index → Index → Index → Index → ℤ}
@@ -180,8 +171,6 @@ private theorem metricWedge_skewZ : ∀ i j k l, metricWedgeZ i j k l = -metricW
 
 private theorem epsilon_skewZ : ∀ i j k l, epsilonZ i j k l = -epsilonZ j i k l := by decide
 
-/-- Every quarter-turn invariant tensor that is skew in its first pair is a combination of the
-metric wedge and the volume tensor. The coefficients are its entries T 0 1 0 1 and T 0 1 2 3. -/
 theorem invariant_tensor {T : Tensor} (h : QuarterInvariant T) (skew : SkewFirst T) :
     T = fun i j k l =>
       T 0 1 0 1 * metricWedge i j k l + T 0 1 2 3 * epsilon i j k l := by
@@ -212,7 +201,6 @@ end FieldTheory.Cartan.Invariant
 end
 
 section
-/-! Laurent-polynomial continuation of an identity in a boost parameter. -/
 
 namespace FieldTheory.Cartan.Continue
 
@@ -221,9 +209,6 @@ open Polynomial
 noncomputable def posUnit (n : ℕ) : ℂˣ :=
   Units.mk0 ((n : ℂ) + 1) (by exact_mod_cast Nat.succ_ne_zero n)
 
-/-- Positive integer boosts already suffice. Multiplying by a Laurent
-monomial clears the denominators, and a nonzero polynomial has finitely
-many roots. -/
 theorem laurent_eq_zero (p : LaurentPolynomial ℂ)
     (hp : ∀ n : ℕ, LaurentPolynomial.eval₂ (RingHom.id ℂ) (posUnit n) p = 0) :
     p = 0 := by
@@ -241,8 +226,6 @@ theorem laurent_eq_zero (p : LaurentPolynomial ℂ)
   rw [hqz, map_zero, eq_comm] at hq
   exact (mul_eq_zero.mp hq).resolve_right (LaurentPolynomial.isUnit_T _).ne_zero
 
-/-- A Laurent identity holding for all positive integer boosts holds
-at the complex parameter giving the quarter-turn. -/
 theorem continue_to_quarter_turn (p : LaurentPolynomial ℂ)
     (hp : ∀ n : ℕ, LaurentPolynomial.eval₂ (RingHom.id ℂ) (posUnit n) p = 0) :
     LaurentPolynomial.eval₂ (RingHom.id ℂ) (Units.mk0 Complex.I Complex.I_ne_zero) p = 0 := by
@@ -261,7 +244,6 @@ def transform {R : Type*} [CommSemiring R]
     (i j k l : Index) : R :=
   ∑ p, ∑ q, ∑ r, ∑ s, M p i * M q j * M r k * M s l * S p q r s
 
-/-- Evaluating the Laurent transform is exactly the ordinary tensor action. -/
 private theorem evaluate_transform (z : ℂˣ)
     (M : Index → Index → LaurentPolynomial ℂ) (S : Tensor) (i j k l : Index) :
     evaluate z (transform M (fun p q r s => LaurentPolynomial.C (S p q r s)) i j k l) =
@@ -274,8 +256,6 @@ noncomputable def diagonal : LaurentPolynomial ℂ :=
 noncomputable def offDiagonal : LaurentPolynomial ℂ :=
   LaurentPolynomial.C (1 / 2 : ℂ) * (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1))
 
-/-- Boost matrix entries in a complex orthonormal basis. The coordinate
-indexed by a is the original real time direction multiplied by i. -/
 noncomputable def boost (a b p q : Index) : LaurentPolynomial ℂ :=
   if q = a then
     if p = a then diagonal else if p = b then LaurentPolynomial.C Complex.I * offDiagonal else 0
@@ -318,8 +298,6 @@ private theorem quarter_transform (a b : Index) (S : Tensor) (i j k l : Index) :
         S (turn b a i) (turn b a j) (turn b a k) (turn b a l) := by
   simp [transform, ite_mul, mul_ite]
 
-/-- Every complex tensor invariant under the integer positive boosts in a
-time-space plane is invariant under its coordinate quarter-turn. -/
 theorem boost_implies_quarter (a b : Index) (hab : a ≠ b) (S : Tensor)
     (h : ∀ n i j k l,
       transform (fun p q => evaluate (posUnit n) (boost a b p q)) S i j k l =
@@ -374,9 +352,6 @@ private theorem reverse_quarter (a b : Index) (hab : a ≠ b) (S : Tensor)
       _ = 1 := by simp [turn_sign_mul_self]
   rw [← mul_assoc, hu, one_mul]
 
-/-- For a tensor skew in its first pair, invariance under positive integer boosts and the spatial
-quarter-turns forces it to be a combination of the metric wedge and the volume tensor, with
-coefficients S 0 1 0 1 and S 0 1 2 3. -/
 theorem invariant_from_boosts_and_spatial (S : Tensor) (skew : SkewFirst S)
     (boosts : ∀ b, b ≠ 0 → ∀ n i j k l,
       transform (fun p q => evaluate (posUnit n) (boost 0 b p q)) S i j k l =
@@ -402,8 +377,6 @@ end FieldTheory.Cartan.Continue
 end
 
 section
-/-! The unit −1, the value of the boost parameter at which the central sign is evaluated in
-Equivariance.lean. -/
 
 namespace FieldTheory.Cartan.CentralSign
 

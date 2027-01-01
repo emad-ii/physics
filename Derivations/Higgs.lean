@@ -7,9 +7,6 @@ import all Physics.Cascade.Gauge
 
 @[expose] public section
 
-/-! A single scalar doublet. Assume invariance under the special unitary
-rotations of the two-dimensional block, and degree at most four on the
-neutral real line. No evenness or radial dependence is assumed. -/
 open private Physics.Gauge.adapt from Physics.Cascade.Gauge
 
 namespace Physics.Higgs
@@ -96,8 +93,6 @@ theorem variation (a μ b : ℝ) (z w : Pair) :
   simp
   ring
 
-/-- Local Euler–Lagrange balance on a homogeneous doublet. The acceleration
-is the second time jet and the spatial term is the spin Laplacian. -/
 def balance (V : Pair → ℝ) (z acc : Pair) : Prop :=
   ∀ w : Pair, HasDerivAt (fun t : ℝ => V (z + t • w))
     (-pairing (acc - (RoundGauge.lap RoundGauge.spin) *ᵥ z) w) 0

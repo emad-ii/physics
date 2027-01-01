@@ -5,10 +5,7 @@ public import Physics.Cascade.Geometry
 
 @[expose] public section
 
-/-! # The temperature of the vacuum kernel on a free fall
 
-The kernel `Zonal.G` of the unit four-sphere, scaled by H² to radius 1/H, is read
-on a great circle of length 2π/H and continued to the clock time of a free fall. -/
 
 namespace Physics.FreeFall
 noncomputable section
@@ -16,22 +13,16 @@ open Set Filter Topology Complex
 open Single hiding Report
 open scoped Real RealInnerProductSpace
 
-/-- The two-point function at complex clock time on a free fall. The bridge below shows that the
-kernel on the circle forces this formula. -/
 def W (H : ℝ) (τ : ℂ) : ℂ := -((H:ℂ)^2 / (16*(π:ℂ)^2)) / sinh (H*τ/2)^2
 
-/-- The open strip of width β below the real clock. -/
 def strip (β : ℝ) : Set ℂ := {τ | -β < τ.im ∧ τ.im < 0}
 
-/-- The strip with both edges, without the two coincident points. -/
 def edges (β : ℝ) : Set ℂ := {τ | -β ≤ τ.im ∧ τ.im ≤ 0} \ {0, -(β*I)}
 
-/-- Lowering the clock by β exchanges the two measurements in the heat balance. -/
 def Balance (f : ℂ → ℂ) (β : ℝ) : Prop := ∀ τ : ℝ, τ ≠ 0 → f (τ - β*I) = f (-τ)
 
 variable {H : ℝ}
 
-/-- The kernel formula itself, at the argument cosh Hτ. -/
 private theorem same (H : ℝ) (τ : ℂ) : W H τ = (H:ℂ)^2 * (1 / (8*(π:ℂ)^2*(1 - cosh (H*τ)))) := by
   have e : cosh (H*τ) = 1 + 2*sinh (H*τ/2)^2 := by
     rw [show (H:ℂ)*τ = 2*(H*τ/2) by ring, cosh_two_mul, cosh_sq]
@@ -40,7 +31,6 @@ private theorem same (H : ℝ) (τ : ℂ) : W H τ = (H:ℂ)^2 * (1 / (8*(π:ℂ
   ring
 
 
-/-- Recover the curvature scale from the ratio at two nonzero time separations. -/
 def scale (t r : ℝ) :=
   let c := r/2-1
   Real.log (c + Real.sqrt (c^2-1)) / |t|
@@ -96,7 +86,6 @@ private theorem smooth {τ : ℂ} (e : cosh (H*τ) ≠ 1) : DifferentiableAt ℂ
   have q := sub_ne_zero.mpr e.symm
   fun_prop (disch := simp [p, q])
 
-/-- With both edges the strip up to one turn meets the coincident points only at its corners. -/
 private theorem apart (h : 0 < H) {β : ℝ} (hβ : β ≤ 2*π/H) {τ : ℂ} (m : τ ∈ edges β) :
     cosh (H*τ) ≠ 1 := by
   intro e
@@ -133,8 +122,6 @@ private theorem opened (β : ℝ) : IsOpen (strip β) :=
 private theorem joined (β : ℝ) : IsPreconnected (strip β) :=
   ((convex_Ioo (-β) 0).linear_preimage imLm).isPreconnected
 
-/-- Two functions that are holomorphic on the strip and agree on the imaginary segment agree on the
-whole strip. -/
 private theorem identity {β : ℝ} (hβ : 0 < β) {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (strip β))
     (hg : DifferentiableOn ℂ g (strip β)) (e : ∀ s ∈ Ioo 0 β, f (-(s*I)) = g (-(s*I))) :
     EqOn f g (strip β) := by
@@ -149,8 +136,6 @@ private theorem identity {β : ℝ} (hβ : 0 < β) {f g : ℂ → ℂ} (hf : Dif
   refine c.frequently (Eventually.frequently ?_)
   filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds m.1 m.2)] with s hs using e s hs
 
-/-- No function that is continuous at the point where the circle closes agrees with the kernel along
-the circle. -/
 private theorem pole (h : 0 < H) {f : ℂ → ℂ} (c : ContinuousAt f (-((2*π/H : ℝ)*I)))
     (e : ∀ s ∈ Ioo 0 (2*π/H), f (-(s*I)) = W H (-(s*I))) : False := by
   have p : 0 < 2*π/H := by positivity
@@ -175,7 +160,6 @@ private theorem pole (h : 0 < H) {f : ℂ → ℂ} (c : ContinuousAt f (-((2*π/
   have o := tendsto_nhds_unique (t.congr' q) tendsto_const_nhds
   exact (by positivity : (H^2/(8*π^2) : ℝ) ≠ 0) (by exact_mod_cast o.symm)
 
-/-- Lowering the clock by a whole number of turns reverses it. -/
 private theorem turn (h : 0 < H) (n : ℕ) (τ : ℂ) :
     W H (τ - (n*(2*π/H) : ℝ)*I) = W H (-τ) := by
   have k : (H:ℂ) ≠ 0 := by exact_mod_cast h.ne'
@@ -214,18 +198,14 @@ private theorem multiples (h : 0 < H) {β : ℝ} (hβ : 0 < β) :
   · rintro ⟨n, rfl⟩ τ -
     exact turn h n τ
 
-/-- At clock time -is with 0 < s < β, off the source, f is the kernel at length s on the circle. -/
 def Reads (H : ℝ) (f : ℂ → ℂ) (β : ℝ) : Prop := ∀ s ∈ Ioo 0 β, Real.cos (H*s) ≠ 1 →
   f (-(s*I)) = ((H^2 * Zonal.G (Real.cos (H*s)) : ℝ) : ℂ)
 
-/-- A two-point function at inverse temperature β. It is holomorphic in the strip,
-continuous up to both edges away from coincidence, and in heat balance. -/
 structure Warm (f : ℂ → ℂ) (β : ℝ) : Prop where
   holomorphic : DifferentiableOn ℂ f (strip β)
   edge : ContinuousOn f (edges β)
   balance : Balance f β
 
-/-- T is a temperature of the vacuum kernel on the fall: some continuation is warm at 1/T. -/
 def Temperature (H T : ℝ) : Prop := 0 < H ∧ 0 < T ∧ ∃ f, Reads H f T⁻¹ ∧ Warm f T⁻¹
 
 private theorem reads {f : ℂ → ℂ} {β : ℝ} (h : 0 < H) (hβ : β ≤ 2*π/H) :
@@ -251,7 +231,6 @@ private theorem sides {β τ : ℝ} (p : 0 < β) (t : τ ≠ 0) :
   refine ⟨⟨by simp [p.le], ?_⟩, ⟨by simp [p.le], ?_⟩⟩ <;> rintro (q | q) <;>
     exact t (by simpa using congrArg re q)
 
-/-- Among periods 0 < β ≤ 2π/H, heat balance of W holds only at the full turn β = 2π/H. -/
 private theorem single (h : 0 < H) {β : ℝ} (p : 0 < β) (hβ : β ≤ 2*π/H)
     (b : Balance (W H) β) : β = 2*π/H := by
   obtain ⟨n, k⟩ := (multiples h p).mp b
@@ -310,11 +289,9 @@ private theorem sharp (h : 0 < H) {β : ℝ} (p : 0 < β) :
   · rintro rfl
     exact ⟨holomorphic h le_rfl, (multiples h p).mpr ⟨1, by simp⟩⟩
 
-/-- Unit axes of a free fall in a signed pairing: velocity a, position n. -/
 def Axes (p : Mat × Mat) (a n : Vec) : Prop :=
   polarized p a a = -1 ∧ polarized p n n = 1 ∧ polarized p a n = 0
 
-/-- The free fall through n/H with velocity a, in the five labels. -/
 def path (H : ℝ) (a n : Vec) (τ : ℝ) : Vec :=
   H⁻¹ • (Real.sinh (H*τ) • a + Real.cosh (H*τ) • n)
 
@@ -358,45 +335,30 @@ private theorem frame : Axes ground (axis 0) (axis 4) := by
   simp only [Axes, signed_chart, q_axis]
   simp [sg, mark, axis, FieldTheory.RealForm.sign]
 
-/-- The vacuum kernel of the four-sphere, a free fall at scale H, and its temperature. -/
 structure Bridge (z : AllScales) (H : ℝ) : Prop where
-  /-- On any great circle an invariant kernel that reads the vacuum on one equator is `Zonal.G`. -/
   sphere : ∀ (K : Zonal.Point → Zonal.Point → ℝ) (g : ℝ → ℝ) (n : Zonal.Point), Zonal.Extends g →
     (∀ R : Zonal.Point ≃ₗᵢ[ℝ] Zonal.Point, ∀ x y, K (R x) (R y) = K x y) → ‖n‖ = 1 →
     (∀ x y, ‖x‖ = 1 → ‖y‖ = 1 → x ≠ y → ⟪n,x⟫ = 0 → ⟪n,y⟫ = 0 → K x y = g ⟪x,y⟫) →
     ∀ e f, ‖e‖ = 1 → ‖f‖ = 1 → ⟪e,f⟫ = 0 → ∀ s : ℝ, Real.cos (H*s) ≠ 1 →
       K (Real.cos (H*s) • e + Real.sin (H*s) • f) e = Zonal.G (Real.cos (H*s))
-  /-- At imaginary clock time the function W is the kernel on the circle of length 2π/H. -/
   circle : ∀ s : ℝ, Real.cos (H*s) ≠ 1 →
     W H (-(s*I)) = ((H^2 * Zonal.G (Real.cos (H*s)) : ℝ) : ℂ)
-  /-- The kernel on the circle has exactly one holomorphic continuation to the strip. -/
   forced : ∀ f : ℂ → ℂ, (DifferentiableOn ℂ f (strip (2*π/H)) ∧ Reads H f (2*π/H)) ↔
     EqOn f (W H) (strip (2*π/H))
-  /-- Heat balance alone, at all complex times off the poles or at real times only, leaves
-  every whole multiple of 2π/H. -/
   multiples : ∀ β : ℝ, 0 < β → List.TFAE [
     ∀ τ : ℂ, sinh (H*τ/2) ≠ 0 → W H (τ - β*I) = W H (-τ), Balance (W H) β,
     ∃ n : ℕ, β = n*(2*π/H)]
-  /-- With holomorphy in the strip, only one turn of the circle remains. -/
   balance : ∀ β : ℝ, 0 < β →
     ((DifferentiableOn ℂ (W H) (strip β) ∧ Balance (W H) β) ↔ β = 2*π/H)
-  /-- The same without naming W: any warm continuation of the kernel is W at β = 2π/H. -/
   only : ∀ β : ℝ, 0 < β → ∀ f : ℂ → ℂ,
     (Reads H f β ∧ Warm f β) ↔ β = 2*π/H ∧ EqOn f (W H) (edges β)
-  /-- The two edges agree with the same regulator. The limits exist at separated times. -/
   boundary : (∀ t ε : ℝ, W H (t-(((2*π/H-ε:ℝ):ℂ)*I)) = W H (-(t:ℂ)-ε*I)) ∧
     (∀ t : ℝ, t ≠ 0 → Tendsto (fun ε : ℝ => W H ((t:ℂ)-ε*I)) (𝓝[>] 0) (𝓝 (W H t)))
-  /-- Two separated measurements determine H. -/
   ratio : ∀ t : ℝ, t ≠ 0 → W H t / W H ((2*t:ℝ):ℂ) = ((2+2*Real.cosh (H*t):ℝ):ℂ) ∧
     scale t (W H t / W H ((2*t:ℝ):ℂ)).re = H
-  /-- The curvature of every local solution and the cosmological constant, read from the
-  temperature. -/
   curvature : ∀ T, Temperature H T →
     (∀ v ∈ (z.1 H).patches, ∀ x ∈ v.U, scalarCurvature v x = 48*π^2*T^2) ∧
     FieldTheory.Projections.vacuumLambda H = 12*π^2*T^2
-  /-- The clock is proper time on a free fall in the hyperboloid (x,x) = 1/H² of the law's own
-  pairing: unit speed, and an acceleration H²x normal to it. There W is the same kernel formula
-  at the signed inner product, and depends only on elapsed time. -/
   fall : (∃ a n, Axes (z.1 H).pair a n) ∧ ∀ a n, Axes (z.1 H).pair a n →
     (∀ τ, polarized (z.1 H).pair (deriv (path H a n) τ) (deriv (path H a n) τ) = -1) ∧
     deriv (deriv (path H a n)) = H^2 • path H a n ∧

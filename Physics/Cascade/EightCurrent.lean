@@ -87,8 +87,6 @@ private theorem split (A : Columns) (x : Blocks) :
 def C (z : Pair) : Matrix (Fin 2) (Fin 3) ℂ :=
   fun i j => (clifford j *ᵥ Affine.mate z) i
 
-/-- Keep rz fixed. The first five columns stay put and the last three
-pick up the square of the phase. -/
 private theorem rotate (r : ℂ) (hr : r * star r = 1) (z : Pair) :
     (T r (star r • z)).submatrix id (Fin.castAdd 3) = Gauge.T z ∧
     (T r (star r • z)).submatrix id (Fin.natAdd 5) = (r*r) • C z := by
@@ -163,8 +161,6 @@ private theorem vanish (x : Blocks) (h : Invisible (assemble x)) (z : Pair) (hz 
   rw [a,b,Matrix.conjTranspose_smul] at e
   simpa only [Matrix.mul_smul,Matrix.smul_mul] using e
 
-/-- Enough points to distinguish the eight scalar coefficients in the five-mode block and either of
-the two mixed blocks. -/
 def pole : Fin 8 → Pair :=
   ![![1,0],![-1,0],![0,1],![0,-1],![3/5,4/5],![I,0],![0,I],![3/5,4*I/5]]
 
@@ -218,8 +214,6 @@ private theorem visible_zero
       simp
   exact inj ((zero M h).trans (zero 0 (by intros; simp)).symm)
 
-/-- Fifteen independent entries evaluated at five real unit spinors.
-Absorb the factors of i from the two imaginary Clifford matrices. -/
 private theorem isolated (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 : ℂ)
     (_h0 : x1 + x10 - x11 + x2 = 0)
     (_h1 : -x0 + x9 = 0)
@@ -352,7 +346,6 @@ private theorem rank (k : Kernel) : Module.finrank ℂ (LinearMap.range history)
 
 open FieldTheory.Vacuum
 
-/-- Frequencies of the two negative Weyl levels in the order of Affine.eight. -/
 def frequency : Fin 8 → ℝ := ![-5/2,-5/2,-5/2,-3/2,-3/2,-5/2,-5/2,-5/2]
 
 def waves (t : ℝ) (x : FrameBoost.S) : Columns := fun i j =>
@@ -460,67 +453,6 @@ theorem facts (a : Affine.Facts) (r : Radiation.Facts) (inv : Radiation.Inverse.
   let f := fun q : Radiation.Source => (q.1 0,Radiation.Inverse.lightField q)
   let k := reduction (visible_zero r.evaluation (fun _ _ e => inv.bijection.1 (congrArg f e)))
   ⟨k,gram,lowFormula,injectiveK,rank k,eigen a,wave_eq a,actual a⟩
-
-/-! The inverse radiation map also gives the kernel directly. This route keeps the
-inverse hypotheses explicit at each stage of the block calculation. -/
-namespace FromInverse
-
-private theorem visible_zero (r : Radiation.Facts) (inv : Radiation.Inverse.Facts)
-    (M : Five) (h : ∀ z, unitPoint z → Gauge.T z * M * (Gauge.T z)ᴴ = 0) : M = 0 := by
-  have zero (N : Five) (n : ∀ z, unitPoint z → Gauge.T z * N * (Gauge.T z)ᴴ = 0) :
-      Radiation.source N = 0 := by
-    apply Prod.ext
-    · apply read_zero
-      intro z hz
-      rw [(r.evaluation N z hz).1,MaxCurrent.density,MaxCurrent.lifted,n z hz]
-      simp
-    · funext i
-      apply read_zero
-      intro z hz
-      rw [(r.evaluation N z hz).2 i,MaxCurrent.flux,MaxCurrent.lifted,n z hz]
-      simp
-  apply inv.bijection.1
-  let f := fun q : Radiation.Source => (q.1 0,Radiation.Inverse.lightField q)
-  change f (Radiation.source M) = f (Radiation.source 0)
-  rw [zero M h,zero 0 (by intros; simp)]
-
-private theorem assemble_zero (r : Radiation.Facts) (inv : Radiation.Inverse.Facts)
-    (x : Blocks) (h : Invisible (assemble x)) : x = 0 := by
-  have v := vanish x h
-  apply Prod.ext
-  · exact visible_zero r inv x.1 (fun z u => (v z u).1)
-  apply Prod.ext
-  · exact mixed x.2.1 (fun z u => (v z u).2.1)
-  · have e : x.2.2ᴴ = 0 := by
-      apply mixed
-      intro z u
-      simpa only [Matrix.conjTranspose_mul,Matrix.conjTranspose_conjTranspose,
-        Matrix.conjTranspose_zero,Matrix.mul_assoc] using congrArg Matrix.conjTranspose (v z u).2.2
-    simpa using congrArg Matrix.conjTranspose e
-
-private theorem reduction (r : Radiation.Facts) (inv : Radiation.Inverse.Facts) : Kernel := by
-  refine ⟨?_,spare_K,trace_K,spare_assemble,trace_assemble,blocks_assemble,
-    Function.LeftInverse.injective blocks_assemble,assemble_blocks⟩
-  intro M
-  constructor
-  · intro h
-    have u : Invisible (assemble (normalize M)) := by
-      rw [assemble_blocks]
-      intro t ht z hz
-      rw [observe,Matrix.mul_sub,Matrix.sub_mul]
-      exact sub_eq_zero.mpr ((h t ht z hz).trans (invisible _ t ht z hz).symm)
-    have e := assemble_blocks M
-    rw [assemble_zero r inv (normalize M) u,map_zero] at e
-    exact ⟨_,sub_eq_zero.mp e.symm,fun D d => injectiveK (d.symm.trans (sub_eq_zero.mp e.symm))⟩
-  · rintro ⟨D,rfl,-⟩
-    exact invisible D
-
-theorem facts (a : Affine.Facts) (r : Radiation.Facts) (inv : Radiation.Inverse.Facts) :
-    Facts :=
-  let k := reduction r inv
-  ⟨k,gram,lowFormula,injectiveK,rank k,eigen a,wave_eq a,actual a⟩
-
-end FromInverse
 
 end
 end Physics.EightCurrent

@@ -5,11 +5,6 @@ public import Determination
 
 @[expose] public section
 
-/-! Flow time, inverse temperature and scalar heat time are distinct parameters. Every solution
-fixes all finite joint occupation projectors in flow time. At positive inverse temperature a
-four-mode Pauli imbalance vanishes exactly when the gaps balance. The scalar heat amplitude decays
-at rate `exponent k`, zero at gap 3/2. For the Taylor–Green profile on flat space, the rate
-determines the viscosity. -/
 
 namespace Physics.ResolvedTransport
 noncomputable section
@@ -33,8 +28,6 @@ private theorem fixed_number_free (t : ℝ) (i : Mode) :
   have h := spectral_mul (spectral_star (lower_spectrum i)) (lower_spectrum i) t
   simpa [Equilibrium.Heat.number, Evolution.phase] using h
 
-/-- All finite joint occupation distributions are stationary for every initial
-state, including correlated states away from thermal equilibrium. -/
 theorem fixed_block (r : Entailment.run S y) (h t : ℝ)
     {ι : Type} [Fintype ι] (e : ι ↪ Mode) (n : ι → Bool) :
     (y.2.2 h).flow t (block e n) = block e n := by
@@ -47,8 +40,6 @@ theorem fixed_block (r : Entailment.run S y) (h t : ℝ)
     rw [event, map_mul, ih, click]
     split <;> simp [num]
 
-/-- Even arbitrary cutoff-dependent time changes cannot create dynamics from these blocks alone. The
-readout may depend on the cutoff. -/
 theorem limit_constant (r : Entailment.run S y) {ι : ℕ → Type} [∀ k, Fintype (ι k)]
     (e : ∀ k, ι k ↪ Mode) (h : ℕ → ℝ) (clock : ℕ → ℝ → ℝ)
     (read : ∀ k, ((ι k → Bool) → A) → ℝ) (f : ℝ → ℝ)
@@ -58,8 +49,6 @@ theorem limit_constant (r : Entailment.run S y) {ι : ℕ → Type} [∀ k, Fint
   simp only [fixed_block r] at lim
   exact fun t s => tendsto_nhds_unique (lim t) (lim s)
 
-/-- Any fixed scalar function of the *entire* flow that is nondecreasing at nonnegative times is
-constant there. -/
 theorem monotone_constant (r : Entailment.run S y) (h : ℝ)
     (F : (A ≃⋆ₐ[ℂ] A) → ℝ)
     (mono : MonotoneOn (fun t => F ((y.2.2 h).flow t)) (Set.Ici 0)) :
@@ -74,7 +63,6 @@ theorem monotone_constant (r : Entailment.run S y) (h : ℝ)
   apply k.trans_eq
   simpa using (per.nat_mul n) 0
 
-/-- Binary fermionic gain minus loss with Pauli blocking. -/
 def pauli (f : Mode → ℝ) (i j k l : Mode) :=
   f k*f l*(1-f i)*(1-f j) - f i*f j*(1-f k)*(1-f l)
 
@@ -85,8 +73,6 @@ def transition (i j k l : Mode) := star (lower k) * star (lower l) * lower i * l
 
 def defect (i j k l : Mode) := gap i + gap j - (gap k + gap l)
 
-/-- The phase detuning of the quartic CAR transition vanishes exactly
-when the two thermal collision terms balance, channel by channel. -/
 theorem binary (r : Entailment.run S y) (h : ℝ) (b : Temp) (i j k l : Mode) :
     Eigen (y.2.2 h).flow (transition i j k l) (defect i j k l) ∧
     (pauli (occupation y.2 h b) i j k l = 0 ↔ defect i j k l = 0) := by
@@ -124,10 +110,6 @@ private theorem still (r : Entailment.run S y) (h : ℝ) (φ : St) (t : ℝ) (i 
   rw [population,((determination.entailment S).complete y |>.mp r).2]
   exact congrArg (fun X => (φ X).re) (fixed_number_free t i)
 
-/-- Empty the target mode alone, using the schedule theorem for the solution. A finite sum of Pauli
-gain-minus-loss terms agrees with the derivative for this state iff every channel creating
-the target without consuming it has zero rate. The test works for any finite channel list and all
-nonnegative rates, including the energy-conserving sublist. -/
 theorem collision_test (r : Entailment.run S y) (h : ℝ) (i : Mode) :
     ∃ φ : St, φ 1 = 1 ∧
       ∀ {ι : Type} [Fintype ι] (j k l : ι → Mode) (w : ι → ℝ) (_ : ∀ m, 0 ≤ w m) (t : ℝ),
@@ -173,8 +155,6 @@ def pressure (a t : ℝ) (x : Space) :=
 private theorem ddecay (a t : ℝ) : deriv (decay a) t = -a * decay a t :=
   (Equilibrium.Round.first a t).deriv
 
-/-- Unit spatial wave numbers. Advection now contributes to the equation,
-and the pressure cancels it. -/
 theorem taylor_green (a : ℝ) : NavierStokes (a/2) (vortex a) (pressure a) := by
   refine ⟨?_,fun t => by unfold pressure; fun_prop,?_⟩
   · intro i
@@ -190,8 +170,6 @@ theorem taylor_green (a : ℝ) : NavierStokes (a/2) (vortex a) (pressure a) := b
   · linear_combination (decay a t)^2 * Real.sin (x 1) * Real.cos (x 1) *
       Real.sin_sq_add_cos_sq (x 0)
 
-/-- Once the decay rate a of this unit-frequency profile is prescribed, the
-viscosity must be a/2. -/
 theorem viscosity_iff (a ν : ℝ) :
     NavierStokes ν (vortex a) (pressure a) ↔ ν = a/2 := by
   constructor
@@ -203,8 +181,6 @@ theorem viscosity_iff (a ν : ℝ) :
   · rintro rfl
     exact taylor_green a
 
-/-- For every real viscosity ν the vortex and pressure with rate 2ν
-solve the Navier–Stokes equation. -/
 theorem any_viscosity (ν : ℝ) : NavierStokes ν (vortex (2*ν)) (pressure (2*ν)) := by
   simpa using taylor_green (2*ν)
 
@@ -224,10 +200,6 @@ open FieldTheory.Scalar.RoundClosed (coeff)
 
 def exponent (k : Mode) := gap k ^ 2 - 9/4
 
-/-- The thermal odds at a common inverse temperature give the scalar heat multiplier through the
-difference of squares. This holds for every solution. The last clause uses that rate for a
-Taylor–Green field on flat space. By `any_viscosity` the same spatial profile works at any other
-rate with the corresponding viscosity. -/
 theorem thermal_vortex (r : Entailment.run S y) (h : ℝ) (k : Mode) :
     ∃ j : Mode, ∃ i : FieldTheory.Scalar.RoundBasis.Mode 5,
       gap j = 3/2 ∧ eigenvalue i = exponent k ∧

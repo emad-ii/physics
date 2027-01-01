@@ -4,14 +4,7 @@ public import Physics.Cascade.Consequences
 
 @[expose] public section
 
-/-!
-# From finite exchange to a shear mode
 
-A continuous semigroup of exchanges acts on the two marginals of a
-joint table. Its generator has a free time scale. Adding two streaming
-velocities gives a slow branch with a diffusive limit. The proof uses
-the formula for that branch and requires no convergence of derivatives.
--/
 
 namespace Physics.Transport
 noncomputable section
@@ -32,7 +25,6 @@ theorem fraction_valid {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) :
   unfold fraction decay
   constructor <;> linarith
 
-/-- Both marginals of an arbitrary joint table, including correlated inputs. -/
 theorem exchange_flow {z : AllScales} (hz : Consequences z) {ι : Type} [Fintype ι]
     (E : ι → ℝ) (J : ι × ι → ℝ) (r t : ℝ) :
     let K := swapMix (fraction r t) J
@@ -66,7 +58,6 @@ theorem generator (r a b t : ℝ) :
   unfold collision evolve Equilibrium.Round.speed
   ring
 
-/-- Each marginal has time derivative equal to its collision term. -/
 theorem collision_equation {z : AllScales} (hz : Consequences z) {ι : Type} [Fintype ι]
     (J : ι × ι → ℝ) (i : ι) (r t : ℝ) :
     let a := fun s => left (swapMix (fraction r s) J) i
@@ -82,9 +73,6 @@ theorem collision_equation {z : AllScales} (hz : Consequences z) {ι : Type} [Fi
   rw [l,h,(e t).1 i,(e t).2.1 i]
   exact ⟨generator .., generator ..⟩
 
-/-- For signed times, strict monotonicity and composition determine
-a unique positive rate. The proof applies the exchange-ratio
-classification to the contrast 1−2s and requires no differentiability. -/
 theorem clock_unique {s : ℝ → ℝ} (mono : StrictMono s)
     (add : ∀ t u, s (t+u) = s t + (1-2*s t)*s u) :
     ∃! r : ℝ, 0 < r ∧ s = fraction r := by
@@ -112,7 +100,6 @@ theorem clock_unique {s : ℝ → ℝ} (mono : StrictMono s)
       ring
     linarith
 
-/-- Contact with a replenished bath. -/
 def relax {ι : Type} (r t : ℝ) (p g : ι → ℝ) := mix (1 - decay r t) p g
 
 theorem relaxation {ι : Type} (r t : ℝ) (p g : ι → ℝ) (i : ι) :
@@ -124,7 +111,6 @@ theorem relaxation {ι : Type} (r t : ℝ) (p g : ι → ℝ) (i : ι) :
   unfold collision relax mix Equilibrium.Round.speed
   ring
 
-/-- An exponential relative-entropy bound for the measured finite Gibbs bath. -/
 theorem gibbs_relaxation {z : AllScales} (hz : Consequences z) (H : ℝ)
     (b : Temp) {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode)
     {p : (ι → Bool) → ℝ} (hp : Prob p) {r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
@@ -139,11 +125,7 @@ theorem gibbs_relaxation {z : AllScales} (hz : Consequences z) (H : ℝ)
   refine ⟨h.gibbsLaw,mix_prob a.le u hp h.positive.prob,?_,h.strictly _ a u p hp⟩
   simpa only [sub_sub_cancel, relax] using h.contracts _ a u p hp
 
-/-! ## Two-speed kinetic equation
 
-The unknowns are signed perturbations about equilibrium. The two equations
-use the same generator as above, with opposite streaming velocities.
--/
 
 def stream (r c ε : ℝ) (f g : ℝ → ℝ → ℝ) : Prop :=
   ∀ t y, ε^2 * deriv (fun s => f s y) t + ε*c * deriv (f t) y =
@@ -178,7 +160,6 @@ def rate (r c k ε : ℝ) := c^2*k^2 / denominator r c k ε
 def contrast (r c k ε : ℝ) := ε*c*k / denominator r c k ε
 def viscosity (r c : ℝ) := c^2/(2*r)
 
-/-- A nontrivial family solving both transport equations, including finite ε. -/
 theorem slow_branch {r c k ε : ℝ} (hr : 0 < r) (hε : ε^2*c^2*k^2 ≤ r^2) :
     let γ := rate r c k ε
     let d := contrast r c k ε
@@ -204,7 +185,6 @@ theorem slow_branch {r c k ε : ℝ} (hr : 0 < r) (hε : ε^2*c^2*k^2 ≤ r^2) :
 
 def shear (ν k t y : ℝ) := decay (ν*k^2) t * Real.cos (y*k)
 
-/-- Pointwise convergence of the total perturbation at every time and position. -/
 theorem shear_limit {r : ℝ} (hr : 0 < r) (c k t y : ℝ) :
     Tendsto (fun ε =>
       packet (rate r c k ε) (contrast r c k ε) k t y +
@@ -231,8 +211,6 @@ theorem shear_limit {r : ℝ} (hr : 0 < r) (c k t y : ℝ) :
   unfold packet decay
   ring
 
-/-- Constant-pressure incompressible shear (U(t,y),0,0) is divergence-free
-and its advective term vanishes. Its only remaining equation is this one. -/
 theorem shear_equation (ν k t y : ℝ) :
     deriv (fun s => shear ν k s y) t = ν * deriv (deriv (shear ν k t)) y := by
   have dx (x : ℝ) : HasDerivAt (fun z => z*k) k x := by
@@ -254,7 +232,6 @@ abbrev Space := Fin 3 → ℝ
 def dx (i : Fin 3) (f : Space → ℝ) (x : Space) :=
   deriv (fun y => f (Function.update x i y)) (x i)
 
-/-- Unit density and no body force. -/
 def NavierStokes (ν : ℝ) (u : ℝ → Space → Space) (p : ℝ → Space → ℝ) : Prop :=
   (∀ i, ContDiff ℝ 2 (fun y : ℝ × Space => u y.1 y.2 i)) ∧
   (∀ t, ContDiff ℝ 1 (p t)) ∧
@@ -264,8 +241,6 @@ def NavierStokes (ν : ℝ) (u : ℝ → Space → Space) (p : ℝ → Space →
 
 def velocity (ν k t : ℝ) (x : Space) : Space := ![shear ν k t (x 1),0,0]
 
-/-- The limiting mode solves the three-dimensional equation exactly.
-For this geometry the advection term vanishes. -/
 theorem shear_solution (ν k : ℝ) :
     NavierStokes ν (velocity ν k) (fun _ _ => 0) := by
   refine ⟨?_,fun _ => contDiff_const,?_⟩
@@ -278,8 +253,6 @@ theorem shear_solution (ν k : ℝ) :
   fin_cases i <;> simp [Fin.sum_univ_three,velocity,dx]
   exact shear_equation ν k t (x 1)
 
-/-- The same rate controls the measured swap generator, both streaming
-equations and the viscosity of the limiting Fourier mode. -/
 theorem kinetic_limit {z : AllScales} (hz : Consequences z) {s : ℝ → ℝ}
     (mono : StrictMono s) (add : ∀ t u, s (t+u) = s t + (1-2*s t)*s u) (c k : ℝ) :
     ∃! r : ℝ, 0 < r ∧ s = fraction r ∧
@@ -306,7 +279,6 @@ theorem kinetic_limit {z : AllScales} (hz : Consequences z) {s : ℝ → ℝ}
     cont.continuousWithinAt.eventually (gt_mem_nhds lt)
   exact eventual.mono fun ε he => slow_branch hr (le_of_lt he)
 
-/-- At a fixed nonzero speed the exchange family admits every positive viscosity. -/
 theorem viscosity_range {c ν : ℝ} (hc : c ≠ 0) (hν : 0 < ν) :
     ∃ r : ℝ, 0 < r ∧ viscosity r c = ν := by
   refine ⟨c^2/(2*ν), by positivity, ?_⟩

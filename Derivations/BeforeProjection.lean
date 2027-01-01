@@ -11,10 +11,6 @@ import all Physics.Cascade.EightCircle
 
 @[expose] public section
 
-/-! Compress the three diagonal matrices `hidden k` on the ambient doublet before restricting it to
-unit points. These matrices are hidden from the currents at unit points. The resulting `response`
-has a unique primitive vanishing at unit points, namely `energy`. Interpreting this response
-functional as the potential of an independent dynamical field requires a further assumption. -/
 namespace Physics.BeforeProjection
 noncomputable section
 open EightCurrent Gauge Higgs Matrix
@@ -32,8 +28,6 @@ theorem distinct : Function.Injective axis := by
   simp [axis,Matrix.single_apply] at d
   exact e d.symm
 
-/-- The pulse can distinguish the three directions even though the entire
-physical current history of each vanishes. -/
 theorem loss (d : EightCurrent.Facts) (pulse : EightPulse.Facts) :
     (∀ k, (hidden k).trace = 0 ∧ silent (hidden k) ∧ history (hidden k) = 0 ∧
       EightPulse.decode (EightPulse.read (hidden k)) = axis k) ∧
@@ -49,8 +43,6 @@ theorem loss (d : EightCurrent.Facts) (pulse : EightPulse.Facts) :
     rw [← pulse.inverse (axis i),← pulse.inverse (axis j)]
     exact congrArg EightPulse.decode h
 
-/-- Before restriction to unit points, the same current gives a scalar matrix. This holds on the
-whole ambient doublet in each of the three complementary slots. -/
 theorem compression (k : Fin 3) (z : Pair) :
     observe (hidden k) 1 z = ((Higgs.size z:ℂ)-1) • (1:Two) := by
   have h : (Higgs.size z:ℂ) = z 0 * star (z 0) + z 1 * star (z 1) := by
@@ -69,8 +61,6 @@ theorem unit_iff (z : Pair) : unitPoint z ↔ Higgs.size z = 1 := by
     Complex.mul_conj,← Complex.ofReal_add,Complex.ofReal_eq_one]
   rfl
 
-/-- Any single diagonal axis `k` already detects the null condition on this chart. That condition,
-`EightEvent.Null`, asks that the compression of `K D` vanish for every coefficient `D`. -/
 theorem event (d : EightEvent.Facts) (k : Fin 3) (z : Pair) :
     EightEvent.Null (EightEvent.graph (EightEvent.chart 1 z)) ↔
       observe (hidden k) 1 z = 0 := by
@@ -90,7 +80,6 @@ theorem cubic (k : Fin 3) (z : Pair) : response k z = (Higgs.size z - 1) • z :
   rw [response,compression,Matrix.smul_mulVec,Matrix.one_mulVec,
     ← Complex.coe_smul,Complex.ofReal_sub,Complex.ofReal_one]
 
-/-- An energy primitive normalized to zero on the events. -/
 def energy (z : Pair) : ℝ := (Higgs.size z - 1)^2/4
 
 theorem differential (k : Fin 3) (z w : Pair) :
@@ -108,8 +97,6 @@ def Primitive (k : Fin 3) (V : Pair → ℝ) : Prop :=
   (∀ z, unitPoint z → V z = 0) ∧ ∀ z w : Pair,
     HasDerivAt (fun t : ℝ => V (z + t • w)) (pairing (response k z) w) 0
 
-/-- Integrability and uniqueness of the real primitive, using only its
-additive constant at the event locus. -/
 theorem unique (p : EightPulse.Facts) (k : Fin 3) (V : Pair → ℝ) :
     Primitive k V ↔ V = energy := by
   have zero (z : Pair) (h : unitPoint z) : energy z = 0 := by
@@ -132,8 +119,6 @@ theorem unique (p : EightPulse.Facts) (k : Fin 3) (V : Pair → ℝ) :
   · rintro rfl
     exact ⟨zero,differential k⟩
 
-/-- The real derivative at any event is twice the radial projection.
-There are no tangential restoring terms. -/
 theorem stiffness (k : Fin 3) {z : Pair} (hz : unitPoint z) (w : Pair) :
     HasDerivAt (fun t : ℝ => response k (z + t • w)) ((2*pairing z w) • z) 0 := by
   have form (t : ℝ) : Higgs.size (z + t • w) = Higgs.size z + 2*pairing z w*t + Higgs.size w*t^2 := by
@@ -153,8 +138,6 @@ theorem radial (k : Fin 3) {z : Pair} (hz : unitPoint z) :
     simpa [pairing,Higgs.size,Complex.normSq_apply] using (unit_iff z).mp hz
   simpa [e] using stiffness k hz z
 
-/-- For a unit field the spatial Laplacian in the spin-background equation
-fixes the acceleration at −(3/4)z, excluding a static solution. -/
 theorem spin_test {z : Pair} (hz : unitPoint z) (acc : Pair) :
     Higgs.balance energy z acc ↔ acc = -((3/4:ℝ) • z) := by
   have e : energy = potential (1/4) (-1) 1 := by

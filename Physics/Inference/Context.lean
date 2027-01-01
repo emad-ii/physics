@@ -7,8 +7,6 @@ public import Physics.Scalar.HeatFlow
 @[expose] public section
 
 section
-/-! Equality of pattern sets, including empty carriers, before any scoring.
-The public comparison itself uses contextual tests. -/
 namespace Equilibrium.Context
 noncomputable section
 open Foundation.Root Single Single.Dimension Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
@@ -50,8 +48,6 @@ end Equilibrium.Context
 end
 
 section
-/-! For any family with `Coverage` at every scale the relation equals the reference one. The
-coordinates and the thermal relation are the same in both. -/
 namespace Equilibrium.Wide
 noncomputable section
 open Foundation.Root Single Single.Dimension Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat

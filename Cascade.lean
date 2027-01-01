@@ -2,7 +2,12 @@ module
 
 public import Bridge.Laws
 public import Derivations.Universality
-public import Derivations
+public import Derivations.Dirac
+public import Derivations.Gravity
+public import Derivations.ResolvedTransport
+public import Derivations.SlotOrbit
+public import Derivations.Waves
+public import Derivations.YangMills
 
 @[expose] public section
 
@@ -54,10 +59,60 @@ end Physics.Cascade
 
 namespace Physics
 noncomputable section
+open Foundation.Root Single Equilibrium.Heat
+open FieldTheory.Vacuum FieldTheory.Vacuum.ConcreteWeyl
+open EightMaxwell
 universe u v
 
-/-- The same equivalence identifies each physical model with the positive-scale projection of
-a unique comparison run whose law satisfies all clauses of `Derived`. -/
+structure Derived (z : AllScales) : Prop where
+  base : Consequences z
+  thermalGauge : ∀ h b, ThermalGauge.Recovery (z.2 h) b
+  chargeLattice : ∀ h b M, let C := ThermalGauge.correlation (z.2 h) b
+    ThermalGauge.TracelessInvariant C M ∧ ThermalGauge.IntegralSpectrum M ↔
+      ∃! k : ℤ, M = (k : ℂ) • ThermalGauge.chargeMatrix C
+  kernelCenter : ∀ h b X, ThermalGauge.PreservesKernel X ↔
+    ∃! M, ThermalGauge.Central (ThermalGauge.correlation (z.2 h) b) M ∧ X = ThermalGauge.extend M
+  flrw : ∀ {H : ℝ} {p : Patch}, p ∈ (z.1 H).patches →
+    ∀ {x}, x ∈ p.U → ∀ {a u w k : ℝ}, 0 < a →
+      FieldTheory.Cartan.FieldVacuum.curvature p.E p.Γ x = Gravity.flrw a u w k →
+      w = H^2*a ∧ u^2+k = H^2*a^2
+  radiation : ∀ M : EightCurrent.Eight, M.trace = 0 →
+    ∃! y : EightMaxwell.Source × EightMaxwell.Vector × EightMaxwell.Vector,
+      records M y.1 ∧ maxwell y.1 y.2 ∧
+      waveOp y.2.1 = -dot y.1.2 ∧ waveOp y.2.2 = curl y.1.2
+  dirac : ∀ (h : ℝ) (C : Cov), C ∈ (z.1 h).scalars →
+    ∃! p : Cal × Cal, Equilibrium.Round.readsPair C p ∧ Pairing.Statement p.2.val ∧
+      Dirac.Dynamics (Real.sqrt p.2.val) ∧
+      ∀ x : Spinor × Spinor, ∃! u, u 0 = x ∧ Dirac.Solves (Real.sqrt p.2.val) u
+  balance : ∀ h b i j k l,
+    ResolvedTransport.pauli (ResolvedTransport.occupation z h b) i j k l = 0 ↔
+      ResolvedTransport.defect i j k l = 0
+  spin : RoundGauge.vacuum RoundGauge.spin 0 0 ∧ RoundGauge.magnetic RoundGauge.spin ≠ 0
+  orders : ∀ X, SlotOrbit.KeepsLines X ∧ SlotOrbit.KeepsOrders X ↔
+    ∃! c : ℂ, X = c • (1:EightCurrent.Three)
+
+theorem derivedFromRun {L : Type u} {G : Type v} {S : Consequence L G}
+    {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) : Derived y.2 := by
+  have c : Consequences y.2 := by
+    rw [((determination.entailment S).complete y |>.mp r).2]
+    exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
+  let d := determination.{u,v}
+  have run := (Comparison.run_iff S y).mpr r
+  exact {
+    base := c
+    thermalGauge := ThermalGauge.fromSolution run
+    chargeLattice := ThermalGauge.latticeFromSolution run
+    kernelCenter := ThermalGauge.centerFromSolution run
+    flrw := Gravity.friedmann c.geometry
+    radiation := radiation d.transport d.eightMaxwell
+    dirac := Dirac.fromRun r
+    balance := fun h b i j k l => (ResolvedTransport.binary r h b i j k l).2
+    spin := by
+      have h := (RoundGauge.distinguished (1/2)).mpr RoundGauge.actual.symm
+      rwa [← RoundGauge.actual] at h
+    orders := SlotOrbit.scalar d.mixed
+  }
+
 theorem equationsFromModel :
     ∃ e : Palomar.Candidate ≃ Equilibrium.Heat.Candidate,
       ∀ (L : Type u) (G : Type v) (S : Palomar.Consequence L G) (z : Palomar.Candidate),
@@ -68,6 +123,18 @@ theorem equationsFromModel :
   rw [h L G S z]
   exact existsUnique_congr fun y => and_congr_right fun r =>
     (and_iff_left (derivedFromRun ((Comparison.run_iff S.stock y).mp r))).symm
+
+theorem equationsFromInference {L : Type u} {G : Type v} (S : Consequence L G) :
+    S.MU ↔ ∃! y, Entailment.run S y ∧ Derived y.2 := by
+  constructor
+  · intro m
+    obtain ⟨y,r,one⟩ := (determination.entailment S).determined.mp m
+    exact ⟨y, ⟨r,derivedFromRun r⟩, fun x hx => one x hx.1⟩
+  · rintro ⟨y,⟨r,_⟩,_⟩
+    exact (((determination.entailment S).complete y).mp r).1
+
+theorem fromTrue : ∃! y, Entailment.run Corollaries.implication y ∧ Derived y.2 :=
+  (equationsFromInference _).mp ⟨(True,True),fun k => k trivial,id⟩
 
 end
 end Physics
