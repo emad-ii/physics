@@ -546,6 +546,10 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "equation transport" #[`Palomar.relations_stock] reserved
   let _ ← stats env owners "equivalence before the answer" #[`Palomar.oneLaw_iff]
     #[`Physics.oneLaw, `Physics.commonLaw, `Physics.determination, `Equilibrium.Heat.fixedLaw]
+  let _ ← stats env owners "challenge stages"
+    #[`Physics.patternsComplete, `Physics.scorePair, `Physics.vacuumDimension,
+      `Physics.vacuumGeometry, `Physics.scalarResolution, `Physics.curvatureCoefficient]
+    #[`Physics.determination, `Physics.commonLaw, `Physics.oneLaw]
   let one ← stats env owners "oneLaw" #[`Physics.oneLaw] #[`Physics.determination]
   for n in #[`Palomar.oneLaw_iff, `Palomar.models_iff, `Palomar.geometric_iff,
              `Palomar.relations_stock, `Palomar.field_pair_eq, `Physics.commonLaw] do

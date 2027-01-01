@@ -24,7 +24,26 @@ theorem scorePair {L : Type u} {G : Type v} (S : Palomar.Consequence L G)
       p = (1, Matrix.of fun i j => if i = j then 1 - (2 : ℝ) / ((d+3 : ℕ) : ℝ)
         else -((2 : ℝ) / ((d+3 : ℕ) : ℝ))) := by
   rw [Palomar.matchesScores_stock, Palomar.mu_stock]
-  exact (Physics.determination.{u,v}.systems S.stock).2.2 d p
+  change InferenceOpening.matchesScores (Equilibrium.Context.patterns S.stock (d+3)) p ↔
+    S.stock.MU ∧ p = Physics.pair d
+  have all (m : S.stock.MU) : Equilibrium.Context.patterns S.stock = Physics.cube := by
+    funext n
+    apply Finset.eq_univ_of_forall
+    intro f
+    rw [← Palomar.patterns_stock]
+    exact (patternsComplete S).mp ((Palomar.mu_stock S).mpr m) n f
+  constructor
+  · intro q
+    have m : S.stock.MU := by
+      rw [Equilibrium.Context.bridge_patterns] at q
+      exact (Equilibrium.Context.bridge_mu S.stock).mp
+        (Equilibrium.Heat.necessary (Equilibrium.Context.premise S.stock)
+          (Equilibrium.Context.step S.stock) q.2)
+    rw [all m] at q
+    exact ⟨m,(Physics.each_pair d p).mp q⟩
+  · rintro ⟨m,rfl⟩
+    rw [all m]
+    exact (Physics.each_pair d _).mpr rfl
 
 theorem vacuumDimension (H : ℝ) (d : ℕ) :
     (∃! V, Palomar.Native.realized (Palomar.Native.problem H d) V) ↔ d+2 = 4 := by
