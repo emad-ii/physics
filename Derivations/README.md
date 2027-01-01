@@ -58,6 +58,9 @@
 | Equivalence and active mass | [DustMotion](DustMotion.lean) · [StaticDust](StaticDust.lean) · [FreeFallTest](FreeFallTest.lean) · [ActiveMass](ActiveMass.lean) |
 | Persistent mass and potential bounds | [PersistentMass](PersistentMass.lean) · [BeatCalibration](BeatCalibration.lean) · [StablePotential](StablePotential.lean) |
 | Family spectra and the weak angle | [FamilyMass](FamilyMass.lean) · [FamilyTrace](FamilyTrace.lean) · [KineticNormalization](KineticNormalization.lean) |
+| [Shared mass profiles](../docs/SharedMass.md) | [MassSections](MassSections.lean) · [SpectralRatios](SpectralRatios.lean) · [SharedDoublet](SharedDoublet.lean) |
+| Individual and averaged response | [RadialFreedom](RadialFreedom.lean) · [MassResponse](MassResponse.lean) · [TraceFreedom](TraceFreedom.lean) · [ScalarFluctuation](ScalarFluctuation.lean) |
+| Scalar forces and coupled matter | [RadialFall](RadialFall.lean) · [SpinorLift](SpinorLift.lean) · [ScalarPulse](ScalarPulse.lean) · [ScalarCharge](ScalarCharge.lean) |
 | Four-mode Bell correlations | [VacuumBell](VacuumBell.lean) |
 | Transport equations and limits | [Transport](Transport.lean) · [ResolvedTransport](ResolvedTransport.lean) · [AdvectedFlow](AdvectedFlow.lean) · [CollisionOrbit](CollisionOrbit.lean) · [KineticFlow](KineticFlow.lean) · [SignedLimit](SignedLimit.lean) |
 

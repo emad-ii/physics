@@ -53,6 +53,11 @@ public import Derivations.FamilyMass
 public import Derivations.FamilyTrace
 public import Derivations.StablePotential
 public import Derivations.KineticNormalization
+public import Derivations.SharedDoublet
+public import Derivations.MassResponse
+public import Derivations.TraceFreedom
+public import Derivations.ScalarFluctuation
+public import Derivations.ScalarCharge
 @[expose] public section
 
 /-! Results proved from the solution of the six steps. Each clause of `Derived` states its

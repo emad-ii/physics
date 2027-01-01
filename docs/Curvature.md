@@ -1,6 +1,6 @@
 # Spatial derivatives determine curvature evolution in vacuum
 
-[The six corollaries](../CASCADE.md#the-six-corollaries) · [`Derived.curvature`](../Derivations.lean#L88-L91) · [Changes of observer](Observers.md)
+[The six corollaries](../CASCADE.md#the-six-corollaries) · [`Derived.curvature`](../Derivations.lean#L93-L96) · [Changes of observer](Observers.md)
 
 In vacuum, the spatial derivatives of curvature fix its covariant time derivative wherever the required derivatives exist. An incoming wave shows why an observer’s entire past on one line can still leave the next measurement undetermined.
 

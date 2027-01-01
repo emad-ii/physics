@@ -46,6 +46,8 @@ The converse has content at all velocities. Replacing $(B,p)$ by $(kB,kp)$ scale
 
 The original general particle Hamiltonian permits a potential $BGx$ independent of inertial mass. `arbitrary` gives actual trajectories released from the same point at rest with acceleration $-(B/m)G$ for any ratio. This tests the freedom of an external potential. It does not identify every such potential with gravity.
 
+[Shared mass profiles](SharedMass.md) tests whether the required proportionality follows from MU. It separates fixed spectral species, individual doublet responses and more general couplings to one scalar. The last case includes two explicit spinor solutions with a varying mass ratio in a sourced spacetime.
+
 ### Active gravitational mass
 
 [The spherical calculation](../Derivations/ActiveMass.lean) uses areal radius and the static curvature form. With $\Lambda=3H^2$ the $00$ equation is equivalent to

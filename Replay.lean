@@ -299,6 +299,79 @@ def necessityRoots : Array Name := #[
     `Physics.KineticNormalization.ratio, `Physics.KineticNormalization.all_pairs,
     `Physics.KineticNormalization.freedom]
 
+/-- Fixed spectral sectors, doublet response, scalar forces and coupled dynamics. -/
+def sharedRoots : Array Name := #[
+    `Physics.MassSections.unique, `Physics.MassSections.allScales,
+    `Physics.MassSections.mode, `Physics.MassSections.sameProbe,
+    `Physics.MassSections.recorded, `Physics.MassSections.tests,
+    `Physics.MassSections.sections, `Physics.MassSections.fixed_iff,
+    `Physics.MassSections.scale_choice, `Physics.MassSections.underMU,
+    `Physics.SpectralRatios.recover, `Physics.SpectralRatios.identify,
+    `Physics.SpectralRatios.occupied, `Physics.SpectralRatios.local_reading,
+    `Physics.SpectralRatios.clock_iff, `Physics.SpectralRatios.realizes_iff,
+    `Physics.SpectralRatios.shared, `Physics.SpectralRatios.beat_profile,
+    `Physics.SpectralRatios.fromRun, `Physics.SpectralRatios.ratio,
+    `Physics.SpectralRatios.underMU, `Physics.SharedDoublet.scale_sq,
+    `Physics.SharedDoublet.scale_zero, `Physics.SharedDoublet.scale_pos,
+    `Physics.SharedDoublet.scale_neutral, `Physics.SharedDoublet.pole,
+    `Physics.SharedDoublet.common, `Physics.SharedDoublet.normalized,
+    `Physics.SharedDoublet.family, `Physics.SharedDoublet.reference,
+    `Physics.SharedDoublet.rescale, `Physics.SharedDoublet.spectrum,
+    `Physics.SharedDoublet.varying_iff, `Physics.SharedDoublet.output,
+    `Physics.SharedDoublet.different_grams, `Physics.SharedDoublet.recover_spectrum,
+    `Physics.SharedDoublet.varying_spectrum_iff, `Physics.SharedDoublet.underMU,
+    `Physics.RadialFreedom.response, `Physics.RadialFreedom.on_unit,
+    `Physics.RadialFreedom.on_event, `Physics.RadialFreedom.pole,
+    `Physics.RadialFreedom.spin, `Physics.RadialFreedom.phase,
+    `Physics.RadialFreedom.degree, `Physics.RadialFreedom.channel,
+    `Physics.RadialFreedom.diagonal, `Physics.RadialFreedom.different,
+    `Physics.RadialFreedom.not_extends, `Physics.RadialFreedom.not_homogeneous,
+    `Physics.RadialFreedom.all_scalings, `Physics.RadialFreedom.rigidity,
+    `Physics.RadialFreedom.energy_iff, `Physics.RadialFreedom.fails_energy,
+    `Physics.RadialFreedom.spin_zero, `Physics.RadialFreedom.underMU,
+    `Physics.MassResponse.scalar, `Physics.MassResponse.zero_value,
+    `Physics.MassResponse.at_event, `Physics.MassResponse.calibrated,
+    `Physics.MassResponse.polarization, `Physics.MassResponse.recover,
+    `Physics.MassResponse.all_probes, `Physics.MassResponse.finite_iff,
+    `Physics.MassResponse.work_iff, `Physics.MassResponse.full_iff,
+    `Physics.MassResponse.spin_iff, `Physics.MassResponse.cubic_sector,
+    `Physics.MassResponse.witness, `Physics.MassResponse.distinguish,
+    `Physics.MassResponse.underMU, `Physics.TraceFreedom.positive,
+    `Physics.TraceFreedom.endpoints, `Physics.TraceFreedom.rotation,
+    `Physics.TraceFreedom.average, `Physics.TraceFreedom.difference,
+    `Physics.TraceFreedom.slopes, `Physics.TraceFreedom.exact_energy,
+    `Physics.TraceFreedom.exact_response, `Physics.TraceFreedom.weight_pos,
+    `Physics.TraceFreedom.on_unit, `Physics.TraceFreedom.at_zero,
+    `Physics.TraceFreedom.rays, `Physics.TraceFreedom.spin,
+    `Physics.TraceFreedom.phase, `Physics.TraceFreedom.diagonal,
+    `Physics.TraceFreedom.matrix_average, `Physics.TraceFreedom.different,
+    `Physics.TraceFreedom.trace_average, `Physics.TraceFreedom.fails_individual,
+    `Physics.TraceFreedom.fromRun, `Physics.RadialFall.pos,
+    `Physics.RadialFall.slope, `Physics.RadialFall.along,
+    `Physics.RadialFall.energy, `Physics.RadialFall.flow,
+    `Physics.RadialFall.release, `Physics.RadialFall.roots,
+    `Physics.RadialFall.compare, `Physics.RadialFall.different,
+    `Physics.SpinorLift.roundtrip, `Physics.SpinorLift.derivative,
+    `Physics.SpinorLift.lift, `Physics.SpinorLift.lift_iff,
+    `Physics.ScalarPulse.positive, `Physics.ScalarPulse.circle,
+    `Physics.ScalarPulse.derivatives, `Physics.ScalarPulse.profile,
+    `Physics.ScalarPulse.field, `Physics.ScalarPulse.gradient,
+    `Physics.ScalarPulse.phase, `Physics.ScalarPulse.motion,
+    `Physics.ScalarPulse.readings, `Physics.ScalarPulse.driven,
+    `Physics.ScalarPulse.totals, `Physics.ScalarPulse.exchange,
+    `Physics.ScalarPulse.gravity, `Physics.ScalarPulse.drift,
+    `Physics.ScalarPulse.bounded, `Physics.ScalarPulse.agrees,
+    `Physics.ScalarPulse.no_reclock, `Physics.ScalarPulse.fromRun,
+    `Physics.ScalarPulse.underMU, `Physics.ScalarCharge.trace,
+    `Physics.ScalarCharge.transfer, `Physics.ScalarCharge.local_release,
+    `Physics.ScalarCharge.charge_iff, `Physics.ScalarCharge.family,
+    `Physics.ScalarCharge.fall, `Physics.ScalarCharge.unequal,
+    `Physics.ScalarFluctuation.at_equilibrium, `Physics.ScalarFluctuation.translation,
+    `Physics.ScalarFluctuation.expression, `Physics.ScalarFluctuation.decreasing,
+    `Physics.ScalarFluctuation.crossing_data, `Physics.ScalarFluctuation.positive,
+    `Physics.ScalarFluctuation.no_factor, `Physics.ScalarFluctuation.fromRun,
+    `Physics.ScalarFluctuation.underMU]
+
 def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
     `Physics.ObserverMetric.preserves, `Physics.ObserverMetric.undo,
@@ -515,7 +588,7 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.Settling.settles, `Physics.Settling.scale, `Physics.Settling.proper,
     `Physics.Settling.interval,
     `Physics.Higgs.doublet, `Physics.Feedback.coupled, `Physics.Transport.viscosity_range,
-    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ matterRoots ++ necessityRoots
+    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ matterRoots ++ necessityRoots ++ sharedRoots
 
 def challengeStages : Array Name := #[
     `Physics.patternsComplete, `Physics.scorePair, `Physics.vacuumDimension,
@@ -732,8 +805,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 257 do
-    throw <| IO.userError s!"expected 257 proof modules, found {modules.size}"
+  unless modules.size == 268 do
+    throw <| IO.userError s!"expected 268 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -1120,7 +1193,7 @@ def verify (inventory : Bool) : IO Unit := do
     quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
     #[`Physics.physical] ++ roots ++
     challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
-    equations ++ cascadeDerivedRoots ++ results.flatten ++ alternatives ++ matterRoots ++ necessityRoots
+    equations ++ cascadeDerivedRoots ++ results.flatten ++ alternatives ++ matterRoots ++ necessityRoots ++ sharedRoots
   replayChecked selected tests.toList.eraseDups.toArray
 
 end Verification
