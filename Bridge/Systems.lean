@@ -5,6 +5,8 @@ public import Physics.Inference.Context
 
 @[expose] public section
 
+/-! The inference systems, their attainable patterns of yes/no answers and the comparison of their
+scores agree with the definitions in the Physics directory. -/
 
 noncomputable section
 namespace Palomar
@@ -12,6 +14,7 @@ namespace Palomar
 universe u v
 variable {L : Type u} {G : Type v}
 
+/-- Keep all systems, including systems with empty sorts or no sound consequence. -/
 def Consequence.stock (S : Consequence L G) : Foundation.Root.Consequence L G :=
   ⟨S.consistent,S.valid⟩
 

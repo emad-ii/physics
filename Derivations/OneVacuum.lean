@@ -4,6 +4,11 @@ public import Derivations.Corollaries
 
 @[expose] public section
 
+/-! For the uniform class `Admissible` in dimension D = n + 1, a unique
+vacuum set exists exactly at D = 4 (`uniform_uniqueVacuum`), however the
+empty and full sets are counted (`uniform_counted`). The smaller class
+`Explicit` also gives one set in dimension three (`explicit_three`). Using
+`Admissible` in step 3 gives the same table and law (`stable_complete`). -/
 open FieldTheory.Cartan FieldTheory.Cartan.Naturality FieldTheory.Cartan.HigherNaturality
 open FieldTheory.Cartan.HigherDimensionWitness Single.Dimension Physics.RealContinuation
 noncomputable section
@@ -11,12 +16,20 @@ namespace Physics.Uniform
 variable {n : ℕ} {H : ℝ}
 
 
+/-! ## Two forms in dimension three -/
+
+/-- The wedge of the frame one-forms a and b in dimension three, with both indices
+lowered. It depends only on the frame and can be nonzero at zero torsion. -/
 def area : Biv 2 := fun a b d => sg a * sg b * (d.one 0 a * d.one 1 b - d.one 1 a * d.one 0 b)
 
+/-- The torsion two-form on the two slots of dimension three, with its index lowered. -/
 def twist : Vec 2 := fun a d => sg a * d.two 0 1 (.inl a)
 
+/-- The sign of the ordering i, j, k of the three axes, and zero when two of them agree. -/
 def eps (i j k : Fin 3) : ℤ := (j-i)*(k-i)*(k-j)/2
 
+/-- In dimension three, when the two-forms change sign under exchange of the two slots, the form
+`tors 0 1` is minus the torsion on the slots 0, 1 contracted with `eps`. -/
 private theorem tors_two (d : Datum 2) (s : d.two 1 0 = -d.two 0 1) (a b) :
     tors 0 1 a b d = -∑ c, eps a b c * d.two 0 1 (.inl c) := by
   unfold tors torsionChannel
@@ -59,6 +72,7 @@ private theorem natural_twist (a) : Natural (twist a) := by
   rw [← hA, tors_two _ k]
   fin_cases a <;> simp [twist, eps, Fin.sum_univ_three]
 
+/-- For a proper Lorentz matrix M and the metric η, Mᵀ η M u = η u. -/
 private theorem lowered {M : Fin (n+1) → Fin (n+1) → ℝ} (hM : Proper M) (u : Pt n) (c) :
     ∑ b, M b c * (sg b * ∑ i, M b i * u i) = sg c * u c := by
   simp only [Finset.mul_sum]
@@ -83,6 +97,8 @@ private theorem proper_area (M) (hM : Proper M) (d : Datum 2) (a : Fin 2 → Fin
     exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
   · simp only [low, area]; ring
 
+/-- In dimension three the frame wedge may be added to the two-index form of an admissible
+response. -/
 theorem admissible_area {B : Biv 2} {V : Vec 2} (h : Admissible H B V) :
     Admissible H (B + area) V := by
   refine ⟨fun a b d z s => ?_,h.vector_natural,fun M hM d z s a => ?_,h.vector_proper,
@@ -93,6 +109,8 @@ theorem admissible_area {B : Biv 2} {V : Vec 2} (h : Admissible H B V) :
   · simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
     rw [h.bivector_proper M hM d z s a, proper_area M hM d a]
 
+/-- In dimension three any multiple of the torsion may be added to the vector form of an admissible
+response. -/
 theorem admissible_twist {B : Biv 2} {V : Vec 2} (h : Admissible H B V) (c : ℝ) :
     Admissible H B (V + c • twist) := by
   have z (K e a) : (V + c • twist) a (datum 0 K e) = V a (datum 0 K e) := by simp [twist, datum]
@@ -109,6 +127,9 @@ theorem admissible_twist {B : Biv 2} {V : Vec 2} (h : Admissible H B V) (c : ℝ
   · simpa only [z] using h.nonzero
 
 
+/-! ## A field with torsion in dimension three -/
+
+/-- The flat frame on ℝ³ with the constant connection −ε/2. -/
 def turned : Patch 2 := ⟨fun _ => .refl ℝ _,fun _ i j a => -eps i j a/2,Set.univ⟩
 
 private theorem turned_regular : regular turned :=
@@ -122,15 +143,18 @@ private theorem turned_bracket (x i j a) : bracket turned.E x i j a = 0 := by
   have t (i) : ax turned.E i = fun _ => Pi.single i 1 := rfl
   simp [bracket, t]
 
+/-- Its torsion is −ε with the signature sign of the first index. -/
 private theorem turned_torsion (x) : torsion turned x = fun a i j => -(sg a * eps i j a) := by
   funext a i j
   have : ∀ i j k, eps j i k = -eps i j k := by decide
   simp only [torsion, turned_bracket]
   simp only [turned, this i j]; push_cast; ring
 
+/-- The signature on three axes as integers. -/
 private def sig (a : Fin 3) : ℤ := if a = 0 then -1 else 1
 private theorem sg_sig (a : Fin 3) : sg a = sig a := by simp only [sg, sig]; split_ifs <;> simp
 
+/-- Its curvature is that of constant curvature 1/4. -/
 private theorem turned_curvature (x) : curvature turned x = const (1/4) := by
   funext a b i j
   let g (a b : Fin 3) : ℤ := if a = b then sig a else 0
@@ -147,6 +171,7 @@ private theorem turned_curvature (x) : curvature turned x = const (1/4) := by
   rw [← this, Finset.mul_sum, sub_zero, zero_add]
   exact Finset.sum_congr rfl fun k _ => by simp only [turned]; ring
 
+/-- In dimension three the rows of a frame list have determinant `eps`. -/
 private theorem rows_det (a T R) (e : Fin 2 → Fin 3) :
     (rows a (datum T R e)).det = eps a (e 0) (e 1) := by
   have u (x y : Fin 3) : (Pi.single (lab 2 x) 1 : IntVec (Fin 2)) (lab 2 y) =
@@ -166,6 +191,9 @@ private theorem rows_det (a T R) (e : Fin 2 → Fin 3) :
   fin_cases a <;> fin_cases x <;> fin_cases y <;> simp [eps]
 
 
+/-! ## Vacuum sets in each dimension -/
+
+/-- In dimensions one and two no response is admissible. -/
 theorem none_low (hn : n ≤ 1) {B : Biv n} {V : Vec n} (h : Admissible H B V) : False := by
   obtain ⟨K,_,r,_,e,a,ne⟩ := h.nonzero
   refine ne (congrArg (fun R => V a ⟨_,R⟩) (funext₂ fun p q => ?_))
@@ -175,6 +203,8 @@ theorem none_low (hn : n ≤ 1) {B : Biv n} {V : Vec n} (h : Admissible H B V) :
   · rfl
   · simp [show K b.1 b.2 (e p) (e p) = 0 by linarith [r b.1 b.2 (e p) (e p)]]
 
+/-- When V is f times the determinant at constant curvature k² and zero torsion, the field of
+constant curvature k² solves the response (`tors i j`, V) exactly when f = 0. -/
 theorem on_curved {i j : Fin n} {V : Vec n} {k f : ℝ} (hV : ∀ e a,
       V a (datum 0 (const (k^2)) e) = f * (rows a (datum 0 (const (k^2)) e)).det) :
     (uniform n H).vacuum (tors i j,V) ⟨curved n k,curved_regular n k⟩ ↔ f = 0 := by
@@ -190,6 +220,10 @@ theorem on_curved {i j : Fin n} {V : Vec n} {k f : ℝ} (hV : ∀ e a,
     rw [curved_torsion hx, curved_curvature hx]
     exact ⟨fun a b => tors_zero ..,fun a => by rw [hV, zero_mul]⟩
 
+/-- In dimension three, for every H, there are two admissible responses such that each has a vacuum
+field that is not a vacuum field of the other. The two fields are `curved` at H, with zero torsion,
+and `turned`, with torsion. The second response contains `area`, which is admissible by
+`admissible_area`. -/
 theorem three_disagree (H : ℝ) : ∃ r s v w,
     (uniform 2 H).admissible r ∧ (uniform 2 H).admissible s ∧
     ((uniform 2 H).vacuum r v ∧ ¬(uniform 2 H).vacuum s v) ∧
@@ -229,6 +263,9 @@ theorem three_disagree (H : ℝ) : ∃ r s v w,
     rw [one] at s
     exact absurd (q.symm.trans (eq_of_sub_eq_zero s)) (by norm_num)
 
+/-- Let Q say which vacuum sets count. Q may be any property that holds for every set with some
+fields in it and some outside it, so only the empty and the full set are left open. For every real
+H, exactly one vacuum set counts if and only if n + 1 = 4. -/
 theorem uniform_counted (H : ℝ) (n : ℕ) (Q : Set (uniform n H).Field → Prop)
     (keep : ∀ V, V.Nonempty → Vᶜ.Nonempty → Q V) :
     (∃! V, realized (uniform n H) V ∧ Q V) ↔ n + 1 = 4 := by
@@ -268,14 +305,20 @@ theorem uniform_counted (H : ℝ) (n : ℕ) (Q : Set (uniform n H).Field → Pro
         e.trans (Set.ext (((uniform_only_four H 3).mpr rfl).2.1 s _ hs hr))⟩
     rw [hk _ (by norm_num)]; ring_nf; norm_num
 
+/-- For every real H, the admissible responses in dimension n + 1 have exactly one vacuum set if and
+only if n + 1 = 4. -/
 theorem uniform_uniqueVacuum (H : ℝ) (n : ℕ) :
     (∃! V, realized (uniform n H) V) ↔ n + 1 = 4 := by
   simpa using uniform_counted H n (fun _ => True) fun _ _ _ => trivial
 
+/-- For every real H, `Entailment.stable` holds for the uniform comparison if and only if
+n + 1 = 4. -/
 theorem uniform_stable (H : ℝ) (n : ℕ) : Entailment.stable (uniform n H) ↔ n + 1 = 4 :=
   ⟨fun q => (uniform_uniqueVacuum H n).mp (by simpa using q (fun _ => True) fun _ _ _ => trivial),
     fun e Q keep => (uniform_counted H n Q keep).mpr e⟩
 
+/-- `three_disagree` uses a two-index form that does not vanish at zero torsion. The explicit
+responses alone have exactly one vacuum set in dimension three, for every H. -/
 theorem explicit_three (H : ℝ) : ∃! V, realized (compare 2 (Explicit H)) V := by
   have key (r) (hr : Explicit (n := 2) H r) (v) : (compare 2 (Explicit H)).vacuum r v ↔
       ∀ x ∈ v.val.U, torsion v.val x = 0 ∧ curvature v.val x = const (H^2) := by
@@ -294,11 +337,14 @@ theorem explicit_three (H : ℝ) : ∃! V, realized (compare 2 (Explicit H)) V :
 
 end Physics.Uniform
 
+/-! ## Entry 3 with the one comparison and vacuum sets -/
 namespace Physics.Corollaries
 open Foundation.Root Single Dynamics.OneStructure
 universe u v
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 
+/-- `Entailment.step` with `Uniform.uniform`, written once for every dimension, in entry 3. The rule
+`Entailment.stable`, the pair in entry 3 and the other five entries are the same. -/
 def countStep (s : Source) (h : ℝ) : Node → Trial → Prop
   | .index, x => Entailment.stable (Uniform.uniform ((x .index).1+1) h) ∧
       HEq (x .index).2 (x .scores (x .index).1)
@@ -312,11 +358,22 @@ theorem countStep_iff (s : Source) (h : ℝ) (i : Node) (x : Trial) :
       (Uniform.uniform_only_four h _).symm)).trans (uniformIndex s h x).symm
   all_goals exact Iff.rfl
 
+/-- Let entry 3 use the one comparison for every dimension with the rule of `Entailment.step`, and
+let the other five steps be those of `Entailment.step`. The steps hold at every scale and assemble
+into a law exactly when S has a consistent inference and the table and the law are the determined
+ones. -/
 theorem stable_complete (y : (ℝ → Trial) × AllScales) :
     (∀ h i, countStep (source S) h i (y.1 h)) ∧ Assembles y.1 y.2 ↔
       S.MU ∧ y = (values,determinedLaw) := by
   simp only [countStep_iff]
   exact Entailment.chain S y
+
+/-- Derive stability via the entailment clause of determination. -/
+theorem stable_complete_of_determination (y : (ℝ → Trial) × AllScales) :
+    (∀ h i, countStep (source S) h i (y.1 h)) ∧ Assembles y.1 y.2 ↔
+      S.MU ∧ y = (values,determinedLaw) := by
+  simp only [countStep_iff]
+  exact (Physics.determination.entailment S).complete y
 
 end Physics.Corollaries
 end

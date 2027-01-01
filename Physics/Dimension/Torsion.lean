@@ -7,6 +7,8 @@ public import Physics.Frame.Planes
 @[expose] public section
 
 section
+/-! Reduce the alternating determinant torsion test to one ordered-pair
+sum. The permutation count drops out by transitivity on the two slots. -/
 
 namespace FieldTheory.Cartan.HigherTorsionDetection
 
@@ -89,6 +91,8 @@ private theorem sum_pair_zero (f : I → I → ℝ) (fd : ∀ a, f a a = 0)
   exact (mul_eq_zero.mp hz).resolve_left (by exact_mod_cast
     (Fintype.card_ne_zero : Fintype.card (Equiv.Perm I) ≠ 0))
 
+/-- Replacing the two rows directly is exactly the sign-cancelled
+individual summand of the natural torsion channel. -/
 def torsionTerm (X : IntBiv I) (v : IntVec I) (T : I → I → IntVec I) (a b : I) : ℝ :=
   if a = b then 0 else
     (((X.updateRow (some a) (T a b)).updateRow (some b) v)).det
@@ -194,6 +198,8 @@ private theorem trace_read (T : I → I → IntVec I)
       Matrix.updateRow_ne (fun he => hi (Option.some.inj he).symm), basis_row]
   simp [torsionTerm, hij, hi, hj, h0]
 
+/-- At the missing time row, the mixed output is the exact spatial trace
+of torsion (the doubled factor is from the two orders of each pair). -/
 theorem spatial_trace_readout (T : I → I → IntVec I)
     (hs : ∀ i j, T i j = -T j i) (b : I) :
     (∑ i, ∑ j, torsionTerm (1 : IntBiv I) (unitRow (some b)) T i j) =
@@ -289,6 +295,8 @@ private theorem offdiag_pair (T : I → I → IntVec I) (hs : ∀ i j, T i j = -
     rw [Matrix.updateRow_self, Matrix.updateRow_ne (by simp), basis_row]
   simp [torsionTerm, hIJ, hi, hj, h0]
 
+/-- With two distinct spatial probes, the missing time component is the
+only surviving torsion entry, in the two equal orders of its carrier pair. -/
 theorem offdiag_readout (T : I → I → IntVec I) (hs : ∀ i j, T i j = -T j i)
     (a b : I) (hab : a ≠ b) :
     (∑ i, ∑ j, torsionTerm (coordinateProbe (some a)) (unitRow (some b)) T i j) =
@@ -369,6 +377,8 @@ private theorem coordinateProbe_none : (coordinateProbe (none : Option I)) = 1 :
   conv_rhs => rw [← Matrix.updateRow_eq_self (1 : IntBiv I) none]
   rw [basis_row]
 
+/-- Transport along a relabeling of the omitted carrier direction;
+the original tests are just the same basis vectors in a different order. -/
 theorem omitted_axis_tests (T : Option I → Option I → IntVec I)
     (i j : I) (hij : i ≠ j)
     (h0 : ∀ x : I → Option I, ∀ a b : Option I,
@@ -383,6 +393,9 @@ theorem omitted_axis_tests (T : Option I → Option I → IntVec I)
   simp only [basis_perm, unit_perm] at hz
   simpa only [vec_perm] using hz
 
+/-- The determinant torsion output is injective at every normalized
+coframe. Spatially omitted tests read the off-diagonal and trace parts,
+then the existing detector inversion recovers the full tensor. -/
 theorem determinant_detector_zero {n : ℕ} (hD : 3 ≤ n+1)
     (T : Option (Fin n) → Option (Fin n) → IntVec (Fin n))
     (hT : ∀ a b, T a b = -T b a) (i j : Fin n) (hij : i ≠ j)
@@ -395,6 +408,8 @@ theorem determinant_detector_zero {n : ℕ} (hD : 3 ≤ n+1)
     fun c a b => T (e.symm a) (e.symm b) (e.symm c)
   have detZero : FieldTheory.Cartan.torsionDetector U = 0 := by
     funext s a b
+    -- Move the missing direction s to none, and express all remaining
+    -- basis labels using the same permutation.
     let s₀ := e.symm s
     let ρ : Equiv.Perm J := Equiv.swap none s₀
     have hs : ρ none = s₀ := Equiv.swap_apply_left _ _
@@ -495,6 +510,8 @@ theorem determinant_detector_zero {n : ℕ} (hD : 3 ≤ n+1)
   have hh := congrFun (congrFun (congrFun zz (e c)) (e a)) (e b)
   simpa [U] using hh
 
+/-- At any invertible coframe, the higher-dimensional determinant
+torsion row vanishes on all tests if and only if torsion itself vanishes. -/
 theorem torsion_row_zero_iff {n : ℕ} (hD : 3 ≤ n + 1)
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (h : E ≃ₗ[ℝ] IntVec (Fin n))
@@ -541,6 +558,8 @@ section CandidateClass
 abbrev CarrierOrd (m : ℕ) := Fin (m+4)
 abbrev FullInput (m : ℕ) := CarrierOrd m → CarrierOrd m → IntBiv (CarrierOrd m)
 
+/-- With K = R − h∧h, the row is the linear channel of K when difference is false, and the linear
+minus the quadratic channel when it is true. -/
 def vectorRow (m : ℕ) (difference : Bool) (X : IntBiv (CarrierOrd m)) (R : FullInput m) : ℝ :=
   let K := R - coframeWedge X X
   if difference then firstChannel X K 0 1 - secondChannel X K 0 1 2 3
@@ -558,6 +577,8 @@ private theorem slots_ne (m : ℕ) :
   refine ⟨?_,?_,?_,?_,?_,?_⟩ <;> intro h <;> have he := congrArg Fin.val h <;>
     norm_num [CarrierOrd, mod₂, mod₃] at he
 
+/-- Carrier pullback, proper internal covariance, calibration at all
+coframes, and the torsion detector for the two response rows. -/
 structure HigherClass (m : ℕ) (difference : Bool) : Prop where
   carrier : ∀ {E : Type} [AddCommGroup E] [Module ℝ E]
       (h : E →ₗ[ℝ] IntVec (CarrierOrd m)) (u v : IntVec (CarrierOrd m))
@@ -581,6 +602,8 @@ structure HigherClass (m : ℕ) (difference : Bool) : Prop where
     ((∀ x : CarrierOrd m → E, ∀ a b : IntVec (CarrierOrd m),
       commonTorsion m (rowData h.toLinearMap a x) b (fun p q => T (x p) (x q)) = 0) ↔ T = 0)
 
+/-- Both vector rows, with the same determinant torsion row, belong to
+the raw response class, including when the coframe is singular. -/
 theorem candidates_in_class (m : ℕ) (difference : Bool) : HigherClass m difference := by
   obtain ⟨hij,hik,hil,hjk,hjl,hkl⟩ := slots_ne m
   constructor
@@ -623,6 +646,9 @@ def actualCurvature (m : ℕ) (H : ℝ) (p : Point (CarrierOrd m))
     (axes : CarrierOrd m → Point (CarrierOrd m)) : FullInput m :=
   fun i j => curvatureEval H p (axes i) (axes j)
 
+/-- In every D=(m+4)+1, two responses in the calibrated response class
+have different vacuum sets on the same smooth, torsion-free flat-slicing
+field. The difference response is itself nonzero on another rescaling. -/
 theorem higher_dimension_vacuum_disagreement (m : ℕ) (H : ℝ) (hH : H ≠ 0) :
     HigherClass m false ∧ HigherClass m true ∧
     (let c := (Real.sqrt 2)⁻¹

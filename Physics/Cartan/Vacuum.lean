@@ -13,6 +13,8 @@ public import Physics.Frame.Planes
 @[expose] public section
 
 section
+/-! Explicit local warp functions for the Einstein solution with nonzero Weyl curvature. No global
+product construction is needed for the local vacuum comparison. -/
 
 namespace FieldTheory.Cartan.ProductPatch
 
@@ -66,6 +68,8 @@ end FieldTheory.Cartan.ProductPatch
 end
 
 section
+/-! The coframe scales, connection coefficients and open patch of the local product example.
+Components are taken relative to dt, dx, dy, dz. -/
 
 namespace FieldTheory.Cartan.ProductGeometry
 
@@ -75,9 +79,11 @@ open scoped BigOperators ContDiff
 abbrev Index := Fin 4
 abbrev Point := Index → ℝ
 
+/-- Diagonal entries of the product coframe dt, a dx, dy, b dz. -/
 noncomputable def scale (s : ℝ) (p : Point) (a : Index) : ℝ :=
   if a = 1 then lorentzWarp s (p 0) else if a = 3 then sphereWarp s (p 2) else 1
 
+/-- The two connection blocks: boosts in 01, rotations in 23. -/
 noncomputable def connection (s : ℝ) (p : Point) (a b i : Index) : ℝ :=
   if (a = 0 ∧ b = 1 ∨ a = 1 ∧ b = 0) ∧ i = 1 then
     deriv (lorentzWarp s) (p 0)
@@ -90,6 +96,7 @@ private theorem metricDiag (a : Index) : lorentzMetric a a = if a = 0 then -1 el
   rw [ite_eq_left rfl]
   rfl
 
+/-- The matrix connection is Lorentz-skew after lowering its first index. -/
 theorem lorentz_connection (s : ℝ) (p : Point) (a b i : Index) :
     lorentzMetric a a * connection s p a b i =
       -(lorentzMetric b b * connection s p b a i) := by
@@ -105,6 +112,7 @@ section SmoothPatch
 
 open scoped Topology
 
+/-- The set of points at which both warps are positive. It is open and contains the origin. -/
 def positivePatch (s : ℝ) : Set Point :=
   {p | 0 < lorentzWarp s (p 0) ∧ 0 < sphereWarp s (p 2)}
 
@@ -127,6 +135,8 @@ end FieldTheory.Cartan.ProductGeometry
 end
 
 section
+/-! The two-warp chart gives a moving frame. Its connection
+determines the curvature in the response equation. -/
 
 namespace FieldTheory.Cartan.ProductField
 
@@ -159,9 +169,13 @@ def scalarInverse (x : ℝ) (hx : x ≠ 0) : ℝ ≃L[ℝ] ℝ where
   continuous_toFun := continuous_const.mul continuous_id
   continuous_invFun := continuous_const.mul continuous_id
 
+/-- The diagonal entries of the inverse coframe are the reciprocals of those of
+the product coframe on the positive patch. The definition extends to all points. -/
 def frame (s : ℝ) : FieldVacuum.Frame :=
   fun p => ContinuousLinearEquiv.piCongrRight (fun i => scalarInverse (safeScale s p i) (safe_ne s p i))
 
+/-- On the open patch, the columns of the moving
+frame are those of the inverse coframe. -/
 theorem frame_apply (s : ℝ) (p : Point) (hp : p ∈ ProductGeometry.positivePatch s)
     (v : Point) (i : Idx) :
     frame s p v i = (ProductGeometry.scale s p i)⁻¹ * v i := by
@@ -281,6 +295,8 @@ private theorem inverse_scale_deriv (s : ℝ) (p : Point) (hp : p ∈ ProductGeo
     field_simp [hp.2.ne']
 
 set_option linter.unusedSimpArgs false in
+/-- The commutator of the moving vectors is the solder
+antisymmetrization of the converted connection coefficients. -/
 theorem bracket_is_solder (s : ℝ) (p : Point) (hp : p ∈ ProductGeometry.positivePatch s)
     (i j a : Idx) :
     FieldVacuum.bracket (frame s) p i j a = FieldTheory.Projections.solder (normalizedConnection s p) i j a := by
@@ -292,6 +308,8 @@ theorem bracket_is_solder (s : ℝ) (p : Point) (hp : p ∈ ProductGeometry.posi
     norm_num [ProductGeometry.scale, sign]
   all_goals field_simp [hp.1.ne', hp.2.ne']
 
+/-- In the moving frame, the coordinate connection satisfies the
+torsion equation and agrees with the Levi-Civita connection. -/
 theorem normalized_eq_levi (s : ℝ) :
     Set.EqOn (normalizedConnection s) (FieldVacuum.levi (frame s)) (ProductGeometry.positivePatch s) := by
   intro p hp
@@ -363,6 +381,8 @@ private theorem metric_entry (a b : Idx) :
     lorentzMetric a b = if a = b then sign a else 0 := rfl
 
 set_option maxHeartbeats 3500000 in
+/-- On the positive patch the curvature of normalizedConnection in the product frame is that of a
+product of two surfaces of curvature s². -/
 theorem frame_curvature (s : ℝ) (p : Point) (hp : p ∈ ProductGeometry.positivePatch s) :
     FieldVacuum.curvature (frame s) (normalizedConnection s) p = productCurvature (s^2) := by
   funext a b i j
@@ -404,6 +424,9 @@ theorem smooth_dual (s : ℝ) (p : Point) (hp : p ∈ ProductGeometry.positivePa
   ext q v a
   simp
 
+/-- For H ≠ 0 and s² = 3H² the product frame is regular on its positive
+patch. Its Levi-Civita connection has Ricci tensor 3H²g, yet the
+curvature differs from the constant-curvature tensor at every point. -/
 theorem product_in_einstein_graph (s H : ℝ) (hs : s^2 = 3 * H^2) (hH : H ≠ 0) :
     let U := ProductGeometry.positivePatch s
     IsOpen U ∧ (0 : Point) ∈ U ∧
@@ -432,6 +455,8 @@ end FieldTheory.Cartan.ProductField
 end
 
 section
+/-! A nonempty four-dimensional response class with one common Einstein
+vacuum set and a Weyl-curved member. -/
 namespace FieldTheory.Cartan.FourDimensions
 
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.CoefficientExtraction

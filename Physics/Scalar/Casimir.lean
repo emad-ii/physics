@@ -13,6 +13,7 @@ public import Physics.Scalar.Rotations
 @[expose] public section
 
 section
+/-! The regularized sign `t / √(t² + ε²)`. At `ε = 0` its square is one for every nonzero `t`. -/
 
 namespace FieldTheory.Scalar.ReflectionFold
 
@@ -33,6 +34,8 @@ end FieldTheory.Scalar.ReflectionFold
 end
 
 section
+/-! The points of the sphere where a nonzero continuous linear functional vanishes have round
+measure zero. -/
 
 namespace FieldTheory.Scalar.RoundFold
 
@@ -43,6 +46,8 @@ open scoped Pointwise
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+/-- The round measure is induced by sectors of ambient volume; a sector
+over a linear equator lies in the same zero-volume hyperplane. -/
 theorem equator_null (mark : E →L[ℝ] ℝ) (hne : mark ≠ 0) :
     (roundMeasure : Measure (Sphere E)) {x | mark x.val = 0} = 0 := by
   have hclosed : IsClosed ({x | mark x.val = 0} : Set (Sphere E)) :=
@@ -69,6 +74,9 @@ end FieldTheory.Scalar.RoundFold
 end
 
 section
+/-! The fold can be performed within the polynomial core. Iterating
+`s ↦ s(3-s²)/2` avoids both a nonpolynomial square-root and an
+antiderivative normalization. -/
 namespace FieldTheory.Scalar.PolynomialFold
 open Filter Polynomial MeasureTheory Set
 open scoped Topology
@@ -133,6 +141,9 @@ theorem iter_bounds {x : ℝ} (h₀ : 0 ≤ x) (h₁ : x ≤ 1) (n : ℕ) :
     unfold squeeze slope
     nlinarith [mul_nonneg ha (sq_nonneg (signIter n x))]
 
+/-- On the positive half interval the cutoff converges to one. The limit
+is fixed by the squeezing polynomial; the initial positive value excludes
+the other admissible fixed point. -/
 theorem signIter_tendsto_pos {x : ℝ} (h₀ : 0 < x) (h₁ : x ≤ 1) :
     Tendsto (fun n => signIter n x) atTop (𝓝 1) := by
   have mono : Monotone (fun n => signIter n x) := monotone_nat_of_le_succ fun n =>
@@ -230,6 +241,7 @@ section PolynomialParity
 variable {d : ℕ}
 local notation "P" => MvPolynomial (Fin d) ℂ
 
+/-- Flip a single marked coordinate, retaining all tangential coordinates. -/
 def flip (a : Fin d) : P →ₐ[ℂ] P :=
   MvPolynomial.aeval (fun i => if i=a then -MvPolynomial.X i else MvPolynomial.X i)
 
@@ -250,6 +262,8 @@ private theorem dvd_difference (a : Fin d) (p : P) :
         ← sub_mul]
       exact dvd_mul_of_dvd_left hp _
 
+/-- Every odd projection is divisible by the marked coordinate.
+There is no smooth division across the equator to justify. -/
 theorem odd_projection_factors (a : Fin d) (p : P) :
     ∃ q : P, (1/2 : ℂ) • (p-flip a p) = MvPolynomial.X a * q := by
   obtain ⟨q,hq⟩ := dvd_difference a p
@@ -264,6 +278,8 @@ end FieldTheory.Scalar.PolynomialFold
 end
 
 section
+/-! The exact polynomial folded-competitor rule for the coordinate
+rotation fields. -/
 namespace FieldTheory.Scalar.FoldCasimir
 
 open MvPolynomial
@@ -276,6 +292,7 @@ noncomputable section
 variable {d : ℕ}
 local notation "P" => Pol ℂ d
 
+/-- Substitute the coordinate X_a into the cubic sign iteration directly. -/
 def polySign (a : Fin d) : ℕ → P
   | 0 => X a
   | n+1 => C (1/2) * (polySign a n * (C 3 - (polySign a n)^2))
@@ -295,6 +312,8 @@ theorem polySign_eval (a : Fin d) (n : ℕ) (x : Fin d → ℝ) :
 private theorem rotation_const (i j : Fin d) (c : ℂ) : rotation i j (C c : P) = 0 := by
   simp [rotation_apply]
 
+/-- Differentiating the cubic iteration in the angular polynomial
+algebra multiplies each rotation derivative by (3/2)(1 − p²). -/
 theorem polySign_rotation_succ (a i j : Fin d) (n : ℕ) :
     rotation i j (polySign a (n+1)) = (C (3/2) * (1-(polySign a n)^2)) *
       rotation i j (polySign a n) := by
@@ -326,6 +345,9 @@ theorem polySign_weighted_rotation (a i j : Fin d) (n : ℕ) (x : Fin d → ℝ)
       ih]
     ring
 
+/-- Angular derivative of `folded a n q = polySign a n * (X a * q)` at every ambient point, for
+every polynomial `q`. The second term carries the factor `weightedSlope n (x a)`, which tends to
+zero as `n` grows when `0 < |x a| ≤ 1`. -/
 theorem folded_rotation_eval (a i j : Fin d) (n : ℕ) (q : P) (x : Fin d → ℝ) :
     ev x (rotation i j (folded a n q)) =
       (signIter n (x a) : ℂ) * ev x (rotation i j (X a * q)) +
@@ -346,6 +368,9 @@ open FieldTheory.Vacuum.PolynomialSymmetry FieldTheory.Scalar.RoundFold FieldThe
 open MeasureTheory Filter
 open scoped Topology
 
+/-- For continuous complex functions `f` and `g` on the sphere and a nonzero marked functional of
+absolute value at most one there, the integral of `‖signIter n · f + weightedSlope n · g‖²` tends to
+the integral of `‖f‖²`. The proof uses dominated convergence. -/
 theorem round_complex_component_limit
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -388,6 +413,8 @@ end FieldTheory.Scalar.FoldCasimir
 end
 
 section
+/-! Folding preserves each part of the round massive energy in
+the limit. This calculation stays on the polynomial core. -/
 namespace FieldTheory.Scalar.FoldEnergy
 
 open FieldTheory.Vacuum.PolynomialSymmetry FieldTheory.Vacuum.PolynomialDensity
@@ -468,6 +495,8 @@ theorem folded_rotation_norm_limit (a i j : Fin d) (q : P) :
     simp [poly_apply,mark]
   simpa only [hf] using hh
 
+/-- Bounds on the mass term and each rotation term give the
+energy estimate for the folded polynomial competitors. -/
 theorem folded_round_energy_limit (s : ℝ) (a : Fin d) (q : P) :
     Tendsto (fun n => (inner ℂ (core (folded a n q)) (roundL (core (folded a n q)))).re +
       s * ‖core (folded a n q)‖^2) atTop

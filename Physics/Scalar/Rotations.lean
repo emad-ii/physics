@@ -12,6 +12,8 @@ public import Physics.Analysis.Symmetry
 @[expose] public section
 
 section
+/-! Powers of one harmonic generator and two quadratic
+identities give an unbounded sequence of eigenvalues. -/
 
 namespace FieldTheory.Scalar.HarmonicPowers
 
@@ -41,6 +43,8 @@ theorem cross_pow (D : I → Derivation ℤ A A) (z : A) (n : ℕ) :
   simp only [smul_eq_mul, nsmul_eq_mul]
   ring
 
+/-- One harmonic coordinate generates the whole sequence of Casimir
+eigenvalues n(n+d−1). On the sphere this coordinate is x₁+i x₂. -/
 theorem harmonic_power_scaled (D : I → Derivation ℤ A A) (z d s : A)
     (h₁ : squareSum D z = -s*d*z) (h₂ : cross D z z = -s*z^2) (n : ℕ) :
     squareSum D (z^n) = -s * (n : A) * ((n : A)+d-1) * z^n := by
@@ -67,6 +71,8 @@ end FieldTheory.Scalar.HarmonicPowers
 end
 
 section
+/-! Polynomial rotation fields on the sphere in any ambient dimension. Summing
+over ordered pairs counts each plane twice and gives twice the Casimir. -/
 namespace FieldTheory.Scalar.RotationCore
 
 open MvPolynomial
@@ -139,6 +145,8 @@ theorem ordered_gradient_square (c : ι → ℂ)
       ring
 
 open FieldTheory.Scalar.HarmonicPowers in
+/-- The ordered-pair sum is twice the round Casimir. A null linear
+generator and each of its powers are explicit eigenpolynomials. -/
 theorem ordered_rotation_eigenpolynomial (c : ι → ℂ)
     (null : (∑ i, (C (c i) : P ι)^2) = 0) (n : ℕ) :
     (∑ i, ∑ j, rotation i j (rotation i j ((linear c)^n))) =
@@ -176,6 +184,8 @@ theorem direction_is_null {i j : ι} (hij : i ≠ j) :
       · simp [complexDirection, hi, hj]
   simp [h, Finset.sum_add_distrib]
 
+/-- The harmonic is nonzero on the sphere because it takes the value one at the i-th coordinate unit
+vector. -/
 theorem mode_at_coordinate_unit {i j : ι} (n : ℕ) :
     eval (fun k => if k=i then 1 else 0) ((linear (complexDirection i j))^n) = 1 := by
   simp [linear, complexDirection, mul_ite]
@@ -190,6 +200,8 @@ end FieldTheory.Scalar.RotationCore
 end
 
 section
+/-! The explicit modes live on the same polynomial L² core that also
+supports the Weyl field. -/
 namespace FieldTheory.Scalar.PolynomialSpectrum
 
 open MeasureTheory MvPolynomial
@@ -268,6 +280,7 @@ theorem orderedCasimir_on_polynomial (p : Pol ℂ d) :
   simp only [orderedCasimir, LinearMap.sum_apply, Module.End.mul_apply,
     roundRotation_on_polynomial, map_sum]
 
+/-- Evaluating a power of a complex linear form gives a vector in the round L² core. -/
 noncomputable def roundMode (i j : Fin d) (n : ℕ) : roundCore ν :=
   (evalL2 ν (roundCoord ℂ d 1)).rangeRestrict ((linear (complexDirection i j)) ^ n)
 
@@ -307,6 +320,10 @@ end FieldTheory.Scalar.PolynomialSpectrum
 end
 
 section
+/-! The sum over rotation fields gives the inverse round
+metric by subtracting the rank-one normal projection.
+This symbol and the action on constants and coordinates
+determine the operator on every polynomial. -/
 
 namespace FieldTheory.Scalar.RotationMetric
 
@@ -318,6 +335,7 @@ section Algebra
 
 variable {I A : Type*} [Fintype I] [CommRing A]
 
+/-- Twice the tangential metric on radial and tangential covectors alike. -/
 theorem angular_cross (x u v : I → A) :
     ∑ i, ∑ j, (x i * u j - x j * u i) * (x i * v j - x j * v i) =
       2 * ((∑ i, (x i)^2) * (∑ i, u i * v i) -
@@ -373,6 +391,8 @@ theorem casimir_coordinate [DecidableEq I] (i : I) :
   ring
 
 omit [Fintype I] in
+/-- Two polynomial rules with the same cross term can differ only by a derivation. Its values on
+constants and coordinates determine it. -/
 theorem operator_eq_of_product {B : Type*} [CommRing B]
     (eval : P I →+* B) (L M : P I →+ B)
     (hC : ∀ c, L (C c) = M (C c)) (hX : ∀ i, L (X i) = M (X i))
@@ -397,6 +417,8 @@ theorem radial_apply (p : P I) : radial p = ∑ i, X i * pderiv i p := by
   simp only [LinearMap.sum_apply]
   rfl
 
+/-- The ambient trace minus the radial trace and the radial drift.
+Restrict to unit radius to get the tangential second derivative. -/
 noncomputable def polarTrace (p : P I) : P I :=
   (∑ i, (X i : P I)^2) * (∑ i, pderiv i (pderiv i p)) -
     radial (radial p) - ((Fintype.card I : P I)-2) * radial p
@@ -432,6 +454,8 @@ noncomputable def twicePolarHom : P I →+ P I where
     simp [polarTrace, map_add, Finset.sum_add_distrib]
     ring
 
+/-- The two operators have the same product defect and agree on constants and coordinates. This
+proves their equality independently of harmonic decomposition. -/
 theorem casimir_eq_twice_polarTrace (p : P I) : casimir p = 2 * polarTrace p := by
   classical
   have hrad (i : I) : radial (X i : P I) = X i := by
@@ -468,6 +492,8 @@ local notation "e" => EuclideanSpace.equiv (Fin d) ℝ
 variable (ν : MeasureTheory.Measure (Round d 1))
   [MeasureTheory.IsFiniteMeasure ν] [ν.IsOpenPosMeasure]
 
+/-- The identity descends to the measured core. The polar trace is
+independent of the ambient polynomial representative after restriction. -/
 theorem orderedCasimir_eq_polarTrace (p : Pol ℂ d) :
     orderedCasimir ν ((evalL2 ν (roundCoord ℂ d 1)).rangeRestrict p) =
       (evalL2 ν (roundCoord ℂ d 1)).rangeRestrict (2 * polarTrace p) := by
@@ -480,6 +506,7 @@ end FieldTheory.Scalar.RotationMetric
 end
 
 section
+/-! ## Rotation energy of the round scalar core -/
 namespace FieldTheory.Scalar.RotationEnergy
 open FieldTheory.Vacuum.PolynomialDensity FieldTheory.Vacuum.PolynomialSymmetry
 open PolynomialSpectrum MeasureTheory
@@ -492,6 +519,7 @@ local notation "V" => (Fin d → ℝ)
 local notation "e" => EuclideanSpace.equiv (Fin d) ℝ
 local notation "S" => Round d 1
 
+/-- The ordinary oriented rotation in the (i,j) coordinate plane. -/
 def rawRotate (i j : Fin d) (t : ℝ) (x : V) (a : Fin d) : ℝ :=
   if a=i then Real.cos t*x i-Real.sin t*x j
   else if a=j then Real.sin t*x i+Real.cos t*x j else x a
@@ -547,6 +575,8 @@ private theorem raw_norm_sq {i j : Fin d} (hij : i ≠ j) (t : ℝ) (x : V) :
   dsimp [p,q]
   linear_combination ((x i)^2+(x j)^2) * Real.sin_sq_add_cos_sq t
 
+/-- Ambient Euclidean volume preservation for this map is inherited from
+the orthogonal equivalence. -/
 def rotationFlow {i j : Fin d} (hij : i ≠ j) (t : ℝ) : Ambient ≃ₗᵢ[ℝ] Ambient where
   toLinearEquiv :=
     { toRotate i j t with
@@ -591,6 +621,7 @@ theorem rotationFlow_zero {i j : Fin d} (hij : i ≠ j) (x : S) :
       simp [rawRotate,Ne.symm hij]
     · simp [rawRotate,hi,hj]
 
+/-- The pullback acts on each Cartesian coordinate in the sup norm. -/
 def orbit {i j : Fin d} (hij : i ≠ j) (t : ℝ) (a : Fin d) : C(S, ℂ) :=
   (roundCoord ℂ d 1 a).comp (sphereEquiv (rotationFlow hij t) : C(S,S))
 
@@ -642,6 +673,7 @@ theorem orbit_derivative {i j : Fin d} (hij : i ≠ j) (a : Fin d) :
       rw [plane_coordinates]
       simp [hi,hj]
 
+/-- Exact differentiation of a polynomial along the true orthogonal orbit. -/
 theorem rotationPolynomial_orbit {i j : Fin d} (hij : i ≠ j) (p : Pol ℂ d) :
     HasDerivAt (fun t => (eval (roundCoord ℂ d 1) p).comp
       (sphereEquiv (rotationFlow hij t) : C(S,S)))
@@ -674,6 +706,7 @@ theorem rotationPolynomial_orbit {i j : Fin d} (hij : i ≠ j) (p : Pol ℂ d) :
 local notation "ν" => (roundMeasure (E := Ambient))
 local notation "F" => roundCore ν
 
+/-- Integration by parts for the rotation generator on round L². -/
 theorem rotation_skew {i j : Fin d} (f g : F) :
     inner ℂ (roundRotation ν i j f) g = -inner ℂ f (roundRotation ν i j g) := by
   obtain ⟨p,hp⟩ := f.property
@@ -712,6 +745,7 @@ theorem rotation_skew {i j : Fin d} (f g : F) :
     rw [ContinuousMap.inner_toLp,ContinuousMap.inner_toLp]
     exact eq_neg_of_add_eq_zero_left H
 
+/-- The true unit-round Laplacian with a nonnegative sign convention. -/
 def roundL : Module.End ℂ F := (-1/2 : ℂ) • orderedCasimir ν
 
 theorem roundL_is_polarTrace (p : Pol ℂ d) :
@@ -721,6 +755,8 @@ theorem roundL_is_polarTrace (p : Pol ℂ d) :
     two_mul,map_add,map_neg]
   module
 
+/-- The angular Dirichlet form follows from the
+polynomial rotation identities for the polar trace. -/
 theorem polarTrace_rotation_energy (u v : F) :
     inner ℂ u (roundL v) =
       (1/2 : ℂ) * ∑ i, ∑ j, inner ℂ (roundRotation ν i j u) (roundRotation ν i j v) := by

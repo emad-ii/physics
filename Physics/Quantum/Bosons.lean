@@ -5,6 +5,9 @@ public import Physics.Thermal.Response
 @[expose] public section
 
 section
+/-! For every shift `s > 0` the reflected form `B s` is strictly positive on some cutoff test
+`cutoffTest 0 n`. The definition `realProbe n` gives the same cutoffs as elements of the real
+northern space. -/
 namespace Equilibrium.Boson
 noncomputable section
 open Single FieldTheory.Foundation Equilibrium.Heat
@@ -53,6 +56,9 @@ end Equilibrium.Boson
 end
 
 section
+/-! Adjoint matrix elements determine two linear
+maps on the algebraic span. The construction allows
+linearly dependent labels, including null labels. -/
 namespace Equilibrium.Boson
 noncomputable section
 
@@ -148,6 +154,9 @@ end Equilibrium.Boson
 end
 
 section
+/-! Polarization in the algebraic span. The directional coefficient
+lies in a finite-dimensional subspace of the product of real
+lines, so weak differentiation leaves it in the algebraic core. -/
 namespace Equilibrium.Boson
 noncomputable section
 open Filter Topology
@@ -201,6 +210,9 @@ end Equilibrium.Boson
 end
 
 section
+/-! The real Wick powers generate an algebraic core in the
+Hilbert direct sum. Polarization gives mixed vectors in this
+core even when the generators satisfy linear relations. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum
@@ -284,6 +296,10 @@ end Equilibrium.Boson
 end
 
 section
+/-! A polynomial observable x has homogeneous coefficient
+〈x,W_n(v)〉/n!. Multiplication by the linear function v ↦ B(f,v)
+defines creation. Adjointness defines annihilation. Neither the
+annihilation formula nor any commutator is part of `Acts`. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum
@@ -371,6 +387,8 @@ end Equilibrium.Boson
 end
 
 section
+/-! Matrix coefficients identify the annihilator as a directional
+derivative on the entire algebraic core. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum
@@ -435,6 +453,9 @@ end Equilibrium.Boson
 end
 
 section
+/-! Canonical commutation relations for any two real labels, on the
+invariant algebraic domain. The product rule gives the cross term.
+`Acts` contains no commutator. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum
@@ -490,6 +511,9 @@ end Equilibrium.Boson
 end
 
 section
+/-! The common invariant domain is dense. For a single real test
+f, creation after annihilation has eigenvalues n B(f,f) on the
+cyclic ladder. For a null test only the vacuum vector remains. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum
@@ -556,6 +580,9 @@ end Equilibrium.Boson
 end
 
 section
+/-! The same response ratio as on the fermionic state, now evaluated
+at adjacent eigenvalues of the Wick operator a†a for an arbitrary real
+label. This is an exact count law for each cyclic ladder. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum
@@ -660,6 +687,11 @@ end Equilibrium.Boson
 end
 
 section
+/-! The facts about the Wick core are collected in `WickFacts` and proved for every reflected form
+`B`. The structure `ScalarFacts z`, defined here, says that every scalar field correlation of
+`z` has exactly one reflected form and that this form satisfies `WickFacts`. It also says
+that at every temperature the unique balanced weight is the Boltzmann factor and satisfies the count
+law `Ladder`. -/
 namespace Equilibrium.Boson
 noncomputable section
 open FieldTheory.Scalar.GaussianHilbert FieldTheory.Scalar.FockDirectSum

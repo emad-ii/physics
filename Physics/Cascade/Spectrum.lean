@@ -302,6 +302,7 @@ theorem levels (k : Mode) :
   apply add_right_cancel (b:=(9/4:ℂ) • coreMode k)
   rw [eq, ← add_smul ((omega k:ℂ)^2 - 9/4) (9/4:ℂ) (coreMode k), sub_add_cancel, sq]
 
+/-- Polynomial spinors realize every absolute level. -/
 private theorem negative_branch (n : ℕ) :
     ∃ x : Spinor, x ≠ 0 ∧ dirac x = ((-((n:ℝ)+3/2):ℝ):ℂ) • x := by
   let F := (evalL2 μ (roundCoord ℂ 4 1)).rangeRestrict

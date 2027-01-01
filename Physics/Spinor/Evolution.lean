@@ -14,6 +14,8 @@ section ChiralTime
 open FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.WeylBridge
 open FrameBoost FrameBoost.Slice FrameBoost.Transport
 
+/-- The same weighted first jets as the marked Cauchy equation, for
+an arbitrary complex-linear time generator on the spinor core. -/
 def realizesCauchy (H η : ℝ) (G : Op) : Prop :=
   let w := fun t => (1 / (H * Real.cos t)) ^ (-3/2 : ℝ)
   ∀ (u : ℝ → Spinor) (u' : Spinor), HasDerivAt u u' η →
@@ -21,6 +23,8 @@ def realizesCauchy (H η : ℝ) (G : Op) : Prop :=
       (geometricCauchy (H * Real.cos η : ℝ) (H * Real.sin η : ℝ) (w η • u η) v = 0 ↔
         u' + Complex.I • G (u η) = 0)
 
+/-- An affine curve through each spinor determines the generator on that spinor.
+Uniqueness of the weighted derivative identifies the two geometric jets. -/
 theorem realizesCauchy_iff {H η : ℝ} (hH : 0 < H) (hη : η ∈ strip) (G : Op) :
     realizesCauchy H η G ↔ G = dirac := by
   have hc := Real.cos_pos_of_mem_Ioo hη
@@ -55,11 +59,16 @@ open FieldTheory.Vacuum FieldTheory.Vacuum.ModeReadings FieldTheory.Vacuum.WeylO
   FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.FieldEvolution
 open scoped ComplexOrder
 
+/-- The condition that a state on `FieldAlgebra` is normalized and has the signed mode measurements.
+On `f = z • completedBasis k` the value of `field f * star (field f)` is `‖f‖²` when `omega k` is
+positive and zero otherwise. -/
 def hasSignedReadings (φ : State FieldAlgebra) : Prop :=
   φ 1 = 1 ∧ ∀ k (z : ℂ),
     φ (field (z • completedBasis k) * star (field (z • completedBasis k))) =
       if 0 < omega k then ((‖z • completedBasis k‖ ^ 2 : ℝ) : ℂ) else 0
 
+/-- Exactly one state gives the specified mode measurements. Invariance follows from those
+measurements. -/
 theorem signedStateFibre :
     (∃! φ, hasSignedReadings φ) ∧
     {φ | hasSignedReadings φ} =
@@ -84,11 +93,16 @@ open FieldTheory.Vacuum FieldTheory.Vacuum.ModeReadings FieldTheory.Vacuum.WeylO
 open FrameBoost FrameBoost.Slice FrameBoost.Transport
 open scoped ComplexOrder
 
+/-- An evolution, a state and a click weight for every Cauchy vector. -/
 structure Prediction where
   evolution : strip → Op
   state : State FieldAlgebra
   weight : FullSpinor → ℂ
 
+/-- The evolution satisfies `SliceTest` at every time, the state is normalized and has the signed
+mode measurements, and the weight of `u` is the value of the state on
+`field u * star (field u)`. No value of an off-diagonal matrix element or of a superposition
+probability is prescribed. -/
 def consistent (p : Prediction) : Prop :=
   (∀ t, SliceTest (p.evolution t) (slope t.val)) ∧ hasSignedReadings p.state ∧
   ∀ u, p.weight u = p.state (field u * star (field u))
@@ -103,6 +117,8 @@ private theorem signedModel : hasSignedReadings completedWeylState := by
   intro k
   simpa only [field_mode, eq_self, true_and] using SignedOccupation.signed_covariance k k
 
+/-- `spectralPrediction` is the only consistent evolution, state and weight.
+The last equality shows that recording all probabilities excludes no state. -/
 theorem predictionFibre :
     (∀ p, consistent p ↔ p = spectralPrediction) ∧
     (∀ u : FullSpinor, ‖u‖ = 1 →
@@ -159,6 +175,9 @@ open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccu
 open FieldTheory.Vacuum.ModeReadings FieldTheory.Vacuum.ConcreteWeyl
 open scoped ComplexOrder
 
+/- The chosen chiral spin representation, extended linearly from its spatial
+   frame. For spatial skew matrices this takes the coefficient of every
+   generator once. Rotation here uses the pinned doubled-boost convention. -/
 def lift (A : Mat) : Op :=
   (2 : ℂ)⁻¹ • ∑ i : J, ∑ j : J, (A i.succ j.succ : ℂ) • rotation i j
 
@@ -188,6 +207,9 @@ def test (R : Planes) (G : Op) (r : ℂ) : Prop :=
 theorem test_iff (G : Op) (r : ℂ) : test standard G r ↔ SliceTest G r := by
   simp only [test, SliceTest, lift_plane]
 
+/- The additional measurement rule requires a normalized
+state. For each core mode k of frequency ν under L it
+sets φ(aₖ aₖ*) to 1 if ν > 0 and to 0 otherwise. -/
 def readings (L : strip → Op) (φ : State FieldAlgebra) : Prop :=
   φ 1 = 1 ∧ ∀ k : Mode, ∃ ν : ℝ,
     (∀ t, L t (coreMode k) = (ν : ℂ) • coreMode k) ∧
@@ -237,6 +259,8 @@ open FieldTheory.RealForm FieldTheory.Scalar.RoundClosed FieldTheory.Scalar.Refl
 open FieldTheory.Scalar.ReflectedFixedPoints
 attribute [local instance] LieRing.ofAssociativeRing
 
+/- The commutator on the retained scalar field correlation determines a rotation without prescribing
+its entries. -/
 def readPlanes (p : Mat × Mat) (C : Cov) (R : Planes) : Prop :=
   ∀ i j, ∃ X Y : Alg 5,
     realizes C (boostMatrix p i) X ∧ realizes C (boostMatrix p j) Y ∧
@@ -266,6 +290,8 @@ theorem readPlanes_iff (C : Cov) (hC : C ∈ Observables.massiveCovariances 5) (
     rw [eq]
     exact measuredZ C hC _ _ _
 
+/- For every resolution of the same scalar field correlation, the coefficient satisfies
+the equation in the faithful representation. -/
 def readCoefficient (h : Cal) (C : Cov) (a : ℝ) : Prop :=
   ∀ (b t : ℝ) (_ : 0 < b) (ht : 0 < t),
     (∀ f, C f = ((b⁻¹ : ℝ) : ℂ) • massiveResolvent t ht f) →

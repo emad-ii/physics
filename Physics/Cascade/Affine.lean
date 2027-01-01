@@ -4,6 +4,7 @@ public import Physics.Cascade.Spectrum
 
 @[expose] public section
 
+/-! ## The signed expectation on the complex-affine Weyl sector -/
 namespace Physics.Affine
 noncomputable section
 open FrameBoost FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.WeylBasis
@@ -26,6 +27,7 @@ private theorem unit (x : S) : ∑ j, chart x.val j * star (chart x.val j) = (1:
   simp [chart,Fin.sum_univ_two]
   linear_combination h - ((x.val 1:ℂ)^2 + (x.val 3:ℂ)^2) * Complex.I_sq
 
+/-- Point evaluation is well defined on the polynomial core, by full support. -/
 def read (x : S) (f : Scalar) : ℂ := valP (scalar_covered f).choose x
 
 theorem read_ev (x : S) (p : P) : read x (ev p) = valP p x := by
@@ -157,6 +159,7 @@ theorem orth (k : Mode) {f : Spinor} {w : ℝ} (h : dirac f = (w:ℂ) • f)
 def reading (f : Spinor) :=
   completedWeylState (field (embed f) * star (field (embed f)))
 
+/-- Parseval on the positive frequencies retains precisely the positive summand. -/
 private theorem project (a : Fibre) (u v : Spinor)
     (low : dirac u = (-5/2:ℂ) • u) (high : dirac v = (3/2:ℂ) • v) :
     reading (spin a 0 + u + v) = inner ℂ v v := by
@@ -217,6 +220,7 @@ private theorem partner_action (B : Mat) :
 
 def value (a : Fibre) (A C : Mat) (z : Fibre) := a + A *ᵥ z + C *ᵥ mate z
 
+/-- Three measurements suffice for the five modes, four for the traceless pair and five in general. -/
 def Interpolation : Prop := ∀ (a b : Fibre) (A B C D : Mat),
   let same := fun z => value a A C z = value b B D z
   same ![1,0] → same ![-1,0] → same ![0,1] →
@@ -318,6 +322,7 @@ private theorem other (B : Mat) (h : B.trace = 0) :
     module
   · simpa only [origin,zero_add] using (full 0 0 B).mpr ⟨Matrix.trace_zero _ _,h⟩
 
+/-- The traceless columns followed by the two constants, before common normalization. -/
 def mode : Fin 5 → Spinor :=
   Fin.addCases (m:=3) (n:=2) (fun i => spin 0 (clifford i)) (fun j => spin ((1:Mat) j) 0)
 
@@ -403,6 +408,8 @@ private theorem gram (i j : Fin 5) :
       Fin.ext_iff,Fin.val_castAdd,Fin.val_natAdd] <;>
     split_ifs <;> first | rfl | omega
 
+/-- The five modes followed by the partners of the three Clifford matrices. `Facts.eightGram` proves
+that all eight are orthogonal and have the same norm. -/
 def eight : Fin 8 → Spinor := Fin.addCases (m:=5) (n:=3) mode (fun k => partner (clifford k))
 
 private theorem mates :
@@ -610,6 +617,7 @@ private theorem design_apply (v : Fin 3 → Fibre) (u : Six) :
   fin_cases i <;>
     simp [pack,first,second,value,triplet,clifford,spinA,spinB,spinC,mate,coef,sparse,
       Matrix.mulVec,dotProduct,Fin.sum_univ_succ] <;> ring
+/-- Evaluation at a base point and its n translates. -/
 def samples {α : Type} {n : ℕ} (A C : α → Mat) (x : Fibre) (v : Fin n → Fibre)
     (p : Fibre × α) :=
   (value p.1 (A p.2) (C p.2) x,fun i => value p.1 (A p.2) (C p.2) (x + v i))
@@ -708,6 +716,8 @@ private theorem pack_injective : Function.Injective pack := by
     · exact congrFun h 5
 
 
+/-- Three samples of the five modes depend on complex rank. Four samples on the two triplets depend
+on real rank. The triplet coordinates alternate. -/
 def Sampling : Prop :=
   (∀ x (v : Fin 2 → Fibre),
     Function.Injective (samples (fun A : Traceless => A.val) (fun _ => 0) x v) ↔
@@ -732,6 +742,7 @@ private theorem sampling : Sampling := by
   exact ⟨fun h u v e => h (pack_injective (by simpa only [design_apply] using e)),
     fun h u v e => h (by rw [design_apply,design_apply]; exact congrArg pack e)⟩
 
+/-- The value and three real directional derivatives of the negative affine modes. -/
 def jet (x : Fibre) (v : Fin 3 → Fibre) (p : Fibre × Six) :=
   let f := value p.1 (first p.2) (second p.2)
   (f x, fun i => deriv (fun t : ℝ => f (x + t • v i)) 0)
@@ -786,6 +797,7 @@ private theorem jets : Jets := by
       exact e
 end
 
+/-- The affine spinors spin a A + partner B whose signed expectation vanishes. -/
 def negativeAffine : Set Spinor :=
   { f | (∃ a A B, f = spin a A + partner B) ∧ reading f = 0 }
 
@@ -903,6 +915,7 @@ private theorem piece_one (f : Spinor) :
     rw [← map_add,← map_add]
     exact ⟨⟨_,r 0,rfl⟩,⟨_,r 1,rfl⟩⟩
 
+/-- Initial segments of the negative modes in the polynomial filtration. -/
 def segment (n : ℕ) : Set Spinor := { f | f ∈ piece n ∧ reading f = 0 }
 
 def Cutoff : Prop := segment 1 = negativeAffine ∧ StrictMono segment ∧

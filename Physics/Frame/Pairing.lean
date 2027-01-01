@@ -18,12 +18,15 @@ public import Mathlib.Tactic.Ring
 @[expose] public section
 
 section
+/-! A radial route to the topology of the separating reflection. -/
 namespace FieldTheory.Foundation
 open Set Metric
 
 section Radial
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- Positive scaling preserves membership of a cone. Radial normalization then
+exhibits its sphere section as a continuous image of the cone. -/
 theorem radial_connected {C : Set E} {r : ℝ} (hr : 0 < r) (hz : (0:E) ∉ C)
     (scale : ∀ a : ℝ, 0 < a → ∀ x ∈ C, a • x ∈ C) (hC : IsConnected C) :
     IsConnected (sphere (0:E) r ∩ C) := by
@@ -46,6 +49,7 @@ theorem radial_connected {C : Set E} {r : ℝ} (hr : 0 < r) (hz : (0:E) ∉ C)
   rw [← image_eq]
   exact hC.image f cont
 
+/-- Codimension at least two cannot separate a positive-radius sphere. -/
 theorem sphere_complement_connected {K : Submodule ℝ E}
     (codim : 1 < Module.rank ℝ (E ⧸ K)) {r : ℝ} (hr : 0 < r) :
     IsConnected (sphere (0:E) r ∩ (K : Set E)ᶜ) := by
@@ -116,6 +120,8 @@ private theorem positive_half_sphere (L : E →L[ℝ] ℝ) (nonzero : Function.S
     exact ⟨⟨x, by change 0 < L x; rw [hx]; exact zero_lt_one⟩,
       ((convex_Ioi (𝕜 := ℝ) (0:ℝ)).linear_preimage L.toLinearMap).isPreconnected⟩
 
+/-- A hyperplane meets the sphere in an equator with exactly two complementary
+components, detected by the signs of its defining functional. -/
 theorem hyperplane_separates_sphere (L : E →L[ℝ] ℝ) (surj : Function.Surjective L)
     {r : ℝ} (hr : 0 < r) :
     twoComponents (sphere (0:E) r ∩ (LinearMap.ker L.toLinearMap : Set E)ᶜ) := by
@@ -150,6 +156,7 @@ private theorem no_two_of_preconnected {S : Set E} (conn : IsPreconnected S) :
   have hb : b ∈ components S := by simp [he]
   exact ne ((mem_singleton_iff.mp (hall ha)).trans (mem_singleton_iff.mp (hall hb)).symm)
 
+/-- The sphere condition is precisely a single lost dimension of the fixed space. -/
 theorem two_components_iff_codim_one [FiniteDimensional ℝ E] (K : Submodule ℝ E)
     {r : ℝ} (hr : 0 < r) :
     twoComponents (sphere (0:E) r ∩ (K : Set E)ᶜ) ↔ Module.finrank ℝ (E ⧸ K) = 1 := by
@@ -182,6 +189,7 @@ theorem two_components_iff_codim_one [FiniteDimensional ℝ E] (K : Submodule �
     rw [← ker]
     exact hyperplane_separates_sphere L surj hr
 
+/-- The eigenspace of T for the eigenvalue −1. -/
 def negative (T : E →ₗ[ℝ] E) := LinearMap.ker (T + LinearMap.id)
 def fixed (T : E →ₗ[ℝ] E) := LinearMap.ker (T - LinearMap.id)
 
@@ -221,6 +229,10 @@ end FieldTheory.Foundation
 end
 
 section
+/-! ## Matrices and reflections on the label coordinates
+Each determination theorem gives the only matrix that has
+the stated properties.
+-/
 namespace FieldTheory.Foundation
 open Set
 open scoped BigOperators Matrix
@@ -231,6 +243,8 @@ def MU {S : Type*} (valid : S → Prop) (entails : S → S → Prop) : Prop :=
 section Carrier
 variable {n : ℕ}
 
+/-- A real matrix with positive diagonal entries whose squared entries are those of the identity
+matrix is the identity matrix, and the identity has both properties. -/
 theorem gram_identity (M : Matrix (Fin n) (Fin n) ℝ) :
     (∀ i, 0 < M i i) ∧ (∀ i j, (M i j)^2 = if i = j then 1 else 0) ↔ M = 1 := by
   constructor
@@ -422,6 +436,8 @@ noncomputable def euclideanAction (M : Matrix I I ℝ) :
   (EuclideanSpace.equiv (𝕜 := ℝ) (ι := I)).symm.toLinearEquiv.toLinearMap.comp
     (M.mulVecLin.comp (EuclideanSpace.equiv (𝕜 := ℝ) (ι := I)).toLinearEquiv.toLinearMap)
 
+/-- On the Euclidean sphere the two-component condition forces
+the counting reflection and treats all labels symmetrically. -/
 theorem separating_counting_reflection (M : Matrix I I ℝ) (perm : PermInvariant M)
     (invol : Function.Involutive (euclideanAction M)) {r : ℝ} (hr : 0 < r)
     (h : twoComponents (Metric.sphere (0 : EuclideanSpace ℝ I) r ∩
@@ -529,6 +545,8 @@ theorem thetaMatrix_realizes {r : ℝ} (hr : 0 < r) :
       simp [theta, mean, h]
   exact ⟨invol, by rw [ke]; exact hyperplane_separates_sphere L surj hr⟩
 
+/-- At every positive radius the counting reflection, and no other matrix, is permutation
+invariant, involutive and separating. -/
 theorem reflection_determination {r : ℝ} (hr : 0 < r) :
     {M : Matrix I I ℝ | PermInvariant M ∧ Function.Involutive (euclideanAction M) ∧
       twoComponents (Metric.sphere (0 : EuclideanSpace ℝ I) r ∩
@@ -545,6 +563,8 @@ theorem reflection_determination {r : ℝ} (hr : 0 < r) :
     obtain rfl := Set.mem_singleton_iff.mp h
     exact ⟨thetaMatrix_permutation, thetaMatrix_realizes hr⟩
 
+/-- The counting reflection is also the only matrix with these properties and
+orthogonality, since it already preserves the dot product. -/
 theorem orthogonal_reflection_determination {r : ℝ} (hr : 0 < r) :
     {M : Matrix I I ℝ | PermInvariant M ∧ Function.Involutive (euclideanAction M) ∧
       twoComponents (Metric.sphere (0 : EuclideanSpace ℝ I) r ∩
@@ -568,11 +588,15 @@ end FieldTheory.Foundation
 end
 
 section
+/-! Wick rotation of real matrix entries for a choice of negative labels: the reality condition its
+image satisfies, and its compatibility with skewness, products and commutators. -/
 
 namespace FieldTheory.RealForm
 
 variable {Z T : Type*}
 
+/-! The fixed matrices are precisely the real matrices skew for the signed
+form. Marking a single negative line gives the Lorentz signature. -/
 
 open Complex
 
@@ -619,6 +643,7 @@ theorem wick_skew_iff (bi bj : Bool) (a b : ℝ) :
     simp [wickEntry, sign, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im] <;>
     constructor <;> intro h <;> linarith
 
+/-- The Wick matrix map is invertible on the fixed-point skew matrices. -/
 theorem fixed_skew_iff_signed {ι : Type*} (negative : ι → Bool) (Z : ι → ι → ℂ) :
     (∀ i j, Z i j + Z j i = 0 ∧
       (if negative i = negative j then star (Z i j) else -star (Z i j)) = Z i j) ↔
@@ -665,6 +690,8 @@ theorem wick_neg_entry (a b : Bool) (x : ℝ) :
 def wickMatrix {ι : Type*} (negative : ι → Bool) (M : Matrix ι ι ℝ) : Matrix ι ι ℂ :=
   fun i j => wickEntry (negative i) (negative j) (M i j)
 
+/-- The middle signs cancel in each summand of the matrix product.
+The entry map preserves multiplication and hence the bracket. -/
 theorem wick_matrix_mul {ι : Type*} [Fintype ι] (negative : ι → Bool)
     (A B : Matrix ι ι ℝ) :
     wickMatrix negative (A*B) = wickMatrix negative A * wickMatrix negative B := by

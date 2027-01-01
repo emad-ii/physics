@@ -5,6 +5,7 @@ public import Physics.Thermal.Response
 
 @[expose] public section
 
+/-! ## Occupation response on the five marked fields -/
 namespace Physics.Response
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylOccupation FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.ModeReadings
@@ -43,6 +44,8 @@ private theorem eigen (a : Affine.Facts) (i : Fin 5) :
     Evolution.phase (-gap5 i) t • physicalField f
   rw [implements_physicalEvolution,k,map_smul]
 
+/-- The product of the marked field i with the adjoint of the marked field j. The five marked fields
+have frequencies -5/2 and -3/2. -/
 def pair (i j : Fin 5) := normalized i * star (normalized j)
 def count (M : Five) := ∑ i, ∑ j, M i j • pair i j
 def occ (b e : ℝ) := 1 / (1 + Real.exp (b*e))
@@ -189,6 +192,7 @@ theorem facts (a : Affine.Facts) (g : Gauge.Facts) : Facts resolved := by
 end
 end Physics.Response
 
+/-! ## Mass and temperature on the same two lines -/
 namespace Physics.Response
 noncomputable section
 open Matrix Physics.Gauge Equilibrium.Heat
@@ -272,6 +276,7 @@ theorem readout (a : Affine.Facts) (g : Gauge.Facts) : Readout resolved := by
 end
 end Physics.Response
 
+/-! ## Finite occupation response at arbitrary strength and time -/
 namespace Physics.Response
 noncomputable section
 open FieldTheory.Vacuum.WeylOccupation Equilibrium.Heat NormedSpace
@@ -300,6 +305,7 @@ private theorem count_comm (a : Affine.Facts) (M N : Five) :
     rw [Finset.sum_comm]
     simp only [mul_comm]
 
+/-- A finite pulse by an occupation projection acts by the same rotation on the five modes. -/
 private theorem pulse_count (a : Affine.Facts) (c : Connection.Facts) {P : Five}
     (p : P*P=P) (M : Five) (s : ℝ) :
     Equilibrium.Heat.pulse (count P) (count M) s = count (Connection.orbit P M s) := by
@@ -503,6 +509,7 @@ structure PulseFacts (p : Profile) : Prop where
     changeOfMean p b z (pi/2) (pi/2) = 43 * (contrast b : ℂ)/54 ∧
     changeOfMean p b z (-(pi/2)) (pi/2) = -59 * (contrast b : ℂ)/54 ∧
     changeOfMean p b z pi pi = -32 * (contrast b : ℂ)/54
+  /-- The two quarter-turn measurements determine the unordered squared principal cosines. -/
   inverse : ∀ (b : Temp) {z}, unitPoint z → ∀ r s : ℝ,
     let A := 2 * (r*(1-r) + s*(1-s))
     let B := 2 * (r*(1-r)*(1-2*r) + s*(1-s)*(1-2*s))

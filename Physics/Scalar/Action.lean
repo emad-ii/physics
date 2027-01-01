@@ -12,6 +12,7 @@ public import Physics.Scalar.Smooth
 @[expose] public section
 
 section
+/-! Reflection of the infinitesimal rotation generators. -/
 namespace FieldTheory.Scalar.ReflectedAdjoint
 
 open MeasureTheory Filter Set
@@ -27,6 +28,7 @@ local notation "ν" => roundMeasure (E := A)
 local notation "H" => Lp ℂ 2 ν
 local notation "e" => EuclideanSpace.equiv (Fin d) ℝ
 
+/-- Product of the sign reversals on the two axes of the generator. -/
 def eps (a i j : Fin d) : ℝ := (if i = a then -1 else 1) * (if j = a then -1 else 1)
 
 private theorem plane_mirror (a i j : Fin d) (x : A) :
@@ -56,6 +58,8 @@ private theorem restrictLp_smul_real (r : ℝ) (f : A → ℂ) (hf : ContDiff �
   rw [← map_smul]
   rfl
 
+/-- Exact covariance infinitesimal identity after both ambient orbit
+derivatives have been constructed in the measured norm. -/
 private theorem infinitesimal_covariance {i j : Fin d} (hij : i ≠ j)
     (s : ℝ) (hs : 0 < s) (f g : A → ℂ) (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (D : ∀ (h : A → ℂ) (hh : ContDiff ℝ ∞ h),
@@ -146,9 +150,13 @@ private theorem reflected_adjoint_from_derivative (a i j : Fin d) (s : ℝ) (hs 
     have he : (eps a i j : ℂ) * (eps a i j : ℂ) = 1 := by exact_mod_cast eps_sq a i j
     linear_combination (eps a i j:ℂ) * HH - (B s hs (angularTest i j f) g) * he
 
+/-- Coordinates of the complex infinitesimal field. For a skew matrix
+each ordered pair occurs twice, giving the factor one half. -/
 def action {a : Fin d} (Z : Matrix (Fin d) (Fin d) ℂ) (f : Test a) : Test a :=
   ∑ i, ∑ j, (Z j i / 2) • angularTest i j f
 
+/-- Conjugates every entry of `Z` and multiplies the entry `(i, j)` by the sign `eps a i j`. This
+sign is `-1` when exactly one of `i` and `j` equals `a`, and `1` otherwise. -/
 def twist (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   fun i j => (eps a i j:ℂ) * star (Z i j)
 
@@ -196,11 +204,15 @@ private theorem B_sum_left {a : Fin d} {ι : Type*} (s : ℝ) (hs : 0 < s)
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => B_hermitian s hs g (f i)
 
+/-- The reflected adjoint of a plane generator follows from
+orthogonal covariance of the measured resolvent. -/
 theorem reflected_adjoint (a i j : Fin d) (s : ℝ) (hs : 0 < s) (f g : Test a) :
     B s hs (angularTest i j f) g = -(eps a i j:ℂ) * B s hs f (angularTest i j g) :=
   reflected_adjoint_from_derivative a i j s hs f g
     (fun hij _h hh => RoundL2Derivative.angular_is_L2_derivative hij hh)
 
+/-- With respect to `B`, the adjoint of `action Z` is `-action (twist a Z)`. The map `twist a`
+conjugates every coefficient and multiplies it by the reversal sign. -/
 theorem reflected_matrix_adjoint (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ)
     (s : ℝ) (hs : 0 < s) (f g : Test a) :
     B s hs (action Z f) g = -B s hs f (action (twist a Z) g) := by
@@ -218,6 +230,8 @@ theorem reflected_matrix_adjoint (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ)
   rw [h,map_div₀,map_ofNat]
   ring
 
+/-- Each infinitesimal generator on the northern
+domain preserves the radical of the reflected form. -/
 theorem matrix_preserves_radical (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ)
     (s : ℝ) (hs : 0 < s) {f : Test a} (hf : f ∈ radical a s hs) :
     action Z f ∈ radical a s hs := by
@@ -226,6 +240,7 @@ theorem matrix_preserves_radical (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ)
   change ∀ h, B s hs h f = 0 at hf
   rw [← B_hermitian s hs (action (twist a Z) g) f,hf,star_zero,neg_zero,star_zero]
 
+/-- Angular differentiation is complex-linear on the invariant test module. -/
 def angularLinear (a i j : Fin d) : Test a →ₗ[ℂ] Test a where
   toFun := angularTest i j
   map_add' f g := by
@@ -250,6 +265,7 @@ def actionLinear (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ) : Test a →ₗ[�
   simp only [actionLinear,action,LinearMap.sum_apply,LinearMap.smul_apply]
   rfl
 
+/-- Complex-linear operator induced on the quotient by the radical. -/
 def quotientAction (a : Fin d) (Z : Matrix (Fin d) (Fin d) ℂ) (s : ℝ) (hs : 0 < s) :
     (Test a ⧸ radical a s hs) →ₗ[ℂ] (Test a ⧸ radical a s hs) :=
   (radical a s hs).mapQ (radical a s hs) (actionLinear a Z)
@@ -269,6 +285,8 @@ end FieldTheory.Scalar.ReflectedAdjoint
 end
 
 section
+/-! The infinitesimal action is identified with the labelled matrix
+bracket on smooth tests, then descends to the reflected quotient. -/
 namespace FieldTheory.Scalar.ReflectedLieAction
 
 open FieldTheory.Scalar.ReflectedCasimir FieldTheory.Scalar.ReflectedAdjoint
@@ -382,6 +400,8 @@ private theorem hessian_row (Z W : M) (f : A → ℂ) (hf : ContDiff ℝ ∞ f) 
       rw [derivCoord_derivCoord_comm j i f hf x]
       ring
 
+/-- The Hessian terms cancel by symmetry. The order of the remaining
+matrix multiplication is reversed because these operators pull back tests. -/
 theorem differential_bracket (Z W : M) (f : A → ℂ) (hf : ContDiff ℝ ∞ f) :
     differential Z (differential W f) - differential W (differential Z f) =
       differential (W*Z-Z*W) f := by
@@ -455,6 +475,8 @@ private theorem action_smul {a : I} (c : ℂ) (Z : M) (f : Test a) :
   unfold action
   simp only [Matrix.smul_apply,smul_eq_mul,mul_div_assoc,mul_smul,Finset.smul_sum]
 
+/-- The negative infinitesimal pullback is a Lie algebra representation
+for the usual matrix bracket. -/
 def representation (a : I) (s : ℝ) (hs : 0 < s) :
     Alg d →ₗ⁅ℂ⁆ Module.End ℂ (Test a ⧸ radical a s hs) where
   toFun Z := -quotientAction a Z.val s hs
@@ -489,6 +511,7 @@ def representation (a : I) (s : ℝ) (hs : 0 < s) :
     rw [← neg_one_smul ℂ ((⁅Z,W⁆ : Alg d).val),action_smul]
     exact (neg_one_smul ℂ _).symm
 
+/-- The skew matrix in the ordered two-plane. -/
 def planeAxis (i j : I) : Alg d :=
   ⟨Matrix.single j i 1 - Matrix.single i j 1,
     (LieAlgebra.Orthogonal.mem_so I ℂ _).mpr
@@ -518,6 +541,7 @@ theorem planeAxis_action {a : I} (i j : I) (f : Test a) :
   simp only [differential,h,coeff_single,sub_mul,Finset.sum_sub_distrib,ite_mul,zero_mul,
     Finset.sum_ite_eq',Finset.mem_univ,ite_true]
 
+/-- The measured angular generator is nonzero, so the descended Lie representation is nonzero. -/
 theorem representation_nonzero (a : I) (hd : 2 ≤ d) (s : ℝ) (hs : 0 < s) :
     representation a s hs ≠ 0 := by
   obtain ⟨i,j,f,hf⟩ := angular_quotient_nonzero a hd s hs
@@ -532,6 +556,9 @@ end FieldTheory.Scalar.ReflectedLieAction
 end
 
 section
+/-! Simplicity of the labelled five-dimensional rotation algebra can be
+checked on coordinate two-planes. Squared adjoints give the coordinate
+projections, so no classification of simple Lie algebras is needed. -/
 namespace FieldTheory.Scalar.RotationSimple
 
 open Matrix LieAlgebra
@@ -782,6 +809,8 @@ end FieldTheory.Scalar.RotationSimple
 end
 
 section
+/-! Faithfulness and the exact fixed-point real form of the reflected
+scalar rotation representation. -/
 namespace FieldTheory.Scalar.ReflectedFixedPoints
 
 open FieldTheory.Scalar.ReflectedCasimir FieldTheory.Scalar.ReflectedAdjoint FieldTheory.Scalar.ReflectedLieAction
@@ -793,6 +822,9 @@ attribute [local instance] LieRing.ofAssociativeRing
 variable {d : ℕ}
 local notation "I" => Fin d
 
+/-- The representation is nonzero, so its kernel is a
+proper Lie ideal. Simplicity of the five-axis algebra
+forces the kernel to vanish, giving faithfulness. -/
 theorem faithful (a : Fin 5) (s : ℝ) (hs : 0 < s) :
     Function.Injective (representation a s hs) := by
   let D := representation a s hs
@@ -823,6 +855,8 @@ private theorem B_sub_right {a : I} (s : ℝ) (hs : 0 < s) (f g h : Test a) :
   unfold B
   rw [embed_sub,map_sub,inner_sub_right]
 
+/-- At five axes, the skew operators are precisely the fixed matrices,
+on the same positive-collar test domain as the reflected scalar law. -/
 theorem skew_iff_fixed (a : Fin 5) (s : ℝ) (hs : 0 < s) (Z : Alg 5) :
     (∀ f g : Test a, B s hs (action Z.val f) g = -B s hs f (action Z.val g)) ↔ twistAlg a Z = Z := by
   constructor
@@ -845,6 +879,8 @@ theorem skew_iff_fixed (a : Fin 5) (s : ℝ) (hs : 0 < s) (Z : Alg 5) :
     have he : twist a Z.val = Z.val := congrArg Subtype.val hz
     simpa only [he] using reflected_matrix_adjoint a Z.val s hs f g
 
+/-- Skewness for the reflected pairing is equivalent to a unique
+real matrix in the signed coordinates with one negative axis. -/
 theorem skew_iff_signed (a : Fin 5) (s : ℝ) (hs : 0 < s) (Z : Alg 5) :
     (∀ f g : Test a, B s hs (action Z.val f) g = -B s hs f (action Z.val g)) ↔
     ∃! A : Fin 5 → Fin 5 → ℝ,

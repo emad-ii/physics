@@ -5,6 +5,7 @@ public import Physics.Cascade.Vacuum
 
 @[expose] public section
 
+/-! Recovering the evaluation planes and their null relation from the current kernel. -/
 namespace Physics.EightEvent
 noncomputable section
 open Matrix EightCurrent FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
@@ -20,8 +21,11 @@ abbrev Rows (n : ℕ) := Matrix (Fin 2) (Fin n) ℂ
 def base (X : Frame n) : Rows n := fun i => ![X 3,X 4] i
 def block (X : Frame n) (i : Fin 3) : Rows n := fun k => ![![X 0,X 1,X 2] i,![X 5,X 6,X 7] i] k
 
+/-- Every matrix K D hidden from the currents has zero compression to the columns of X. An
+invertible change of basis of these columns preserves the condition. -/
 def Null (X : Frame n) : Prop := ∀ D, Xᴴ * K D * X = 0
 
+/-- Use the unitary on the evaluation side. The graph therefore contains its adjoint. -/
 def graph (U : Two) : Frame 2 := fun k =>
   ![(clifford 0 * U)ᴴ 0,(clifford 1 * U)ᴴ 0,(clifford 2 * U)ᴴ 0,
     (1 : Two) 0,(1 : Two) 1,(clifford 0 * U)ᴴ 1,(clifford 1 * U)ᴴ 1,(clifford 2 * U)ᴴ 1] k
@@ -183,6 +187,7 @@ private theorem chart_surj (U : Two) (h : Uᴴ * U = 1) :
     · rw [← mul_assoc,hr,one_mul]
     · linear_combination a - starRingEnd ℂ (U 0 0) * rr
 
+/-- A nonzero vector labels a triplet. The two constant columns complete the five-mode evaluation. -/
 def visible (U : Two) (v : Pair) := Gauge.T (U *ᵥ v)
 
 private theorem reads (U V : Two) (v : Pair) :
@@ -279,6 +284,7 @@ private theorem compatible (k : Kernel) {U : Two} (h : Uᴴ * U = 1) :
       · exact congrFun e 4
     simpa only [graph_base,one_mulVec] using q
 
+/-- Keep the constants and restrict all three doublets to the same line. -/
 def restrict (Y : Columns) (v : Pair) : Gauge.Rows := fun j =>
   ![Y j 0*v 0+Y j 5*v 1,Y j 1*v 0+Y j 6*v 1,Y j 2*v 0+Y j 7*v 1,Y j 3,Y j 4]
 

@@ -6,6 +6,8 @@ public import Physics.Frame.Geometry
 
 @[expose] public section
 
+/-! The field map, its algebra and the unrestricted local fields and geometries in Formulation.lean
+agree with the definitions in the Physics directory. -/
 
 open FieldTheory.Vacuum
 open scoped lp ComplexOrder

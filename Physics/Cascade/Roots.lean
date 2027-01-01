@@ -4,6 +4,7 @@ public import Physics.Cascade.Pairing
 
 @[expose] public section
 
+/-! ## Equivalence of the clock and occupation presentations -/
 namespace Physics.Rotation
 noncomputable section
 open TwoClocks
@@ -13,6 +14,7 @@ set_option maxHeartbeats 1200000
 def axis (j : Fin 3) : Weight := six (j.castAdd 3) - six (j.natAdd 3)
 def height (x : Weight) (j : Fin 3) := (∑ i, x i * axis j i) / 4
 
+/-- The middle reflection transports the two charges. -/
 def transportedY (x : Weight) := y6 x + 6 * height x 1
 def transportedQ (x : Weight) := electric x + 3 * height x 1
 
@@ -113,6 +115,7 @@ open TwoClocks
 open Pairing (exchange)
 set_option maxHeartbeats 3600000
 
+/-- Four times the coordinates in a simple-root basis of the doubled lattice. -/
 def raw (x : Weight) : Weight :=
   let t := ∑ i, x i
   ![4*x 5-t, 2*x 0+6*x 5-t, 8*x 5-t, 10*x 5-2*(x 2+x 3+x 4+x 6+x 7),
@@ -120,6 +123,7 @@ def raw (x : Weight) : Weight :=
     4*x 5-2*(x 6+x 7),2*(x 5-x 6)]
 def coord (x : Weight) : Weight := fun i => raw x i / 4
 
+/-- Unit diagonal and the strictly lower triangular part of the Cartan matrix. -/
 def cocycle (x y : Weight) : ℤ :=
   x 0*y 0+x 1*y 1+x 2*(y 2-y 0)+x 3*(y 3-y 1-y 2)+x 4*(y 4-y 3)+
     x 5*(y 5-y 4)+x 6*(y 6-y 5)+x 7*(y 7-y 6)
@@ -131,6 +135,7 @@ def changeBasis (x : Weight) : Weight :=
   ![x 0+p+q,x 1+2*p+q-r,x 2+3*p+2*q-r,x 3+4*p+2*q-2*r,
     x 4+3*p+q-2*r,x 5+2*p+q-2*r,x 6+p+q-2*r,x 7+q-r]
 
+/-- The three root heights times the successive signs. -/
 def twist (x y : Weight) : ℤ :=
   (x 0-x 2+x 7)*(2*y 0+2*y 1+y 2-y 3-y 4-y 5-y 6) +
   (-x 2+x 4-x 7)*(y 1+y 2-y 3-2*y 7) +
@@ -139,6 +144,7 @@ def twist (x y : Weight) : ℤ :=
 def phase (x : Weight) := twist (coord x) (coord x)
 def sign (x y : Weight) := cocycle (coord x) (coord y)
 
+/-- Signs are exponents of −1. The square is the weak centre. -/
 structure Lift : Prop where
   square : ∀ x ∈ shell, (phase x + phase (exchange x)) % 2 = ((x 3-x 4)/2) % 2
   bracket : ∀ x ∈ shell, ∀ y ∈ shell,
@@ -192,7 +198,10 @@ theorem lift : Lift := by
 end
 end Physics.Rotation
 
+/-! ## The root pairing in the 15 + 45 + 21 coordinates
 
+Of the three complementary modes, i and j match the two nonzero neutral rows.
+In the target basis these are numbered zero and two, respectively. -/
 namespace Physics.Pairing
 open TwoClocks
 open scoped Matrix
@@ -201,10 +210,14 @@ set_option maxHeartbeats 8000000
 
 def matter := shell.filter fun x => TwoClocks.K x % 3 == 1
 def hit (a i : Fin 3) (x : Weight) := (∑ m, partner a i x m ^ 2) == 8
+/-- The K=1 members with only the second partner, both partners,
+or only the first partner, respectively. -/
 def centers (i j k : Fin 3) := matter.filter fun x =>
   TwoClocks.K x == 1 && hit 0 i x == (k != 0) && hit 2 j x == (k != 2)
 def lone (i j : Fin 3) := matter.filter fun x => !(hit 0 i x || hit 2 j x)
 
+/-- Assign the three incoming frequencies and the output slots
+of the alternating contraction to distinct roots. -/
 def vertex (i j : Fin 3) (u : Addr) : Weight :=
   let c (k : Fin 3) (l : Fin 5) := (centers i j k).getD l.val 0
   let q (n : ℕ) := (lone i j).getD n 0
@@ -227,6 +240,7 @@ def indices : List Addr :=
    ((List.finRange 3).flatMap fun f => p.map fun x => Sum.inr (Sum.inl ((x.1,f),x.2))) ++
    (List.finRange 21).map fun l => Sum.inr (Sum.inr l)
 
+/-- Distinct integer labels certify distinct roots. -/
 def hash (x : Weight) : ℤ := ∑ m, (x m + 2) * 5^m.val
 
 private theorem census : ∀ i j : Fin 3, i ≠ j →
@@ -255,6 +269,8 @@ private theorem links : ∀ i j : Fin 3, i ≠ j → ∀ u ∈ indices,
 theorem all_indices (u : Addr) : u ∈ indices := by
   rcases u with (⟨k,l⟩|⟨⟨r,f⟩,l⟩|l) <;> simp [indices]
 
+/-- Ten isolated edges and five stars with two leaves. Each output has at
+most one neighbor by construction. The other 46 vertices are isolated. -/
 private theorem components :
     (indices.filter fun u => u.isLeft && (neighbors u).length == 1).length = 10 ∧
     (indices.filter fun u => u.isLeft && (neighbors u).length == 2).length = 5 ∧
@@ -305,6 +321,8 @@ private theorem root_sum (i j : Fin 3) (x y : Weight) (n : (∑ m, y m ^ 2) = 8)
     · split <;> simp [e]
   rw [rootsAt,List.mem_append,one,one]
 
+/-- Every alternating form with signed units on the two root sums and
+zero elsewhere is a diagonal sign congruence of the skew form. -/
 private theorem signed (turns : TwoClocks.Statement) (i j : Fin 3) (h : i ≠ j) (B : Weight → Weight → ℂ)
     (sk : ∀ x y, B x y = - B y x)
     (support : ∀ x ∈ matter, ∀ y ∈ matter,
@@ -354,15 +372,19 @@ private theorem signed (turns : TwoClocks.Statement) (i j : Fin 3) (h : i ≠ j)
   · simpa [neighbors,skew] using shape (.inr r) (.inr s)
 
 
+/-- Two colour differences, weak difference and integral hypercharge. -/
 abbrev Label := (ℤ × ℤ × ℤ) × ℤ
 def label (x : Weight) : Label := (simpleWeights x,y6 x)
 def five (r : Fin 5) : Weight := fun k => if k.val = r.val then 2 else 0
 
+/-- Λ²5, the dual five and two singlets. -/
 def generation : List Label :=
   let f := List.finRange 5
   let ten := f.flatMap fun i => ((f.filter (i < ·)).map fun j => label (five i + five j))
   ten ++ (f.map fun i => label (-five i)) ++ [0,0]
 
+/-- Each isolated root gives one kernel direction. Each two-edge component
+gives one more, because its two leaves have the same transported weight. -/
 def Residual : Prop := ∀ i j : Fin 3, i ≠ j →
   let R := transported i j
   let time := fun x => TwoClocks.K x + TwoClocks.K (R x)
@@ -403,6 +425,7 @@ noncomputable section
 open TwoClocks Pairing
 set_option maxHeartbeats 5200000
 
+/-- Put the three complementary modes in matching order before evaluating the Cartan signs. -/
 def perm (i j : Fin 3) : Fin 8 → Fin 8 :=
   let b := fun k : Fin 3 => (2-k).natAdd 5
   ![0,1,2,3,4,b j,b (-i-j),b i]
@@ -500,6 +523,8 @@ namespace Physics.Rotation
 open TwoClocks
 set_option maxHeartbeats 6000000
 
+/-- The three cyclic orders of a root sum have the same Cartan sign.
+Reversing two entries negates the coefficient. -/
 def Alternates : Prop := ∀ x ∈ shell, ∀ y ∈ shell, ∀ z ∈ shell, x+y+z=0 →
   sign x y = sign y z ∧ sign x y + sign y x = -1
 
@@ -570,15 +595,18 @@ theorem actual (a : Rotation.Alternates) (t : Rotation.Matchings) (g : GraphFact
 end
 end Physics.Pairing
 
+/-! ## The four signed cubic channels -/
 namespace Physics.Cubic
 noncomputable section
 open TwoClocks
 set_option maxHeartbeats 6500000
 
+/-- The clock orders the three entries. A records zero weak weight. -/
 def freq (i : Fin 3) : ℤ := ![-5,1,4] i
 def level (i : Fin 3) := Pairing.matter.filter fun x => K x == freq i
 def A (x : Weight) := x 3 == x 4
 
+/-- With the first two roots given, the third has to be their negative sum. -/
 def partners (i : Fin 3) (x : Weight) :=
   (level (i+1)).filter fun y => (∑ m, (x m + y m)^2) == 8
 
@@ -592,6 +620,7 @@ def row (i : Fin 3) (x : Weight) :=
 def aaa : Type3 := (true,true,true)
 def mixed (i : Fin 3) : Type3 := (i == 0,i == 1,i == 2)
 
+/-- Read every incident edge in clock order, independent of the chosen leg. -/
 def Rows : Prop := ∀ i, ∀ x ∈ level i, (row i x).Perm
   (if A x then List.replicate 6 aaa ++ List.replicate 4 (mixed i)
    else List.replicate 5 (mixed (i+1)) ++ List.replicate 5 (mixed (i+2)))
@@ -747,6 +776,9 @@ private theorem cancellation (X Y Z : Direction) :
   constructor <;> ring
 
 
+/-- Anomaly cancellation on the matter charges: for each i ≠ j the labels split into 15 opposite
+pairs and a rest, and on the full list and on the rest the trace and all cubic traces of the
+diagonal colour, weak and hypercharge generators vanish. -/
 def Anomaly : Prop := ∀ i j : Fin 3, i ≠ j →
     let all := labels i j matter
     let left := labels i j (rest i j)

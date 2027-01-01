@@ -4,6 +4,8 @@ public import Physics.Cascade.EightLinear
 
 @[expose] public section
 
+/-! The current history loses nine matrix coefficients. A single pulse at the identity, followed
+immediately by three current measurements at each of three points, recovers those coefficients. -/
 namespace Physics.EightPulse
 noncomputable section
 open Matrix EightCurrent FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
@@ -17,6 +19,7 @@ def projector : Eight := (1/4 : ℂ) • ((T 1 origin)ᴴ * T 1 origin)
 def pulse : Eight := 1 + (I-1) • projector
 def turn (M : Eight) := pulse * M * pulseᴴ
 
+/-- Density, flux along k and flux along the next cyclic axis. -/
 def read (M : Eight) : Three := fun k =>
   let R := observe (turn M) 1 (point k)
   ![R.trace,I*(clifford k * R).trace,I*(clifford (k+1) * R).trace]
@@ -88,6 +91,7 @@ def d (Y : Three) (k : Fin 3) := half Y k 1
 def b (Y : Three) (k : Fin 3) := d Y k/2-Y k 0/4
 def a (Y : Three) (k : Fin 3) := -half Y k 2-b Y k
 
+/-- The inverse on the nine missing directions. -/
 def decode (Y : Three) : Three :=
   !![d Y 0,a Y 2+I*b Y 2,a Y 1-I*b Y 1;
      a Y 2-I*b Y 2,d Y 1,a Y 0+I*b Y 0;

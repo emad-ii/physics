@@ -211,6 +211,8 @@ private theorem fixedFirst_spec (σ : Equiv.Perm (Fin 3)) :
   revert σ
   decide
 
+/-- On sparse input the alternating response equals one third of its coefficient, because two of the
+six permutations contribute. -/
 theorem wedge_sparse (F : Coeff) (h : Int) (t : Joint) :
     wedge F (sparse h t) = (1 / 3 : ℝ) * F h t := by
   classical
@@ -300,6 +302,8 @@ private theorem centered_on_axes (T : Torsion)
     coefficient (restrictBiv bivector a b) (VectorContraction.axis d) (fun c => T c i j) = _
   simp only [bivector_coefficient]
 
+/-- For torsion antisymmetric in its form slots, three times the volume coefficient of the bivector
+response equals torsionVolume, so the two vanish together. -/
 theorem bivector_detector (T : Torsion)
     (hs : ∀ c i j, T c i j = -T c j i) (s a b : Idx) :
     3 * FieldTheory.Cartan.RawVacuum.bivectorVolume (restrictBiv bivector) T s a b =
@@ -346,6 +350,8 @@ end FieldTheory.Cartan.CanonicalResponse
 end
 
 section
+/-! The canonical rank-one Cartan response is the internal determinant
+contracted with the shifted curvature two-form. -/
 namespace FieldTheory.Cartan.CanonicalVector
 
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions
@@ -483,6 +489,8 @@ private theorem shift_pullback (H : ℝ) (d : Input (Option (Fin 3)) IVec Joint)
   congr 1
   ring
 
+/-- The raw vector three-form, with the curvature of the calibrated
+background subtracted before taking its determinant contraction. -/
 def vector (H : ℝ) : RawVec := fun a d => wedge (vectorCoeff (axis a)) (shift H d)
 
 theorem vector_natural (H : ℝ) (a : Idx) : NaturalAlt (vector H a) := by
@@ -569,6 +577,8 @@ private theorem contracted_expand_output (M : Mat ℝ) (a : Idx) (u : IVec) (r :
   intro b _
   ring
 
+/-- All proper real internal actions commute with the calibrated
+determinant contraction on arbitrary raw input, including the shift. -/
 theorem vector_proper (H : ℝ) (M : Mat ℝ) (hM : Proper M) : VectorEqAt M (vector H) := by
   intro d a
   simp only [vector, shift_act]
@@ -602,6 +612,7 @@ private theorem raised_calibration (c : ℝ) (i j b e : Idx) :
   fin_cases i <;> fin_cases j <;> fin_cases b <;> fin_cases e <;>
     norm_num [raised,constantCurvature,g_entry, sign, outer_apply,axis,Pi.single_apply]
 
+/-- The vector response vanishes on the coframe axes at zero torsion and constant curvature H². -/
 theorem vector_calibrated (H : ℝ) : CalibratedAxes (vector H) H := by
   intro a e
   have hz : (shift H (combined (axis ∘ e) 0
@@ -674,6 +685,8 @@ private theorem const_bianchi : ∀ a i j d, bianchiRow (constantCurvature 1) a 
   intro a i j d
   simpa only [bianchiRow,constantCurvature,one_mul] using constant_curvature_bianchi lorentzMetric g_symm a i j d
 
+/-- Some curvature array, skew in both pairs and satisfying the first Bianchi identity, gives the
+vector response a nonzero volume coefficient. The proof uses the constant-curvature tensor. -/
 theorem vector_nonzero (H : ℝ) :
     ∃ K : Curvature, SkewLeft K ∧ SkewRight K ∧
       (∀ a i j d, bianchiRow K a i j d = 0) ∧
