@@ -237,6 +237,16 @@ structure Statement : Prop where
   bands : ∀ x ∈ shell, K x % 3 = 1 ↔ band (K x)
   cubic : ∀ a b c, band a → band b → band c → (a+b+c = 0 ↔ a ≠ b ∧ b ≠ c ∧ c ≠ a)
 
+theorem Statement.threeLevels (s : Statement) :
+    spectrum K [-5,1,4] = [27,27,27] ∧ (spectrum K [-5,1,4]).sum = 81 := by
+  have h := s.levels
+  simp only [spectrum,List.map_cons,List.map_nil,List.cons.injEq] at h
+  obtain ⟨_,_,a,_,_,_,_,b,_,c,_⟩ := h
+  have levels : spectrum K [-5,1,4] = [27,27,27] := by
+    simp only [spectrum,List.map_cons,List.map_nil,List.cons.injEq]
+    exact ⟨a,b,c,trivial⟩
+  exact ⟨levels,by rw [levels]; rfl⟩
+
 theorem proved (hc : Clock.Facts) (hg : Grade.Facts) : Statement := by
   have eq (a b : ℤ) (h : (a-b)%3 = 0) : Grade.omega3^a = Grade.omega3^b := by
     rw [show a = 3*((a-b)/3)+b by omega, zpow_add₀ (show Grade.omega3 ≠ 0 by

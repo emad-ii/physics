@@ -35,7 +35,6 @@ structure Consequence (L : Type u) (G : Type v) where
 def Consequence.CI (S : Consequence L G) (x : G × L) := S.consistent x.1 ∧ S.valid x.1 x.2
 def Consequence.MU (S : Consequence L G) := ∃ x, S.CI x
 
-/-- Finite yes/no patterns as the predicates vary. Each affirmative answer requires a consistent inference. -/
 def patterns (S : Consequence L G) (n : ℕ) : Finset (Fin n → Bool) := by
   classical
   exact Finset.univ.filter fun f => ∃ (g : G) (c : L) (T : Fin n → G → L → Prop),
@@ -74,7 +73,6 @@ abbrev Planes := Fin 4 → Fin 4 → Mat
 abbrev Space := EuclideanSpace ℝ Ix
 abbrev Field := Lp ℂ 2 ((volume : Measure Space).toSphere)
 abbrev Cov := Field →L[ℂ] Field
-/-- Local coordinates. A regular patch has a frame and connection on a nonempty open set. -/
 abbrev Point := Fin 4 → ℝ
 abbrev Frame := Point → (Point ≃L[ℝ] Point)
 abbrev Connection := Point → Fin 4 → Fin 4 → Fin 4 → ℝ
@@ -100,7 +98,6 @@ def coord (j : Fin 4) : C(Sphere, ℂ) :=
 def ev : Pol →ₗ[ℂ] Lp ℂ 2 μ :=
   (ContinuousMap.toLp 2 μ ℂ).toLinearMap.comp (MvPolynomial.aeval coord).toLinearMap
 abbrev Scalar := ev.range
-/-- Two polynomial components on the unit 3-sphere in the fixed frame, taken as L² classes. -/
 abbrev Spinor := WithLp 2 (Scalar × Scalar)
 abbrev FullSpinor := WithLp 2 (Lp ℂ 2 μ × Lp ℂ 2 μ)
 abbrev unpack := WithLp.prodContinuousLinearEquiv 2 ℂ Scalar Scalar
@@ -608,7 +605,6 @@ def geometricFor (A : Algebra) (F : FullSpinor → ↥A) (S : Consequence L G)
   relations S H n p C g ∧ fits (normal H) r.1 ∧ ExtendsFor A F r.1 r.2.1 a ∧
     ∀ u, r.2.2 u = r.2.1 (F u * star (F u))
 
-/-- At every positive scale the configurations exist and coincide exactly with those covered by the law. -/
 def physicalModelsFor (A : Algebra) (F : FullSpinor → ↥A)
     (S : Consequence L G) : Set (CandidateFor A) :=
   {z | (∀ h : Cal, ∃ n p C g r a, geometricFor A F S h.val n p C g r a) ∧

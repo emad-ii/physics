@@ -431,3 +431,224 @@ theorem electrovac {H : ℝ} {B : RawBiv} {V : RawVec} (ad : Admissible H B V)
 
 end
 end Physics.Gravity
+
+namespace Physics.HorizonFlow
+noncomputable section
+open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
+open FieldTheory.Vacuum.FieldEvolution Equilibrium.Heat Equilibrium.ThermalTable
+open Foundation.Root Single
+open scoped Real
+local notation "A" => FieldAlgebra
+local notation "St" => State FieldAlgebra
+set_option maxHeartbeats 900000
+set_option synthInstance.maxHeartbeats 150000
+
+def scaled (α : Flow) (b : ℝ) : Flow := fun s => α (b*s)
+
+def FirstReturn (α : Flow) (P : ℝ) : Prop :=
+  0 < P ∧ α P = α 0 ∧ ∀ s : ℝ, 0 < s → α s = α 0 → P ≤ s
+
+variable {α σ : Flow} {b : ℝ}
+
+theorem scaled_return {P : ℝ} (hb : 0 < b) (h : FirstReturn α P) :
+    FirstReturn (scaled α b) (P/b) := by
+  refine ⟨div_pos h.1 hb,?_,?_⟩
+  · rw [scaled,scaled,mul_zero,mul_div_cancel₀ _ hb.ne',h.2.1]
+  · intro s hs hs'
+    rw [scaled,scaled,mul_zero] at hs'
+    exact (div_le_iff₀ hb).mpr ((h.2.2 _ (mul_pos hb hs) hs').trans_eq (mul_comm _ _))
+
+theorem first_unique {P Q : ℝ} (h : FirstReturn α P) (h' : FirstReturn α Q) : P = Q :=
+  le_antisymm (h.2.2 Q h'.1 h'.2.1) (h'.2.2 P h.1 h.2.1)
+
+universe u v
+variable {L : Type u} {G : Type v} {S : Consequence L G}
+  {y : (ℝ → Trial) × AllScales}
+
+private theorem facts (run : Entailment.run S y) : Consequences y.2 := by
+  rw [((Entailment.chain S y).mp run).2]
+  exact physical
+
+private theorem actual_return (run : Entailment.run S y) (h : ℝ) :
+    FirstReturn (y.2.2 h).flow (4*π) :=
+  ⟨by positivity,by simpa using (facts run).period h 0,(facts run).least h⟩
+
+open scoped Classical
+
+def labels (s : Finset Mode) : ↥s ↪ Mode := ⟨Subtype.val,Subtype.val_injective⟩
+
+def diagonal (s : Finset Mode) (f : (↥s → Bool) → ℂ) : A :=
+  ∑ n, f n • block (labels s) n
+
+def unitary (φ : St) (s : Finset Mode) (t : ℝ) : A :=
+  diagonal s (fun n => Evolution.phase (Real.log (table φ (labels s) n)) t)
+
+private theorem diagonal_block (s : Finset Mode) (f : (↥s → Bool) → ℂ) (m : ↥s → Bool) :
+    diagonal s f * block (labels s) m = f m • block (labels s) m := by
+  rw [diagonal,Finset.sum_mul,Finset.sum_eq_single_of_mem m (Finset.mem_univ _)]
+  · rw [smul_mul_assoc,(block_proj _ _).isIdempotentElem.eq]
+  · intro n _ h
+    rw [smul_mul_assoc,Equilibrium.Heat.disjoint _ h,smul_zero]
+
+private theorem block_diagonal (s : Finset Mode) (f : (↥s → Bool) → ℂ) (m : ↥s → Bool) :
+    block (labels s) m * diagonal s f = f m • block (labels s) m := by
+  rw [diagonal,Finset.mul_sum,Finset.sum_eq_single_of_mem m (Finset.mem_univ _)]
+  · rw [mul_smul_comm,(block_proj _ _).isIdempotentElem.eq]
+  · intro n _ h
+    rw [mul_smul_comm,Equilibrium.Heat.disjoint _ (Ne.symm h),smul_zero]
+
+private theorem blocks_ext {x y : A} (s : Finset Mode)
+    (h : ∀ m, block (labels s) m * x = block (labels s) m * y) : x = y := by
+  have r := Finset.sum_congr (rfl : (Finset.univ : Finset (↥s → Bool)) = _) (fun n _ => h n)
+  rwa [← Finset.sum_mul,← Finset.sum_mul,exhaustive,one_mul,one_mul] at r
+
+private theorem local_block (s : Finset Mode) (n : ↥s → Bool) :
+    block (labels s) n * localH s =
+      (levels (labels s) n : ℂ) • block (labels s) n := by
+  rw [localH,← Finset.sum_attach,Finset.mul_sum,levels,Complex.ofReal_sum,Finset.sum_smul]
+  apply Finset.sum_congr rfl
+  intro i _
+  have e : block (labels s) n * Equilibrium.Heat.number i.val =
+      if n i then block (labels s) n else 0 :=
+    spectral_event (labels s) n (Finset.nodup_toList _) (by simp)
+  rw [mul_smul_comm,e]
+  cases n i <;> simp [labels]
+
+private theorem block_local (s : Finset Mode) (n : ↥s → Bool) :
+    localH s * block (labels s) n =
+      (levels (labels s) n : ℂ) • block (labels s) n := by
+  simpa only [star_mul,local_star,(block_proj _ _).isSelfAdjoint.star_eq,
+    star_smul,Complex.star_def,Complex.conj_ofReal] using congrArg star (local_block s n)
+
+private theorem phase_neg (a t : ℝ) :
+    Evolution.phase a (-t) = star (Evolution.phase a t) := by
+  rw [star_phase]
+  simp [Evolution.phase]
+
+theorem adjoint (φ : St) (s : Finset Mode) (t : ℝ) :
+    star (unitary φ s t) = unitary φ s (-t) := by
+  rw [unitary,unitary,diagonal,diagonal,star_sum]
+  apply Finset.sum_congr rfl
+  intro n _
+  rw [star_smul,(block_proj _ _).isSelfAdjoint.star_eq,phase_neg]
+
+private theorem transition {s : Finset Mode} {x : A} {ν : ℝ} (hx : Equilibrium.Heat.Local s x ν)
+    {m n : ↥s → Bool} (ne : block (labels s) m * x * block (labels s) n ≠ 0) :
+    levels (labels s) n - levels (labels s) m = ν := by
+  have d := congrArg (fun y => block (labels s) m * y * block (labels s) n) hx.2
+  rw [mul_sub,sub_mul,← mul_assoc,local_block,smul_mul_assoc,smul_mul_assoc,
+    ← mul_assoc (block (labels s) m) x, mul_assoc _ (localH s),block_local,
+    mul_smul_comm,mul_smul_comm,smul_mul_assoc,← sub_smul] at d
+  have h := smul_left_injective ℂ ne d
+  have e : levels (labels s) m - levels (labels s) n = -ν := by exact_mod_cast h
+  linarith
+
+private theorem blocks_ext' {x y : A} (s : Finset Mode)
+    (h : ∀ m, x * block (labels s) m = y * block (labels s) m) : x = y := by
+  have r := Finset.sum_congr (rfl : (Finset.univ : Finset (↥s → Bool)) = _) (fun n _ => h n)
+  rwa [← Finset.mul_sum,← Finset.mul_sum,exhaustive,mul_one,mul_one] at r
+
+private theorem phase_pair (a b t : ℝ) :
+    Evolution.phase a t * Evolution.phase b (-t) = Evolution.phase (a-b) t := by
+  rw [Evolution.phase,Evolution.phase,Evolution.phase,← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+private theorem on_eigen {z : AllScales} (c : Consequences z) (h : ℝ) (b : Temp)
+    {s : Finset Mode} {x : A} {ν : ℝ} (hx : Equilibrium.Heat.Local s x ν) (t : ℝ) :
+    let U := unitary ((z.2 h).family b) s t
+    U * x * star U = fieldEvolution (b.val*t) x := by
+  intro U
+  rw [hx.1]
+  apply blocks_ext s
+  intro m
+  apply blocks_ext' s
+  intro n
+  unfold U
+  rw [adjoint,← mul_assoc,← mul_assoc,mul_assoc _ (unitary _ _ (-t)),
+    unitary,unitary,block_diagonal,diagonal_block,smul_mul_assoc,smul_mul_assoc,
+    mul_smul_comm,mul_smul_comm,smul_mul_assoc,smul_smul,phase_pair]
+  by_cases ne : block (labels s) m * x * block (labels s) n = 0
+  · rw [ne,smul_zero,smul_zero]
+  rw [(c.finiteTables h b (labels s)).gibbsLaw,log_mass,log_mass,← transition hx ne]
+  unfold Evolution.phase
+  congr 4
+  ring
+
+theorem implementation (run : Entailment.run S y) (h : ℝ) (b : Temp)
+    {s : Finset Mode} {x : A} (hx : x ∈ observables s) (t : ℝ) :
+    let U := unitary ((y.2.2 h).family b) s t
+    U * x * star U = (y.2.2 h).flow (b.val*t) x := by
+  have f : (y.2.2 h).flow = fieldEvolution := by
+    rw [((Entailment.chain S y).mp run).2]
+    rfl
+  rw [f]
+  intro U
+  induction hx using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨ls,hs,rfl⟩ := hx
+    obtain ⟨ν,hν⟩ := word_local hs
+    exact on_eigen (facts run) h b hν t
+  | zero => simp
+  | add x y _ _ a d => rw [mul_add,add_mul,map_add,a,d]
+  | smul c x _ a => rw [mul_smul_comm,smul_mul_assoc,map_smul,a]
+
+/-- On each finite set of modes the logarithms of its occupation probabilities
+supply the phases for conjugation. -/
+def FromTables (φ : St) (σ : Flow) : Prop :=
+  ∀ (s : Finset Mode) (x : A), x ∈ observables s → ∀ t,
+    unitary φ s t * x * star (unitary φ s t) = σ t x
+
+theorem unique_extension (run : Entailment.run S y) (h : ℝ) (b : Temp) :
+    FromTables ((y.2.2 h).family b) σ ↔ σ = scaled (y.2.2 h).flow b.val := by
+  constructor
+  · intro d
+    apply flow_unique
+    intro t i
+    have m : lower i ∈ observables {i} := by
+      apply Submodule.subset_span
+      exact ⟨[(false,i)],by simp [supported],by simp [word,letter]⟩
+    have eq : σ t (lower i) = scaled (y.2.2 h).flow b.val t (lower i) :=
+      (d _ _ m t).symm.trans (implementation run h b m t)
+    by_cases u : plus i = true
+    · simpa only [lower,signedAnnihilator,u,ite_true] using eq
+    · simpa only [lower,signedAnnihilator,ite_eq_right u,map_star,star_star] using congrArg star eq
+  · rintro rfl s x hx t
+    exact implementation run h b hx t
+
+theorem table_period (run : Entailment.run S y) (H : ℝ) (b : Temp) (P : ℝ) :
+    (∃! σ, FromTables ((y.2.2 H).family b) σ ∧ FirstReturn σ P) ↔ P = 4*π / b.val := by
+  have ret := scaled_return b.property (actual_return run H)
+  constructor
+  · rintro ⟨σ,⟨tables,first⟩,_⟩
+    rw [(unique_extension run _ _).mp tables] at first
+    exact first_unique first ret
+  · rintro rfl
+    exact ⟨_,⟨(unique_extension run _ _).mpr rfl,ret⟩,fun _ h =>
+      (unique_extension run _ _).mp h.1⟩
+
+/-- The first return of the reconstructed flow agrees with twice the
+curvature scale exactly at the free-fall temperature. -/
+theorem temperature_iff_period (run : Entailment.run S y) (H : ℝ) (b : Temp) :
+    FreeFall.Temperature H b.val⁻¹ ↔
+      ∃! σ, FromTables ((y.2.2 H).family b) σ ∧ FirstReturn σ (2*H) := by
+  rw [table_period run, (FreeFall.facts Zonal.facts).temperature]
+  have hb : 0 < b.val := b.property
+  constructor
+  · rintro ⟨_,e⟩
+    field_simp at e ⊢
+    linarith
+  · intro e
+    have pos : 0 < 2*H := e.symm ▸ (by positivity : 0 < 4*π / b.val)
+    refine ⟨by linarith,?_⟩
+    field_simp at e ⊢
+    linarith
+
+theorem temperature_iff_return (run : Entailment.run S y) (r : ℝ) (b : Temp) :
+    FreeFall.Temperature r⁻¹ b.val⁻¹ ↔
+      ∃! σ, FromTables ((y.2.2 r⁻¹).family b) σ ∧ FirstReturn σ (2/r) := by
+  simpa only [div_eq_mul_inv] using temperature_iff_period run r⁻¹ b
+
+end
+end Physics.HorizonFlow
