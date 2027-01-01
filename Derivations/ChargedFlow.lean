@@ -4,9 +4,6 @@ public import Derivations.Precession
 
 @[expose] public section
 
-/-! Recover the two charged polynomial spinors only after taking the
-limit in the signed space. A single initial condition works for every
-input coordinate. The full free flow itself still has period 4π. -/
 namespace Physics.ChargedFlow
 noncomputable section
 open Foundation.Root Coherence SignedLimit Precession SignedMass
@@ -62,9 +59,6 @@ universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
   {i j : Mode} {p : ℝ → ℂ} {h : ℝ} {k l : Fin 3} {w : Gauge.Pair} {m : ℝ}
 
-/-- For the given matrix `A`, doublet `w` and mass `m`, one initial vector `v` and one pair of
-amplitudes `a`, `b` serve every time `t` and every input coordinate `l`. The first clause is
-convergence in the whole signed space. -/
 def Coupled (p : ℝ → ℂ) (A : V) (w : Gauge.Pair) (m : ℝ) : Prop :=
   let Y := insert A w
   ∃ v : Space, ∃ a b : ℝ, ∀ t,

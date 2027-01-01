@@ -7,8 +7,6 @@ public import Physics.Cartan.Restrictions
 @[expose] public section
 
 section
-/-! The boost, quarter-turn and central-sign identities, derived from equivariance of a natural
-response under real proper Lorentz matrices. -/
 
 namespace FieldTheory.Cartan.ProperEquivariance
 
@@ -19,8 +17,6 @@ noncomputable section
 
 abbrev Mat (R : Type*) := Idx → Idx → R
 
-/-- The real boost in the plane of axes 0 and b, written in the orthonormal frame. It multiplies the
-two null directions of that plane by s and s⁻¹. -/
 def realBoost (b : Idx) (s : ℝ) (p q : Idx) : ℝ :=
   let d := (s + s⁻¹) / 2
   let o := (s - s⁻¹) / 2
@@ -28,7 +24,6 @@ def realBoost (b : Idx) (s : ℝ) (p q : Idx) : ℝ :=
   else if q = b then if p = b then d else if p = 0 then o else 0
   else if p = q then 1 else 0
 
-/-- The real signed permutation of the indicated spatial quarter-turn. -/
 def realTurn (a b p q : Idx) : ℝ :=
   if p = turn a b q then if q = b then -1 else 1 else 0
 
@@ -95,9 +90,6 @@ private theorem transfer_transform (A : Mat ℂ) (M : Mat ℝ) (S : Curvature)
         ((M p i : ℂ) * (M q j : ℂ) * (M r k : ℂ) * (M s l : ℂ) * (S p q r s : ℂ))
       ring
 
-/-- If S is invariant under every real boost with s > 0, then S satisfies BoostTest: the tensor
-obtained from S by a factor i for each time index is invariant under the boosts with parameter 1, 2,
-3 and so on. -/
 theorem boostTest_of_real (S : Curvature)
     (h : ∀ b, b ≠ 0 → ∀ s : ℝ, 0 < s → ∀ i j k l,
       transform (realBoost b s) S i j k l = S i j k l) :
@@ -105,7 +97,6 @@ theorem boostTest_of_real (S : Curvature)
   intro b hb n i j k l
   rw [transfer_transform _ _ _ (phase_boost b hb n), h b hb _ (by positivity), ← wick_entry]
 
-/-- Spatial quarters require no continuation and inherit the real identity. -/
 theorem spatialTest_of_real (S : Curvature)
     (h : ∀ a b, a ≠ b → a ≠ 0 → b ≠ 0 → ∀ i j k l,
       transform (realTurn a b) S i j k l = S i j k l) :
@@ -158,8 +149,6 @@ def actJoint (M : Mat ℝ) :
     cases a <;> simp [show (c • x) ∘ Sum.inl = c • (x ∘ Sum.inl) from rfl,
       show (c • x) ∘ Sum.inr = c • (x ∘ Sum.inr) from rfl]
 
-/-- Real equivariance of the vector row written as a scalar invariant:
-pair its covector output with the transformed internal test axis. -/
 abbrev VectorEqAt (M : Mat ℝ) (V : RawVec) : Prop :=
   ∀ d : RawData, ∀ a : Idx,
     (∑ b, M b a * V b (mapData (actOne M) (actJoint M) d)) = V a d
@@ -227,8 +216,6 @@ private theorem sum_swap_blocks (f : Idx → Idx → Idx → Idx → ℝ) :
       intro b _
       rw [Finset.sum_comm]
 
-/-- Equivariance of the real response implies
-equivariance of its alternating tensor of rank four. -/
 theorem tensor_invariant_of_raw (M : Mat ℝ) (V : RawVec) (nV : ∀ a, NaturalAlt (V a))
     (hV : VectorEqAt M V) (i j k l : Idx) :
     transform M (tensor (restrictVec V)) i j k l = tensor (restrictVec V) i j k l := by
@@ -271,8 +258,6 @@ theorem tensor_invariant_of_raw (M : Mat ℝ) (V : RawVec) (nV : ∀ a, NaturalA
       change _ = M a k * ((M b i * M c j) * (M d' l * tensor (restrictVec V) b c a d'))
       ring
 
-/-- The real internal boost and proper spatial rotation equations of
-the original vector response give both invariances of the coefficients. -/
 theorem tests_of_raw_equivariance (V : RawVec) (nV : ∀ a, NaturalAlt (V a))
     (hB : ∀ b, b ≠ 0 → ∀ s : ℝ, 0 < s → VectorEqAt (realBoost b s) V)
     (hS : ∀ a b, a ≠ b → a ≠ 0 → b ≠ 0 → VectorEqAt (realTurn a b) V) :
@@ -285,8 +270,6 @@ end RawAction
 
 section ProperGroup
 
-/-- Real proper orthochronous Lorentz matrices in the ordered orthonormal
-frame: determinant one, preserve the form, and preserve the positive cone. -/
 def Proper (M : Mat ℝ) : Prop :=
   Matrix.det (Matrix.of M) = 1 ∧ 0 < M 0 0 ∧
   ∀ i j, (∑ p, sign p * M p i * M p j) = FieldTheory.Cartan.lorentzMetric i j
@@ -333,8 +316,6 @@ theorem realTurnProper (a b : Idx) (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0)
     | contradiction
     | fin_cases i <;> fin_cases j <;> norm_num [Fin.sum_univ_succ, realTurn, turn, sign]
 
-/-- Full real proper-Lorentz equivariance of the original vector response
-implies both sparse-coefficient invariances used in the field theorem. -/
 theorem tests_of_proper_equivariance (V : FieldTheory.Cartan.RawRestrictions.RawVec)
     (nV : ∀ a, NaturalAlt (V a))
     (h : ∀ M, Proper M → VectorEqAt M V) :
@@ -343,8 +324,6 @@ theorem tests_of_proper_equivariance (V : FieldTheory.Cartan.RawRestrictions.Raw
   tests_of_raw_equivariance V nV (fun b hb s hs => h _ (realBoostProper b hb s hs))
     (fun a b hab ha hb => h _ (realTurnProper a b hab ha hb))
 
-/-- The path used for the central parity, comprising the real 01 plane
-boost and a 23 half-turn. The real matrices only need s>0. -/
 def centralPath (s : ℝ) (p q : Idx) : ℝ :=
   (if p = 2 ∨ p = 3 then -1 else 1) * realBoost 1 s p q
 
@@ -456,8 +435,6 @@ private theorem polynomial_raw_eval (M : Mat ℝ) (s : ℂˣ)
     hp, FieldTheory.Cartan.WedgeExpansion.decode_encode e ed es]
   rfl
 
-/-- Scalarization of a covariant output with r slots: each output test
-axis is carried by the corresponding matrix column. -/
 def OutputEqAt (r : ℕ) (M : Mat ℝ) (F : (Fin r → Idx) → RawData → ℝ) : Prop :=
   ∀ d : RawData, (∀ i, d.two i i = 0) → (∀ i j, d.two i j = -d.two j i) →
     ∀ a : Fin r → Idx,
@@ -533,9 +510,6 @@ private theorem sign_weight {r : ℕ} (a b : Fin r → Idx) :
     apply Finset.prod_eq_zero (Finset.mem_univ i)
     simp [minusIdentity, hi]
 
-/-- Polynomial raw equivariance on the real proper group forces the
-central-sign identity separately on every output component, including
-one covariant slot (vector) and two (bivector). -/
 theorem parity_of_proper_equivariance (r : ℕ) (F : (Fin r → Idx) → RawData → ℝ)
     (nF : ∀ a, NaturalAlt (F a))
     (h : ∀ M, Proper M → OutputEqAt r M F) :
@@ -566,9 +540,6 @@ end FieldTheory.Cartan.ProperEquivariance
 end
 
 section
-/-! No central-sign or sparse-tensor identity is a hypothesis of the
-four-dimensional field theorem. Both come from the real internal
-proper-Lorentz equivariance of the original response. -/
 
 namespace FieldTheory.Cartan.ProperVacuum
 
@@ -599,11 +570,6 @@ private theorem parity_biv (B : RawBiv) (nB : ∀ a b, NaturalAlt (B a b))
   simpa using parity_of_proper_equivariance 2 (fun i => B (i 0) (i 1))
     (fun i => nB (i 0) (i 1)) hB ![a,b]
 
-/-- Let the bivector and vector rows be natural and equivariant under real proper Lorentz matrices,
-with the vector row calibrated at H, the bivector row detecting torsion and the vector row nonzero
-on some algebraic curvature. On an open patch with a regular frame and a metric connection, both
-rows vanish exactly when the connection is Levi-Civita and its Ricci tensor is 3H² times the
-metric. -/
 theorem proper_raw_iff_einstein
     (B : RawBiv) (V : RawVec)
     (nB : ∀ a b, NaturalAlt (B a b)) (nV : ∀ a, NaturalAlt (V a))

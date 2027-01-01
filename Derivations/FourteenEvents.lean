@@ -4,16 +4,7 @@ public import Determination
 
 @[expose] public section
 
-/-! The matrices M on the eight modes have 64 complex entries. Density and current show 55
-independent combinations of them, and 9 are hidden from the currents. One event gives four complex numbers, so
-thirteen events give at most 52. Fourteen events that give all 55 are listed here.
 
-At the phase r and the point with unit quaternion U, `observe M` is C + E(U) + r P(U) + r̄ Q(U),
-with E quadratic in U and P, Q linear. Suppose that it is zero at the fourteen events. The eight
-units give E = -C on them and Q = -P. The other six events express the mixed terms of E through P.
-These terms satisfy three commutator relations with i, j, k, and together with two linear relations
-for P they force P = 0. Then E = -C at every unit quaternion, and `observe M` is zero at all phases
-and points. -/
 namespace Physics.FourteenEvents
 noncomputable section
 open Matrix EightCurrent FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
@@ -21,7 +12,6 @@ open Gauge (Pair Two unitPoint)
 open Complex (I)
 local macro "lin " t:term : tactic => `(tactic| linear_combination (norm := module) $t:term)
 
-/-- The quaternion s₀ + s₁ i + s₂ j + s₃ k as the pair of complex numbers (s₀ + s₁ i, s₂ + s₃ i). -/
 def point (s : Fin 4 → ℝ) : Pair := ![s 0 + s 1 * I,s 2 + s 3 * I]
 
 private def e : Fin 4 → Two := ![1,!![I,0;0,-I],!![0,-1;1,0],!![0,I;I,0]]
@@ -130,14 +120,11 @@ private theorem core (P : Fin 4 → Two) (h : P 0 = e 1 * P 1 + e 2 * P 2 + e 3 
     Fin.sum_univ_succ] at h k x y z ⊢
   grind
 
-/-- Real coordinates of the fourteen points: the eight units ±1, ±i, ±j, ±k and the six points
-(1 ± i ± j ± k)/2 whose three signs are not all equal. -/
 def quad : Fin 14 → Fin 4 → ℝ :=
   ![![1,0,0,0],![-1,0,0,0],![0,1,0,0],![0,-1,0,0],![0,0,1,0],![0,0,-1,0],![0,0,0,1],![0,0,0,-1],
     ![1/2,-1/2,1/2,1/2],![1/2,1/2,-1/2,-1/2],![1/2,1/2,-1/2,1/2],![1/2,-1/2,1/2,-1/2],
     ![1/2,1/2,1/2,-1/2],![1/2,-1/2,-1/2,1/2]]
 
-/-- The phase is 1 at the eight units and i at the six other points. -/
 def phase (j : Fin 14) : ℂ := if j < 8 then 1 else I
 
 private theorem unit (j) : phase j * star (phase j) = 1 ∧ unitPoint (point (quad j)) := by
@@ -180,14 +167,10 @@ private theorem visible (M : Eight) (h : ∀ j, observe M (phase j) (point (quad
   lin (s 0*s 1:ℂ) • b1 + (s 0*s 2:ℂ) • b2 + (s 0*s 3:ℂ) • b3 +
     (s 1*s 2:ℂ) • a1 + (s 1*s 3:ℂ) • a2 + (s 2*s 3:ℂ) • a3 - t • (J * M * Jᴴ : Two)
 
-/-- The density and current of M vanish at every time and point exactly when `observe M` is zero
-at the fourteen events. -/
 theorem fourteen (M : Eight) : silent M ↔ ∀ j, observe M (phase j) (point (quad j)) = 0 :=
   (determination.{0,0}.eightCurrent.physical M).trans
     ⟨fun h j => h _ (unit j).1 _ (unit j).2,visible M⟩
 
-/-- The values of `observe M` at the fourteen events and the nine pulse measurements of M determine
-all 64 entries of M. -/
 theorem complete (M N : Eight) (h : ∀ j, observe M (phase j) (point (quad j)) =
     observe N (phase j) (point (quad j))) (p : EightPulse.read M = EightPulse.read N) : M = N := by
   have r := determination.{0,0}.tomography.reconstruct
@@ -196,11 +179,8 @@ theorem complete (M N : Eight) (h : ∀ j, observe M (phase j) (point (quad j)) 
   rw [p] at m
   exact m.trans (r N N fun _ _ _ _ => by simp [observe]).symm
 
-/-- A unit phase and a point of the three-sphere. The phase at time t is exp(it). -/
 abbrev Event := {r : ℂ // r * star r = 1} × {z : Pair // unitPoint z}
 
-/-- Fourteen is the least number n for which some n events have this property: a matrix whose
-density and current vanish at these events has zero density and current at every time and point. -/
 theorem least : IsLeast {n | ∃ e : Fin n → Event, ∀ M,
     (∀ j, history M (e j).1 (e j).2 = 0) → silent M} 14 := by
   refine ⟨⟨fun j => (⟨_,(unit j).1⟩,⟨_,(unit j).2⟩),fun M => (fourteen M).mpr⟩,?_⟩

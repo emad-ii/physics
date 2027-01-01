@@ -4,9 +4,6 @@ public import Derivations.SignedEvolution
 
 @[expose] public section
 
-/-! Project the limiting packet onto each paired coordinate. Arbitrary
-complex initial amplitudes are allowed. A stationary flux of one forces
-a spectral sign, its frequency and the interference of the two chiralities. -/
 namespace Physics.Precession
 noncomputable section
 open SignedLimit
@@ -120,8 +117,6 @@ theorem locked {a b : ℝ → ℂ} {m : ℝ} (s : m^2 = 2) (d : Moves m a b)
 
 open FieldTheory.Vacuum.Evolution (phase phase_zero norm_phase)
 
-/-- Let the two amplitudes move by `Moves` with m² = 2. Their flux is 1 at every time exactly when
-it is 1 at time zero and both amplitudes turn with the one common phase of frequency √3. -/
 theorem fixed_iff {a b : ℝ → ℂ} {m : ℝ} (s : m^2 = 2) (d : Moves m a b) :
     (∀ t, flux (a t) (b t) = 1) ↔ flux (a 0) (b 0) = 1 ∧
       ∀ t, a t = phase (Real.sqrt 3) t * a 0 ∧ b t = phase (Real.sqrt 3) t * b 0 := by

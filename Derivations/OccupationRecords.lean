@@ -4,10 +4,6 @@ public import Physics.Thermal.Statistics
 
 @[expose] public section
 
-/-! Read a field observable as a function of the occupation record. For each complete
-record, positivity and the values of the individual occupation projections fix a unique state.
-The resulting positive unital map sends finite events to cylinder indicators. Its values are
-continuous in the product topology, even on the completed field algebra. -/
 namespace Physics.OccupationRecords
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -20,7 +16,6 @@ set_option synthInstance.maxHeartbeats 150000
 open Filter
 open scoped Topology
 
-/-- Compression by P gives a positive functional of weight φ (star P * P), without renormalization. -/
 def corner (φ : St) (P : A) : St where
   toLinearMap :=
     { toFun := fun x => φ (star P * x * P)
@@ -30,7 +25,6 @@ def corner (φ : St) (P : A) : St where
     intro x y h
     exact φ.monotone (star_left_conjugate_le_conjugate h _)
 
-/-- For a projection, compression is two-sided multiplication. -/
 theorem corner_eq (φ : St) {P : A} (hp : IsStarProjection P) (X : A) :
     corner φ P X = φ (P * X * P) := by
   change φ (star P * X * P) = _
@@ -72,7 +66,6 @@ private theorem setBit_here (φ : St) (i : Mode) (b : Bool) :
      (click_proj i b).isIdempotentElem.eq,(click_proj i b).isIdempotentElem.eq,
      ← map_add,(write_aux i b).1]
 
-/-- A complete pattern of occupied and empty modes. -/
 abbrev Answers := Mode → Bool
 
 private theorem finite_prepare (p : Answers) (s : Finset Mode) :
@@ -95,7 +88,6 @@ private theorem finite_prepare (p : Answers) (s : Finset Mode) :
         simpa only [star_mul,q.isSelfAdjoint.star_eq] using congrArg star o.eq
       · exact o.symm
 
-/-- Compactness passes from arbitrary finite prescriptions to simultaneous ones. -/
 private theorem prepare (p : Answers) : ∃ φ : St, φ 1 = 1 ∧ ∀ i, φ (click i (p i)) = 1 := by
   choose w hw hr using finite_prepare p
   have m : ∀ᶠ s in (atTop : Filter (Finset Mode)), (fun x => w s x) ∈ envelope :=
@@ -126,7 +118,6 @@ private theorem prepare (p : Answers) : ∃ φ : St, φ 1 = 1 ∧ ∀ i, φ (cli
       (eventually_ge_atTop _).filter_mono inf_le_right
     exact ev.mono (fun s hs => hr s i (hs (Finset.mem_singleton_self _)))
 
-/-- Each individual mode has its prescribed definite occupation. -/
 def Records (φ : St) (p : Answers) : Prop :=
   φ 1 = 1 ∧ ∀ i, φ (number i) = if p i then 1 else 0
 
@@ -162,7 +153,6 @@ private theorem record_unique {φ ψ : St} {p : Answers} (h : Records φ p) (k :
   signed_CStar_unique (fun i => if p i then !(plus i) else plus i) algebraMode
     algebraMode_exchange φ ψ h.1 k.1 (underlying h) (underlying k) mode_words_dense
 
-/-- Complex-valued functions of a complete occupation record. -/
 abbrev Out := Answers → ℂ
 
 private def readout : A →ₚ[ℂ] Out where
@@ -179,7 +169,6 @@ private def evalAt (E : A →ₚ[ℂ] Out) (p : Answers) : St where
       map_smul' := by intros; rw [map_smul]; rfl }
   monotone' := fun _ _ h => E.monotone h p
 
-/-- The unit and the individual occupations specify exactly one positive linear map. -/
 theorem readout_unique :
     ∃! E : A →ₚ[ℂ] Out, E 1 = 1 ∧ ∀ i p, E (number i) p = if p i then 1 else 0 := by
   refine ⟨readout,⟨funext (fun p => (has_record p).choose_spec.1),
@@ -249,7 +238,6 @@ private theorem allContinuous (X : A) : Continuous (fun p => w p X) := by
     exact lt_of_le_of_lt m (by rwa [←dist_eq_norm])
 end
 
-/-- A projection of zero probability annihilates both sides of every expectation. -/
 theorem annihilated (φ : St) {P : A} (hP : IsStarProjection P) (hz : φ P = 0) (X : A) :
     φ (P * X) = 0 ∧ φ (X * P) = 0 := by
   have e : φ (star P * P) = 0 := by rw [hP.isSelfAdjoint.star_eq,hP.isIdempotentElem.eq,hz]
@@ -306,12 +294,10 @@ private theorem eventExact (p : Answers) {ι : Type} [Fintype ι] [DecidableEq �
       (fun h => ‹n ≠ p ∘ e› (k.mp h))
 end
 
-/-- Every complete pattern is realized by exactly one normalized state. -/
 theorem definite (p : Answers) : ∃! φ : St, Records φ p := by
   obtain ⟨φ,h⟩ := has_record p
   exact ⟨φ,h,fun _ k => record_unique k h⟩
 
-/-- Continuity, all finite event readings and occupation centrality follow from these values. -/
 theorem readout_properties (E : A →ₚ[ℂ] Out) (u : E 1 = 1)
     (b : ∀ i p, E (number i) p = if p i then 1 else 0) :
     (∀ X, Continuous (E X)) ∧

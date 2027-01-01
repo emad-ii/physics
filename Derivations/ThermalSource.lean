@@ -5,11 +5,6 @@ public import Derivations.ThermalTrace
 
 @[expose] public section
 
-/-! The eight-mode thermal covariance has a unique scalar subtraction
-that makes the centered matrix hidden from the currents. Its first moments give a signed relative stress.
-The transition measurement supplies a separate redshift. Dividing by
-the occupation contrast cancels the temperature dependence. We compare
-both versions with the projected frame and the retained vacuum. -/
 
 namespace Physics.ThermalSource
 noncomputable section
@@ -27,7 +22,6 @@ universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} {i j : Mode}
 
-/-- The order of the two letters is the one in `ThermalTrace.pair`. -/
 def covariance (z : AllScales) (h : ℝ) (b : Temp) : Eight := fun i j =>
   (z.2 h).family b (Affine.allModes i * star (Affine.allModes j))
 
@@ -40,8 +34,6 @@ theorem mean (r : Entailment.run S y) (h : ℝ) (b : Temp) :
   norm_num [Matrix.trace,Fin.sum_univ_succ,covariance,ThermalTrace.pair r,frequency]
   ring
 
-/-- Six equal outer diagonal entries and two equal middle entries.
-The centered matrix records a signed difference of occupations. -/
 theorem centered_eq (r : Entailment.run S y) (h : ℝ) (b : Temp) :
     centered y.2 h b = (-(contrast b.val : ℂ)/4) • K 1 := by
   rw [centered,mean r]
@@ -50,7 +42,6 @@ theorem centered_eq (r : Entailment.run S y) (h : ℝ) (b : Temp) :
     norm_num [covariance,ThermalTrace.pair r,frequency,contrast,K,low,Matrix.one_apply,
       Matrix.trace,Fin.sum_univ_three] <;> ring
 
-/-- Among scalar baselines the current condition forces the subtraction. -/
 theorem silent_iff (r : Entailment.run S y) (h : ℝ) (b : Temp) (c : ℂ) :
     silent (covariance y.2 h b - c • (1 : Eight)) ↔ c = (covariance y.2 h b).trace / 8 := by
   have d := determination.{u,v}.eightCurrent
@@ -69,16 +60,12 @@ theorem silent_iff (r : Entailment.run S y) (h : ℝ) (b : Temp) (c : ℂ) :
   rw [← map_smul]
   exact Stress.hidden d _
 
-/-- The redshift belongs to the chosen lift and is separate from the
-thermal covariance. The weight q is the inverse squared radius. -/
 def redshift (z : AllScales) (h : ℝ) (b : Temp) (q : ℝ → ℝ) (p : Point) : Eight :=
   (q (p 0) : ℂ)^2 • centered z h b
 
 def normalized (z : AllScales) (h : ℝ) (b : Temp) (q : ℝ → ℝ) (p : Point) : Eight :=
   (contrast b.val : ℂ)⁻¹ • redshift z h b q p
 
-/-- The hidden coefficient of the magnetic triad is read from the
-thermal covariance at every positive inverse temperature. -/
 theorem normalized_eq (r : Entailment.run S y) (h : ℝ) (b : Temp)
     (q : ℝ → ℝ) (p : Point) :
     normalized y.2 h b q p = GravityFlow.hidden q p := by
@@ -90,9 +77,6 @@ theorem normalized_eq (r : Entailment.run S y) (h : ℝ) (b : Temp)
   congr 1
   field_simp
 
-/-- The transition selects a sourced frame within the prescribed
-lift. Its covariant Einstein response agrees with the first moments of
-the normalized, redshifted coefficient at every event. -/
 theorem projected (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) :
     let q := probability y.2 h i j calibration
     (∃! v, GravityFlow.Carries q v) ∧ ∀ v, GravityFlow.Carries q v →
@@ -132,8 +116,6 @@ private theorem base (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- The covariant tensor before normalization carries a factor Δ
-equal to the occupation contrast. Its first index is lowered. -/
 theorem raw (r : Entailment.run S y) (h : ℝ) (b : Temp)
     (q : ℝ → ℝ) (p : Point) (a c : Idx) :
     Stress.moments (redshift y.2 h b q p) a c =
@@ -155,8 +137,6 @@ theorem raw (r : Entailment.run S y) (h : ℝ) (b : Temp)
   simp only [GravityFlow.covariant,GravityFlow.stress,w,mul_pow,root]
   split <;> ring
 
-/-- The mixed Einstein equation for the raw relative stress fixes the
-product of coupling and contrast. -/
 theorem compatible (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Projects (probability y.2 h i j H) v) (Λ κ : ℝ) :
@@ -171,8 +151,6 @@ theorem compatible (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i
   simp only [e]
   exact GravityFlow.compatible r h d moving lift Λ (κ * contrast b.val)
 
-/-- For every constant coupling some positive temperature violates the
-raw comparison. The proof takes the high-temperature limit. -/
 theorem no_common_coupling (κ : ℝ) : ¬ ∀ b : Temp, κ * contrast b.val = 1 := by
   intro all
   have cont (g : ℝ) : Continuous (occupation g) := by
@@ -186,8 +164,6 @@ theorem no_common_coupling (κ : ℝ) : ¬ ∀ b : Temp, κ * contrast b.val = 1
   have e : κ * contrast 0 = 1 := closure_minimal sub closed z
   norm_num [contrast,occupation] at e
 
-/-- At nonzero redshift on a retained vacuum patch the equation
-forces both the coupling and the metric shift to vanish. -/
 theorem retained (r : Entailment.run S y) (h : ℝ) (b : Temp)
     {H : ℝ} {v : Single.Patch} (hv : v ∈ (y.2.1 H).patches) {p : Point} (hp : p ∈ v.U)
     (q : ℝ → ℝ) (n : q (p 0) ≠ 0) (κ offset : ℝ) :
@@ -209,9 +185,6 @@ theorem retained (r : Entailment.run S y) (h : ℝ) (b : Temp)
   rintro ⟨rfl,rfl⟩
   simp
 
-/-- Each solution supplies one transition and projected geometry for
-all positive temperatures. Normalizing the contrast gives a common
-response. Keeping it makes the required coupling depend on the state. -/
 theorem fromRun (r : Entailment.run S y) (h : ℝ) :
     ∃ i j : Mode, Adjacent i j ∧
       let q := probability y.2 h i j calibration

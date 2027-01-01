@@ -4,24 +4,15 @@ public import Derivations.Corollaries
 
 @[expose] public section
 
-/-! Real weights of total one, possibly negative, for which the product of the signs at two
-different positions has one average r. With quadratic loss the cost of a displacement x is
-(1 − r)·|x|² + r·(Σ x)². When r is neither 1 nor −1/(d + 2), these weights give one pairing, which
-depends on r, and the translation and reflection of equal weights (`reads_iff`). At the two other
-values they give none. Entries 4, 5 and 6 of the table take only the reflection from this pair, so
-they are the same whenever these weights give one (`rest`). `Score.Matches` also asks that the
-weights do not change when answers are reversed, and this leaves only equal weights. -/
 namespace Physics.Alike
 noncomputable section
 open Dynamics.OneStructure Dynamics.Opening BinaryComparison FieldTheory.Foundation
 open scoped Matrix
 variable {d : ℕ} {w : (Fin (d+3) → Bool) → ℝ} {r c : ℝ}
 
-/-- The weights have total one, and the average of sign i times sign j is r for all i ≠ j. -/
 def Average (w : (Fin (d+3) → Bool) → ℝ) (r : ℝ) : Prop :=
   (∑ f, w f) = 1 ∧ ∀ i j, i ≠ j → ∑ f, w f * (sign f i * sign f j) = r
 
-/-- Weights of total one that do not change when positions are permuted have such an average. -/
 theorem symmetric (one : ∑ f, w f = 1)
     (sym : ∀ (e : Equiv.Perm (Fin (d+3))) f, w (f ∘ e) = w f) : ∃ r, Average w r := by
   obtain ⟨_,r,h⟩ := uniform_entries (Matrix.of fun i j => ∑ f, w f * (sign f i * sign f j))
@@ -29,17 +20,13 @@ theorem symmetric (one : ∑ f, w f = 1)
       congrArg (· * (sign f (e i) * sign f (e j))) (sym e f).symm
   exact ⟨r,one,fun i j ne => (h i j).trans (ite_eq_right ne)⟩
 
-/-- The matrix with 1 on the diagonal and r elsewhere. -/
 def gram (d : ℕ) (r : ℝ) : M d := Matrix.of fun i j => if i = j then 1 else r
 
-/-- It is the determined pairing, the identity matrix, exactly when r = 0. -/
 theorem gram_iff : gram d r = (pair d).1 ↔ r = 0 :=
   ⟨fun e => by simpa [gram, pair] using congrFun (congrFun e 0) 1,fun e => e ▸ rfl⟩
 
-/-- The symmetric bilinear form with this matrix. -/
 def form (r : ℝ) (x y : Fin (d+3) → ℝ) : ℝ := (1-r) * ∑ i, x i * y i + r * ((∑ i, x i) * ∑ i, y i)
 
-/-- With quadratic loss the cost of a displacement x is the value of this form at x and x. -/
 theorem cost_eq (h : Average w r) (x : Fin (d+3) → ℝ) :
     Score.cost w (fun t => t^2) x = form r x x := by
   have g (i j) : ∑ f, w f * (sign f i * sign f j) = (1-r) * (if i = j then 1 else 0) + r := by
@@ -55,9 +42,6 @@ theorem cost_eq (h : Average w r) (x : Fin (d+3) → ℝ) :
     exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun f _ => by ring
   · simp [g, form, mul_add, Finset.sum_add_distrib, Finset.mul_sum, mul_comm]
 
-/-- With quadratic loss and a common translation c, the map x ↦ T x completes the scores exactly
-when r is neither 1 nor −1/(d + 2), c is one over the number of labels, and T is the determined
-reflection. -/
 theorem mirror_iff (h : Average w r) (T : M d) :
     AtTheRecord.Complete (Score.shifted w (fun t => t^2) c) (fun x => T *ᵥ x) ↔
       (r ≠ 1 ∧ 1 + (d+2)*r ≠ 0) ∧ c = 1/((d+3:ℕ):ℝ) ∧ T = (pair d).2 := by
@@ -91,7 +75,6 @@ theorem mirror_iff (h : Average w r) (T : M d) :
         exacts [rfl,(move x _).mpr (.inr (.inr rfl))]
     simp only [AtTheRecord.Complete, same]
   refine ⟨fun k => ?_,fun ⟨⟨r1,r2⟩,hc,e⟩ => (main r1 r2 hc).mpr e⟩
-  -- T fixes 0, so no other point has the scores of 0
   have zero (y) (e : q y = q 0) : y 0 = 0 :=
     congrFun (by simpa using (k 0 y).mp ⟨y,e,rfl⟩ : y = 0) 0
   have r1 : r ≠ 1 := fun e => absurd
@@ -102,23 +85,16 @@ theorem mirror_iff (h : Average w r) (T : M d) :
   have hc : c = 1/((d+3:ℕ):ℝ) := by linarith
   exact ⟨⟨r1,r2⟩,hc,(main r1 r2 hc).mp k⟩
 
-/-- The last two conditions of `Score.Matches` for quadratic loss and the common translation c: a
-symmetric bilinear form gives the costs of all displacements and has the matrix p.1, and p.2
-completes the scores. -/
 def Reads (p : M d × M d) (w : (Fin (d+3) → Bool) → ℝ) (c : ℝ) : Prop :=
   (∃ B : (Fin (d+3) → ℝ) → (Fin (d+3) → ℝ) → ℝ, (∀ x y, B x y = B y x) ∧
     (∀ x y z, B (x+y) z = B x z + B y z) ∧ (∀ t : ℝ, ∀ x y, B (t • x) y = t * B x y) ∧
     (∀ x, B x x = Score.cost w (fun t => t^2) x) ∧ ∀ i j, p.1 i j = B (label i) (label j)) ∧
   AtTheRecord.Complete (Score.shifted w (fun t => t^2) c) (fun x => p.2 *ᵥ x)
 
-/-- For quadratic loss `Score.Matches` says that the weights are `Balanced` and `Reads` holds. -/
 theorem matches_iff (p : M d × M d) :
     Score.Matches p w (fun t => t^2) c ↔ Score.Balanced w ∧ Reads p w c :=
   and_congr_right fun _ => and_iff_right (by norm_num)
 
-/-- With quadratic loss, weights with average r give a pairing, a reflection and a translation
-exactly when r is neither 1 nor −1/(d + 2). The pairing is then `gram`, the reflection is the
-determined one and the translation is one over the number of labels. -/
 theorem reads_iff (h : Average w r) (p : M d × M d) : Reads p w c ↔
     (r ≠ 1 ∧ 1 + (d+2)*r ≠ 0) ∧ c = 1/((d+3:ℕ):ℝ) ∧ p = (gram d r,(pair d).2) := by
   have b (i j) : form r (label i) (label j) = gram d r i j := by
@@ -141,10 +117,6 @@ theorem reads_iff (h : Average w r) (p : M d × M d) : Reads p w c ↔
       simp only [form, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring,
       fun x => (cost_eq h x).symm,fun i j => (congrFun (congrFun e i) j).trans (b i j).symm⟩,q,hc,m⟩
 
-/-- With quadratic loss, let the second matrix of entry 2 at five labels complete the scores of
-weights with average r. Entries 3 to 6 then hold exactly when entry 3 is the determined dimension
-with the pair of entry 2, and entries 4, 5 and 6 are the determined ones. Entry 3 carries the
-pairing along unread. -/
 theorem rest {w : (Fin (2+3) → Bool) → ℝ} (h : Average w r) (x : Trial)
     (q : AtTheRecord.Complete (Score.shifted w (fun t => t^2) c) fun y => (x .scores 2).2 *ᵥ y)
     (s : Source) (k : ℝ) : (∀ i, 3 ≤ number i → Entailment.step s k i x) ↔
@@ -152,12 +124,10 @@ theorem rest {w : (Fin (2+3) → Bool) → ℝ} (h : Average w r) (x : Trial)
   rw [Corollaries.rest]
   exact and_iff_right ((mirror_iff h _).mp q).2.2
 
-/-- Equal weights with total 1 − r, and r/2 more on each of the two constant patterns. -/
 def mixed (d : ℕ) (r : ℝ) (f : Fin (d+3) → Bool) : ℝ :=
   (1-r) * (1/(Fintype.card (Fin (d+3) → Bool) : ℝ)) +
     ((if f = fun _ => true then r/2 else 0) + if f = fun _ => false then r/2 else 0)
 
-/-- These weights have total one and average r. -/
 theorem mixed_average (d : ℕ) (r : ℝ) : Average (mixed d r) r := by
   refine ⟨by simp [mixed, Finset.sum_add_distrib]; field_simp; ring,fun i j ne => ?_⟩
   have z := reading_delta i j
@@ -168,9 +138,6 @@ theorem mixed_average (d : ℕ) (r : ℝ) : Average (mixed d r) r := by
   rw [z]
   simp [sign]
 
-/-- At r = 1/2 the weights are positive and unequal. The
-shift remains 1/(d+3) and the reflection is unchanged.
-The pairing differs from the identity matrix. -/
 theorem half (d : ℕ) : (∀ f, 0 < mixed d (1/2) f) ∧ (∃ f g, mixed d (1/2) f ≠ mixed d (1/2) g) ∧
     Reads (gram d (1/2),(pair d).2) (mixed d (1/2)) (1/((d+3:ℕ):ℝ)) ∧
     gram d (1/2) ≠ (pair d).1 := by

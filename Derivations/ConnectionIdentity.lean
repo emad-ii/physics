@@ -6,8 +6,6 @@ import all Physics.Cartan.Curvature
 
 @[expose] public section
 
-/-! The curvature identity before contraction to Ricci uses the
-first two derivatives of the connection coefficients at the event. -/
 open private FieldTheory.Cartan.FieldVacuum.draw FieldTheory.Cartan.FieldVacuum.jacobi
   FieldTheory.Cartan.FieldVacuum.expand_frame FieldTheory.Cartan.FieldVacuum.levi_solder
   FieldTheory.Cartan.FieldVacuum.levi_differentiable from Physics.Cartan.Curvature
@@ -73,14 +71,10 @@ private theorem cyclic (A : Idx → Mat4) (D : Idx → Idx → Mat4)
   rw [anti]
   noncomm_ring
 
-/-- The first derivative exists near the event and has a derivative there.
-No continuity of the second derivative is required. -/
 def Twice (Γ : Connection) (x : Point) : Prop :=
   (∀ i a b, ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (fun z => Γ z i a b) y) ∧
   ∀ i a b, DifferentiableAt ℝ (fderiv ℝ (fun y => Γ y i a b)) x
 
-/-- The connection has first derivatives throughout the regular domain. Here its first derivative
-is differentiable at x. -/
 theorem ofLimit {v : Single.Patch} (g : Single.regular v) (e : Set.EqOn v.Γ (levi v.E) v.U)
     {x : Point} (hx : x ∈ v.U)
     (h : ∀ i a b, DifferentiableAt ℝ (fderiv ℝ (fun y => v.Γ y i a b)) x) : Twice v.Γ x := by
@@ -222,12 +216,9 @@ private theorem differentiates (E : Frame) (Γ : Connection) {x : Point}
   abel
 
 
-/-- Exterior covariant derivative in the moving frame, before cycling. -/
 def row (E : Frame) (Γ : Connection) (x : Point) :=
   extD (potential Γ x) (strength E Γ x) (rate E Γ x) (coeff E x)
 
-/-- No metric compatibility, torsion equation or Ricci equation enters
-the moving-frame differential Bianchi identity. -/
 theorem exterior {v : Single.Patch} (g : Single.regular v) {x : Point} (hx : x ∈ v.U)
     (t : Twice v.Γ x) (i j k : Idx) :
     row v.E v.Γ x i j k + row v.E v.Γ x j k i + row v.E v.Γ x k i j = 0 := by
@@ -250,7 +241,6 @@ theorem curvature_diff {v : Single.Patch} (g : Single.regular v) {x : Point} (hx
   have h := (differentiates v.E v.Γ hr t 0 i j a b).1.const_mul (sign a)
   simpa only [strength, Matrix.of_apply,sign_twice] using h
 
-/-- A lowered component of the uncycled expression. -/
 theorem lowered {v : Single.Patch} (g : Single.regular v) {x : Point} (hx : x ∈ v.U)
     (e : Set.EqOn v.Γ (levi v.E) v.U) (i j k a b : Idx) :
     let R := curvature v.E v.Γ x

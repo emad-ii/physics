@@ -9,9 +9,6 @@ import all Physics.Cascade.EightGeometry
 
 @[expose] public section
 
-/-! Evolve the two factors of a coefficient hidden from the currents independently. The probes are
-the same nine fixed linear functionals as in NullInverse. After evolution the currents may detect
-the coefficient. -/
 open private Physics.EventMoments.phase_commute Physics.EventMoments.phase_unit from Derivations.EventMoments
 
 open private Physics.EightCurrent.chart_onto from Physics.Cascade.EightCurrent
@@ -31,7 +28,6 @@ private theorem factor (u : ℝ) (p : FrameBoost.S) : waves u p = waves 0 p * ph
   rw [phases,Matrix.mul_diagonal]
   simp [waves,phase_zero,mul_comm]
 
-/-- The coefficient transport comes directly from the physical waves at two events. -/
 theorem events (M : Eight) (s t : ℝ) (x y : FrameBoost.S) :
     waves s x * M * (waves t y)ᴴ =
     waves 0 x * transport M s t * (waves 0 y)ᴴ := by
@@ -63,9 +59,6 @@ private theorem solve (ω : ℝ) (f : ℝ → ℂ)
   rw [phase_zero,div_one,div_eq_iff (z s),mul_comm] at e
   exact e
 
-/-- One initial matrix suffices for both factors. Even if a competing solution can leave the space
-hidden from the currents, it must agree with the original wave transport. The right action has the
-opposite signed frequency. -/
 theorem transport_iff (M : Eight) (F : ℝ → ℝ → Eight) :
     F = transport M ↔ F 0 0 = M ∧ ∀ s t i j,
       HasDerivAt (fun u => F u t i j) ((-(frequency i : ℂ) * I) * F s t i j) s ∧
@@ -113,7 +106,6 @@ theorem split (D : Three) (s t : ℝ) :
   rw [phases,Matrix.diagonal_mul]
   fin_cases i <;> simp [frequency,pairBlock,upper,lower]
 
-/-- How the middle pair alone is decoded by the nine probes. -/
 def pairPart (D : Three) : Three :=
   (1/4 : ℂ) • (D.trace • (1 : Three) + (D - Dᵀ))
 
@@ -167,8 +159,6 @@ theorem velocity_eq (D : Three) (u : ℝ) (i j : Fin 3) :
   simp only [velocity,formula,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul]
   exact ((highD u _).add (lowD u _)).deriv
 
-/-- The two Weyl levels fix the velocity of the signal and give the second-order
-equation with acceleration 4i times the velocity plus 15/4 times the signal. -/
 theorem dynamics (D : Three) (u : ℝ) (i j : Fin 3) :
     HasDerivAt (fun t => signal D t i j) (velocity D u i j) u ∧
     HasDerivAt (fun t => velocity D t i j)
@@ -190,8 +180,6 @@ theorem initial (D : Three) :
   simp [velocity_eq,upper,lower,phase_zero]
   ring
 
-/-- Invert the two distinct exponentials at any lag, including a zero of
-the skew gain. The data are the value and derivative of the same readout. -/
 def recover (u : ℝ) (Y V : Three) : Three :=
   upper (-u) • ((-I) • V - (3/2 : ℂ) • Y) +
   lower (-u) • (I • V + (5/2 : ℂ) • Y)
@@ -216,8 +204,6 @@ theorem recovery (D : Three) (u : ℝ) :
   rw [recover,a,b,smul_smul,smul_smul,upper,upper,lower,lower,undo,undo,one_smul,
     one_smul,sub_add_cancel]
 
-/-- The three tensor gains for the trace, skew and symmetric trace-free
-parts of the three-by-three coefficient. -/
 theorem gains (D : Three) (u : ℝ) :
     (signal D u).trace = (upper u + 3 * lower u)/4 * D.trace ∧
     signal D u - (signal D u)ᵀ = ((upper u + lower u)/2) • (D - Dᵀ) ∧
@@ -241,8 +227,6 @@ theorem trace_gain_ne (u : ℝ) : (upper u + 3 * lower u)/4 ≠ 0 := by
   rw [norm_neg,norm_mul,upper,lower,norm_phase,norm_phase] at e
   norm_num at e
 
-/-- Exactly the skew sector disappears at opposite phases. This is a
-statement about the value alone, prior to using the velocity. -/
 theorem blind_iff (D : Three) (u : ℝ) :
     signal D u = 0 ↔ D = 0 ∨ (upper u + lower u = 0 ∧ Dᵀ = -D) := by
   constructor
@@ -284,8 +268,6 @@ theorem half_turn (D : Three) : signal D Real.pi = 0 ↔ Dᵀ = -D := by
   rw [blind_iff,ratio,Complex.exp_pi_mul_I,neg_one_mul,neg_add_cancel,eq_self,true_and]
   exact or_iff_right_of_imp (by rintro rfl; simp)
 
-/-- Nine spatially separated measurements. The second time is fixed,
-and its known common phase is removed before decoding. -/
 def samples (x : FrameBoost.S) (y : Fin 9 → FrameBoost.S) (M : Eight) (u : ℝ) :
     NullData.Data := fun a =>
   lower (Real.pi/2) * ((1 + NullData.turn (NullData.direction a)) *
@@ -306,8 +288,6 @@ private theorem point_unit (a : Fin 9) : Gauge.unitPoint (point (NullData.direct
   simp [Complex.I_sq]
   linear_combination h
 
-/-- One fixed pole and nine fixed points suffice for the whole orbit.
-The expression on the left uses the original Weyl waves. -/
 theorem realization :
     ∃ (x : FrameBoost.S) (y : Fin 9 → FrameBoost.S),
       x ∉ Set.range y ∧ ∀ M u, samples x y M u = NullData.read (transport M u 0) := by
@@ -355,8 +335,6 @@ theorem equal_time (D : Three) : signal D (Real.pi/2) = 0 ↔ D = 0 := by
     simp at q
   simp [blind_iff,n]
 
-/-- Before any readout, each entry evolves with the signed Dirac
-frequency of its row. Moving the two times together has zero generator. -/
 theorem generators (D : Three) (s t : ℝ) (i j : Fin 8) :
     let rate := (-(frequency i : ℂ) * I) * transport (K D) s t i j
     HasDerivAt (fun u => transport (K D) u t i j) rate s ∧
@@ -373,9 +351,6 @@ theorem generators (D : Three) (s t : ℝ) (i j : Fin 8) :
 open Foundation.Root
 universe u v
 
-/-- One set of physical probes works for every difference hidden from the currents. The trace of the
-decoded data tracks the signed first energy moment at every event. The argument requires no
-Hermiticity, positivity or matter-source law. -/
 theorem fromRun {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) :
     ∃ (x : FrameBoost.S) (p : Fin 9 → FrameBoost.S), x ∉ Set.range p ∧

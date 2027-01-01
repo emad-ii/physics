@@ -8,11 +8,6 @@ import all Physics.Cascade.EightCurrent
 
 @[expose] public section
 
-/-! First moments over the entire unit round cylinder. The unit spinor and its mate rotate the two
-triplets together. Their common phase and that of the constant pair commute with each coefficient
-hidden from the currents. Its one-argument first moments are therefore constant in the left frame. A
-tensor varying in that frame requires different such coefficients at different events, even at
-constant energy density. -/
 open private Physics.Affine.derivative Physics.Affine.otherD from Physics.Cascade.Affine
 open private Physics.MaxCurrent.axes from Physics.Cascade.Maxwell
 open private Physics.EightCurrent.chart_onto from Physics.Cascade.EightCurrent
@@ -25,7 +20,6 @@ open scoped Matrix
 open Complex (I)
 set_option maxHeartbeats 4000000
 
-/-- Right action of (z, mate z) on each pair of corresponding high columns. -/
 def turn (z : Gauge.Pair) : Eight :=
   !![z 0,0,0,0,0,-star (z 1),0,0;
      0,z 0,0,0,0,0,-star (z 1),0;
@@ -175,8 +169,6 @@ theorem constant (a : Affine.Facts) (d : EightCurrent.Facts)
   · intro i
     rw [spaceMatrix,rotate_space,rotate_waves d,e,moment]
 
-/-- All entries are measured at this event, prior to identifying the two
-arguments of the wave kernel. -/
 def ReadsAt (M : Eight) (t : ℝ) (x : FrameBoost.S) (U : Stress.Form) : Prop :=
   silent M ∧ (timeMatrix M t x).trace = U 0 0 ∧
     (∀ i, I * (clifford i * timeMatrix M t x).trace = Stress.flow U i ∧
@@ -203,8 +195,6 @@ theorem reads_iff (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
 def Matches (M : Eight) (U : ℝ → FrameBoost.S → Stress.Form) :=
   ∀ t x, ReadsAt M t x (U t x)
 
-/-- The entire tensor field must be constant in the left frame. Constancy
-of energy density alone does not suffice. -/
 theorem global_iff (a : Affine.Facts) (d : EightCurrent.Facts)
     (U : ℝ → FrameBoost.S → Stress.Form) :
     (∃! M : Eight, Mᴴ = M ∧ Matches M U) ↔
@@ -247,8 +237,6 @@ theorem varies : ∃ x y : FrameBoost.S, field x ≠ field y := by
   norm_num [BeforeProjection.axis,SpinProjection.magnetic,SpinProjection.n,
     SpinProjection.hopf,Radiation.read,z] at e
 
-/-- The Hopf field has a unique matching Hermitian coefficient at every
-event. Even dropping Hermiticity cannot make one coefficient work globally. -/
 theorem hopf (a : Affine.Facts) (d : EightCurrent.Facts) :
     (∀ t x, ∃! M : Eight, Mᴴ = M ∧ ReadsAt M t x (field x)) ∧
     ¬ ∃ M, Matches M (fun _ x => field x) := by

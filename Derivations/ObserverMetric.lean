@@ -4,9 +4,6 @@ public import Derivations.FrameMeeting
 
 @[expose] public section
 
-/-! The passage from an invertible frame to its metric.
-The generator is the restriction of the signed five-dimensional
-seed to the first four coordinates. The last normal stays fixed. -/
 namespace Physics.ObserverMetric
 noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.FieldVacuum
@@ -21,8 +18,6 @@ def metric (E : Frame) (p x y : Point) := η ((E p).symm x) ((E p).symm y)
 
 def IsLorentz (L : Point ≃L[ℝ] Point) := ∀ x y, η (L x) (L y) = η x y
 
-/-- The exact pointwise fibre over a metric. This equivalence imposes
-no time orientation or determinant condition. -/
 theorem fibre (E F : Frame) (p : Point) :
     metric E p = metric F p ↔ IsLorentz ((F p).trans (E p).symm) := by
   constructor
@@ -113,8 +108,6 @@ theorem time_axis (E : Frame) (p : Point) (n : Space) (hn : n ⬝ᵥ n = 1) (s :
   cases i using Fin.cases <;>
     simp [observer,boost,amount,spatial,dotProduct]
 
-/-- Use the three seed boost planes tangent to the coordinate patch.
-The minus sign chooses increasing spatial component at the time axis. -/
 def generator (p : Single.Mat × Single.Mat) (n : Space) (x : Point) (i : Idx) : ℝ :=
   -∑ j : Idx, (∑ k : Fin 3, n k * Single.boostMatrix p k.castSucc i.castSucc j.castSucc) * x j
 
@@ -146,8 +139,6 @@ theorem generated (n : Space) (hn : n ⬝ᵥ n = 1) (x : Point) (s : ℝ) (i : I
       (n j)).const_add _
 
 universe u v
-/-- Pulling the frame metric back to the labelled axes gives the
-tangent pairing of the seed at every scale. -/
 theorem axes {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (H : ℝ)
     (E : Frame) (p : Point) (i j : Idx) :

@@ -4,9 +4,6 @@ public import Derivations.SignedLimit
 
 @[expose] public section
 
-/-! The signed transfer on the entire rectangular packet. No frequency
-argument enters the finite observation. Its two spectral scales follow
-from the calibrated Gram and the orthogonal output complement. -/
 namespace Physics.SignedLimit
 noncomputable section
 open Foundation.Root Coherence SignedMass
@@ -98,8 +95,6 @@ theorem fromRun (r : Entailment.run S y) (d : delta i j = 1) (read : Reads y.2 h
   simp_rw [funext (finite_eq A w (phase 1) t v)]
   exact c t
 
-/-- Every fixed function of the instantaneous free flow returns to its initial value at 4π. The
-massive phase at frequency √3 fails this identity. -/
 theorem no_direct (r : Entailment.run S y) (h : ℝ) :
     ¬ ∃ F : (FieldTheory.Vacuum.WeylOccupation.FieldAlgebra ≃⋆ₐ[ℂ]
       FieldTheory.Vacuum.WeylOccupation.FieldAlgebra) → ℂ,

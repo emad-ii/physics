@@ -9,9 +9,6 @@ import all Derivations.CurvatureDynamics
 
 @[expose] public section
 
-/-! Let the cosmological constant be an arbitrary function of the event. Two contractions of the
-cyclic identity show that Einstein’s equation in vacuum makes it constant. With a source it is
-constant exactly when the source is conserved. -/
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 open private Physics.CurvatureJet.algebraic_sub Physics.CurvatureJet.algebraic_raw
   Physics.CurvatureJet.algebraic_adjust Physics.CurvatureJet.ricci_raw
@@ -28,19 +25,15 @@ open scoped Topology
 set_option maxHeartbeats 1600000
 universe u v
 
-/-- One local geometry with its Levi-Civita connection on a connected domain. The first derivative
-of each connection coefficient is differentiable at every event. -/
 structure Smooth (v : Patch) : Prop where
   reg : regular v
   levi : Set.EqOn v.Γ (levi v.E) v.U
   limit : ∀ x ∈ v.U, Limit v x
   conn : IsPreconnected v.U
 
-/-- Einstein’s equation with source T and a cosmological function l on the domain of v. -/
 def Sourced (v : Patch) (l : Point → ℝ) (T : Point → Idx → Idx → ℝ) : Prop :=
   ∀ x ∈ v.U, ∀ i j, einsteinTensor v 0 x i j + (if i = j then l x else 0) = T x i j
 
-/-- The divergence of Ricci is half the rate of its trace. -/
 private theorem contracted (N : Idx → Curvature) (alg : ∀ e, TraceResponse.Algebraic (N e))
     (cyc : ∀ e i j a b, defect N e i j a b = 0) (b : Idx) :
     2 * ∑ e, sign e * curvatureRicci (N e) e b = ∑ a, sign a * curvatureRicci (N b) a a := by
@@ -101,7 +94,6 @@ private theorem einstein_diff {v : Patch} (g : regular v) {x : Point} (hx : x �
   · simpa only [h,ite_true] using scalar_diff g hx t lev
   · simp only [h,ite_false]; exact differentiableAt_const _
 
-/-- The Einstein tensor has zero covariant divergence before any field equation is imposed. -/
 theorem conserved {v : Patch} (g : regular v) (lev : Set.EqOn v.Γ (levi v.E) v.U)
     {x : Point} (hx : x ∈ v.U) (t : Limit v x) (j : Idx) :
     divergence v (einsteinTensor v 0) x j = 0 := by
@@ -154,8 +146,6 @@ theorem conserved {v : Patch} (g : regular v) (lev : Set.EqOn v.Γ (levi v.E) v.
   rw [b]
   linarith
 
-/-- With a differentiable source T, its covariant divergence is the rate of the cosmological
-function along the frame. -/
 theorem exchange {v : Patch} (s : Smooth v) {l : Point → ℝ} {T : Point → Idx → Idx → ℝ}
     (eq : Sourced v l T) {x : Point} (hx : x ∈ v.U)
     (dT : ∀ i j, DifferentiableAt ℝ (fun y => T y i j) x) (j : Idx) :
@@ -181,7 +171,6 @@ theorem exchange {v : Patch} (s : Smooth v) {l : Point → ℝ} {T : Point → I
   congr 1
   exact Finset.sum_congr rfl fun k _ => by rw [at_x k j,at_x i k]
 
-/-- The cosmological function is constant exactly when the source is conserved. -/
 theorem matter {v : Patch} (s : Smooth v) {l : Point → ℝ} {T : Point → Idx → Idx → ℝ}
     (eq : Sourced v l T) (dT : ∀ x ∈ v.U, ∀ i j, DifferentiableAt ℝ (fun y => T y i j) x) :
     (∃ c, ∀ x ∈ v.U, l x = c) ↔ ∀ x ∈ v.U, ∀ j, divergence v T x j = 0 := by
@@ -195,7 +184,6 @@ theorem matter {v : Patch} (s : Smooth v) {l : Point → ℝ} {T : Point → Idx
       (fun x hx => (exchange s eq hx (dT x hx) 0).1.differentiableWithinAt)
       (fun x hx => flat fun j => by rw [← (exchange s eq hx (dT x hx) j).2,h x hx j])
 
-/-- If Ricci equals l times the metric, the geometry forces l to be constant on the domain. -/
 theorem vacuum {v : Patch} (s : Smooth v) {l : Point → ℝ} (ric : ∀ x ∈ v.U, ∀ i j,
       curvatureRicci (curvature v.E v.Γ x) i j = l x * lorentzMetric i j) :
     ∃ c, ∀ x ∈ v.U, l x = c := by
@@ -207,20 +195,13 @@ theorem vacuum {v : Patch} (s : Smooth v) {l : Point → ℝ} (ric : ∀ x ∈ v
   rw [einsteinTensor,m,r]
   split <;> ring
 
-/-- Λ in the table and law of a solution. -/
 structure Facts (z : AllScales) : Prop where
-  /-- If Ricci is a function l times the metric on a connected local geometry, then l is a constant
-  c. The table at H contains the geometry exactly when c = 3H². -/
   constant : ∀ {v : Patch}, Smooth v → ∀ {l : Point → ℝ}, (∀ x ∈ v.U, ∀ i j,
       curvatureRicci (curvature v.E v.Γ x) i j = l x * lorentzMetric i j) →
     ∃ c, (∀ x ∈ v.U, l x = c) ∧ ∀ H, v ∈ (z.1 H).patches ↔ c = 3*H^2
-  /-- With a differentiable source T, the function l in Einstein’s equation is constant exactly when
-  the covariant divergence of T vanishes. -/
   source : ∀ {v : Patch}, Smooth v → ∀ {l : Point → ℝ} {T : Point → Idx → Idx → ℝ},
     Sourced v l T → (∀ x ∈ v.U, ∀ i j, DifferentiableAt ℝ (fun y => T y i j) x) →
       ((∃ c, ∀ x ∈ v.U, l x = c) ↔ ∀ x ∈ v.U, ∀ j, divergence v T x j = 0)
-  /-- For H ≠ 0 a change of the unit of length carries the geometries at H onto those at scale 1,
-  where Λ = 3. -/
   unit : ∀ {H : ℝ} (hH : H ≠ 0),
     Scale.move (Units.mk0 H⁻¹ (inv_ne_zero hH)) '' (z.1 H).patches = (z.1 1).patches
 

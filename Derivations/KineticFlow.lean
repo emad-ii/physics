@@ -8,9 +8,6 @@ import all Derivations.CollisionOrbit
 
 open private Physics.CollisionOrbit.gain from Derivations.CollisionOrbit
 
-/-! Evolve the quartet under the determined flow. For four distinct modes
-and a state fitting a nonnegative schedule, the zero-frequency projection of
-the two-time response equals Pauli gain minus loss on shell and zero off shell. -/
 namespace Physics.KineticFlow
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -36,7 +33,6 @@ def response (z : AllScales) (h : ℝ) (φ : St) (i j k l : Mode) :=
 def projected (z : AllScales) (h : ℝ) (φ : St) (i j k l : Mode) : ℝ :=
   (∫ t in (0:ℝ)..(4*Real.pi), response z h φ i j k l t).re / (4*Real.pi)
 
-/-- Including all correlations of the initial state. -/
 theorem orbit (r : Entailment.run S y) (h : ℝ) (φ : St) (i j k l : Mode) (t : ℝ) :
     response y.2 h φ i j k l t =
       Evolution.phase (-defect i j k l) t * φ (D (transition i j k l)) := by
@@ -52,8 +48,6 @@ theorem motion (r : Entailment.run S y) (h : ℝ) (φ : St) (i j k l : Mode) (t 
   simpa only [Complex.ofReal_neg,neg_neg] using
     Evolution.mode_derivative (-defect i j k l) t (φ (D (transition i j k l)))
 
-/-- One full period performs exact energy selection, without an infinite
-time assumption or any choice of a collision rate. -/
 theorem selection (r : Entailment.run S y) (h : ℝ) (φ : St) (i j k l : Mode) :
     projected y.2 h φ i j k l =
       if defect i j k l = 0 then (φ (D (transition i j k l))).re else 0 := by
@@ -81,8 +75,6 @@ theorem selection (r : Entailment.run S y) (h : ℝ) (φ : St) (i j k l : Mode) 
     rw [intervalIntegral.integral_const_mul,p,sub_self] at g
     rw [(mul_eq_zero.mp g).resolve_left a,Complex.zero_re,zero_div]
 
-/-- The schedule states are supplied by the solution. For these states the two four-point weights
-factor, giving the exact nonlinear collision expression. -/
 theorem on_shell (r : Entailment.run S y) (h : ℝ) {q : Mode → ℝ} {φ : St}
     (fit : Fits q φ) (pos : ∀ m, 0 ≤ q m) (d : Four i j k l) :
     projected y.2 h φ i j k l =
@@ -92,9 +84,6 @@ theorem on_shell (r : Entailment.run S y) (h : ℝ) {q : Mode → ℝ} {φ : St}
 def Invariant (u : Mode → ℝ) : Prop :=
   ∀ i j k l, Four i j k l → defect i j k l = 0 → u i + u j = u k + u l
 
-/-- Comparing any adjacent shells with two distant reference shells handles
-degeneracies as well. No putative balance relation with a repeated index
-is needed. -/
 theorem invariants (r : Entailment.run S y) (u : Mode → ℝ) :
     Invariant u ↔ ∃ a b : ℝ, ∀ i, u i = a + b * gap i := by
   constructor
@@ -151,8 +140,6 @@ private theorem balanced (u : Mode → ℝ) (i j k l : Mode) :
     ring
   rw [e,div_eq_zero_iff, or_iff_left (by positivity),sub_eq_zero,Real.exp_eq_exp,eq_comm]
 
-/-- For finite log-odds schedules the free zero-frequency collision response
-vanishes exactly on affine functions of the gap, with arbitrary intercept and slope. -/
 theorem equilibrium (r : Entailment.run S y) (h : ℝ) (u : Mode → ℝ) :
     ∃! φ : St, Fits (oddsOf u) φ ∧
       ((∀ i j k l, Four i j k l → projected y.2 h φ i j k l = 0) ↔
@@ -172,8 +159,6 @@ theorem equilibrium (r : Entailment.run S y) (h : ℝ) (u : Mode → ℝ) :
     next w => exact (balanced ..).mpr (law i j k l d w)
     next => rfl
 
-/-- Pairing the projected response with the entropy gradient gives a
-nonnegative number, strictly positive exactly when the response is nonzero. -/
 theorem entropy_sign (r : Entailment.run S y) (h : ℝ) {u : Mode → ℝ} {φ : St}
     (fit : Fits (oddsOf u) φ) (d : Four i j k l) :
     let B := projected y.2 h φ i j k l

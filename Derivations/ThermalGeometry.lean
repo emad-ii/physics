@@ -6,10 +6,6 @@ import all Physics.Cascade.Geometry
 
 @[expose] public section
 
-/-! Scaling every frame vector by c > 0 gives the spatial
-cometric c² q. Curvature scales by c² and the quadratic magnetic
-stress by c⁴. The source includes the thermal amplitude, with
-inverse temperature in the time units of the field flow. -/
 
 open private Physics.Scale.axes Physics.Scale.structure_eq Physics.Scale.curvature_eq
   from Physics.Cascade.Geometry
@@ -30,7 +26,6 @@ variable {L : Type u} {G : Type v} {S : Consequence L G}
 
 def spatial (c : ℝˣ) (q : ℝ → ℝ) (t : ℝ) := (c:ℝ)^2 * q t
 
-/-- Regularity and the frame factors after changing scale. -/
 theorem geometry (c : ℝˣ) (pos : 0 < (c:ℝ)) {v : Single.Patch} {q : ℝ → ℝ}
     (reg : Single.regular v) (lift : GravityFlow.Projects q v) :
     let w := Scale.move c v
@@ -75,13 +70,9 @@ private theorem transport (c : ℝˣ) (v : Single.Patch) (Λ : ℝ) (p : Point) 
   simp only [Gravity.einsteinTensor,scalarCurvature,ric,← Finset.mul_sum,GravityFlow.calibrated]
   split <;> ring
 
-/-- Mixed stress of the centered two-point function, with the
-inverse radius squared z. The formula retains the full thermal contrast. -/
 def relative (law : AllScales) (h : ℝ) (b : Temp) (z : ℝ → ℝ) (p : Point) :=
   GravityFlow.covariant (Stress.moments (ThermalSource.redshift law h b z p))
 
-/-- Even a single event fixes both combinations. A common rescaling
-allows a raw, temperature-dependent source at a fixed coupling. -/
 theorem matchAt (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     {v : Single.Patch} (lift : GravityFlow.Projects (probability y.2 h i j calibration) v)
     (c : ℝˣ) (Λ κ : ℝ) (p : Point) :
@@ -117,9 +108,6 @@ theorem matchAt (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
   rw [e,f]
   simp
 
-/-- Use the same scale for the state in the law and the cosmological
-term. The construction uses unit coupling. Changing it changes
-the inferred scale according to matchAt. It is a sourced extension. -/
 theorem fromRun (r : Entailment.run S y) (b : Temp) :
     ∃ (c : ℝˣ) (h : ℝ) (i j : Mode) (w : Single.Patch),
       0 < (c:ℝ) ∧ contrast b.val * (c:ℝ)^2 = 1 ∧ h = (c:ℝ)*calibration ∧ Adjacent i j ∧

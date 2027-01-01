@@ -5,12 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 @[expose] public section
 
-/-! In the law every state of the thermal family satisfies the condition `KMS` at its label b > 0.
-The theorem `returns` gives three equivalent descriptions with the other equations fixed.
-They use detailed balance for all eigenoperators, or least b·energy − entropy on every finite set
-of modes together with φ(n x) = φ(x n) for every occupation n and observable x, or balance for
-a strictly decreasing multiplicative weight with b fixed by the entropy slope of one mode.
-All three descriptions recover the same inverse temperature b. -/
 namespace Physics.ThermalReturn
 noncomputable section
 open FieldTheory.Vacuum WeylBasis WeylOccupation FieldEvolution ConcreteWeyl ModeReadings
@@ -19,7 +13,6 @@ open Dynamics.OneStructure Dynamics.SolutionLaw Filter
 open scoped ComplexOrder Topology
 local notation "A" => FieldAlgebra
 local notation "St" => State FieldAlgebra
-/-- The occupation number of a mode. -/
 local notation "occ" => Equilibrium.Heat.number
 set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
@@ -48,9 +41,6 @@ private theorem ends (l : Bool × Mode) (u : List (Bool × Mode)) (h : (!l.1,l.2
     rw [word,mul_assoc,← mul_assoc,swap,ite_eq_right (Ne.symm h.1),add_zero,neg_mul,mul_assoc,
       ih h.2,mul_zero,neg_zero]
 
-/-- Let a linear functional δ satisfy δ(n x) = δ(x n) for every occupation number n and every
-observable x. If δ is zero on every product of occupation numbers, the empty product 1 included,
-it is zero on every product of mode operators. -/
 private theorem vanish (w : List (Bool × Mode)) (δ : A →ₗ[ℂ] ℂ) (c : ∀ i x, δ (occ i * x) = δ (x * occ i))
     (z : ∀ s : List Mode, δ (s.map occ).prod = 0) : δ (word lower w) = 0 := by
   induction hn : w.length using Nat.strong_induction_on generalizing w δ with
@@ -90,10 +80,6 @@ private theorem vanish (w : List (Bool × Mode)) (δ : A →ₗ[ℂ] ℂ) (c : �
       change δ (l * _) = 0
       rw [g,mul_assoc _ l,cc,← mul_assoc,mul_assoc l,ends _ x m,zero_mul,map_zero]
 
-/-- For every real b, a state φ is the thermal state at b exactly when two conditions hold. On every
-finite set of modes the occupation table of φ has the least value of b·energy − entropy among all
-probability tables on the patterns of these modes. And φ(n x) = φ(x n) for every occupation number n
-and every observable x. The normalization φ(1) = 1 follows from the empty set of modes. -/
 theorem free_energy (b : ℝ) (φ : St) : φ = state b ↔
     (∀ s : Finset Mode, Minimizes b (levels (.subtype (· ∈ s))) (table φ (.subtype (· ∈ s)))) ∧
       ∀ i x, φ (occ i * x) = φ (x * occ i) := by
@@ -132,14 +118,10 @@ private theorem balanced (φ : St) :
   ⟨fun ⟨_,h⟩ => have ⟨c,h,_⟩ := (classify _ _).mp h; ⟨⟨c,h.1⟩,h.2.2⟩,fun ⟨c,e⟩ =>
     ⟨_,(classify _ _).mpr ⟨c,⟨c.2,rfl,e⟩,fun _ h => many (h.2.2.symm.trans e)⟩⟩⟩
 
-/-- At mean energy E mode i is occupied with probability E/|ω i| and empty with probability
-1 − E/|ω i|. The entropy of these two, as a function of E, has slope b at the mean energy of φ. -/
 def Slope (i : Mode) (b : ℝ) (φ : St) : Prop :=
   HasDerivAt (fun E => entropy fun t : Bool => if t then E / gap i else 1 - E / gap i) b
     (gap i * (φ (occ i)).re)
 
-/-- Let i be a mode and let b and c be real. In the thermal state at c, the entropy of mode i as a
-function of its mean energy has slope b exactly when b = c. -/
 theorem unit (i : Mode) (c b : ℝ) : c = b ↔ Slope i b (state c) := by
   have g := (gap_pos i).ne'
   have p := (fermi_pos c i).ne'
@@ -154,13 +136,10 @@ theorem unit (i : Mode) (c b : ℝ) : c = b ↔ Slope i b (state c) := by
     · simp [g,o,Real.log_mul (Real.exp_pos _).ne' p]; field_simp; ring
   exact ⟨fun e => e ▸ d,fun e => d.unique e⟩
 
-/-- `Extends` with the condition P where `Extends` has `KMS`, on each member of the family. -/
 def ExtendsBy (P : Flow → ℝ → St → Prop) (F : Velocity) (φ : St) (p : Profile) : Prop :=
   HeatFlow F p.flow ∧ (∀ b, P p.flow b.val (p.family b)) ∧
     ∀ x, Tendsto (fun b => p.family b x) atTop (𝓝 (φ x))
 
-/-- `Entailment.run` with the condition P where `run` has `KMS`. With P = `KMS` this is
-`Entailment.run` by definition. -/
 def runBy (P : Flow → ℝ → St → Prop) (y : (ℝ → Trial) × AllScales) : Prop :=
   (∀ h i, step (source S) h i (y.1 h)) ∧ ∀ h, let x := y.1 h; let r := (y.2.1 h).report
     y.2.1 h = ⟨(x .index).1 + 3,(x .index).2,x .operators,(x .planes).1,(x .planes).2,x .fields,r⟩ ∧
@@ -169,8 +148,6 @@ def runBy (P : Flow → ℝ → St → Prop) (y : (ℝ → Trial) × AllScales) 
 
 variable {P : Flow → ℝ → St → Prop} (ok : ∀ b, 0 < b → ∀ φ, P fieldEvolution b φ ↔ φ = state b)
 include ok
-/-- Let P hold at each b > 0 for exactly one state, the thermal state at b of the field evolution.
-When F fits the solution curves, `ExtendsBy P` and `Extends` are the same condition. -/
 private theorem same {h : Cal} {F : Velocity} (fit : fits (solution h) F) (φ : St) (p : Profile) :
     ExtendsBy P F φ p ↔ Extends F φ p := by
   rw [ExtendsBy,Extends,flow_iff fit]
@@ -178,8 +155,6 @@ private theorem same {h : Cal} {F : Velocity} (fit : fits (solution h) F) (φ : 
   rw [e]
   exact (ok b b.2 _).trans (kms_iff b.2 _).symm
 
-/-- For such a P the six steps and the assembly equations with P hold exactly when `run` holds. The
-velocity read from the planes of the six steps fits. -/
 theorem run_of (y) : runBy S P y ↔ run S y := by
   refine and_congr_right fun q => forall_congr' fun h => and_congr_right fun _ =>
     and_congr_right fun vel => and_congr_left' (same ok (h := ⟨1,one_pos⟩) ?_ _ _)
@@ -188,14 +163,6 @@ theorem run_of (y) : runBy S P y ↔ run S y := by
   exact (determined _ _).mpr (vel.trans (e ▸ PlaneRead.read_standard))
 omit ok
 
-/-- Let S be any inference system and i a mode. The six steps and the assembly equations hold with
-`KMS` exactly when they hold with any one of these conditions on the state φ at every b > 0.
-(1) Detailed balance at b for every eigenoperator of the motion.
-(2) Least b·energy − entropy on every finite set of modes, and φ(n x) = φ(x n) for every occupation
-number n and every observable x.
-(3) Balance for some strictly decreasing multiplicative weight, with b the slope of the entropy of
-mode i over its mean energy.
-With the other equations fixed, each gives the same unique solution whenever S.MU holds. -/
 theorem returns (y) (i : Mode) : (runBy S SpectralBalance y ↔ run S y) ∧
     (runBy S (fun _ b φ => (∀ s : Finset Mode, Minimizes b (levels (.subtype (· ∈ s)))
       (table φ (.subtype (· ∈ s)))) ∧ ∀ i x, φ (occ i * x) = φ (x * occ i)) y ↔ run S y) ∧

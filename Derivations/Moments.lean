@@ -8,14 +8,7 @@ import all Physics.Cascade.EightCurrent
 
 @[expose] public section
 
-/-! # First moments before the current projection
 
-The current differentiates both arguments of the equal-point kernel
-together. Retain one derivative of just the first argument instead. Its
-three traces and six symmetric Clifford moments recover exactly the nine
-coordinates erased by the entire current history. All matrices are complex.
-The energy convention here is the signed eigenvalue of the Weyl generator.
--/
 open private Physics.Affine.derivative Physics.Affine.otherD from Physics.Cascade.Affine
 open private Physics.MaxCurrent.axes from Physics.Cascade.Maxwell
 open private Physics.EightCurrent.chart_onto from Physics.Cascade.EightCurrent
@@ -32,8 +25,6 @@ def pole : Gauge.Pair := ![1,0]
 def value : Columns := T 1 pole
 def frame (i : Fin 3) : Columns := T 1 (-(clifford i *ᵥ pole)) - T 0 pole
 
-/-- Both matrices come from evaluation of the polynomial spinors and
-their frame derivatives at one event. -/
 theorem event (facts : EightCurrent.Facts) :
     ∃ x : FrameBoost.S, value = waves 0 x ∧
       ∀ i a j, frame i a j = Affine.atPoint x (ConcreteWeyl.deriv i (Affine.eight j)) a := by
@@ -80,8 +71,6 @@ theorem lost_stress (D : Three) (i j : Fin 3) :
       K,Matrix.mulVec,dotProduct,Matrix.trace,Matrix.mul_apply,Fin.sum_univ_succ] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- Weight one argument of the two-point matrix by the signed
-generator, retaining the first time derivative before identifying points. -/
 def weighted : Columns := fun a j => (frequency j : ℂ) * value a j
 
 def temporal (M : Eight) : Gauge.Two := weighted * M * valueᴴ
@@ -108,9 +97,6 @@ theorem lost_temporal (D : Three) : temporal (K D) = low D := by
       K,low,Matrix.mulVec,dotProduct,Matrix.trace,Matrix.mul_apply,Fin.sum_univ_succ] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- On the space of coefficients hidden from the currents these first moments have the symmetry and
-trace relation of a massless stress tensor. The time-space entry computed from the time derivative
-equals −i times the trace of the spatial derivative. -/
 theorem balance (facts : EightCurrent.Facts) (M : Eight) (h : silent M) :
     (temporal M).trace = energy M ∧ (stress M).trace = energy M ∧
     (∀ i j, stress M i j = stress M j i) ∧
@@ -158,8 +144,6 @@ private theorem kill (D : Three) (p : ∀ i, momentum (K D) i = 0)
   change D i j = 0
   linear_combination x/2
 
-/-- Restore the unprojected matrix from the full current and one event's
-first moments. The difference is tested against the wave solutions. -/
 theorem complete (facts : EightCurrent.Facts) (M N : Eight) :
     silent (M - N) ∧ momentum M = momentum N ∧ stress M = stress N ↔ M = N := by
   constructor
@@ -180,8 +164,6 @@ theorem complete (facts : EightCurrent.Facts) (M N : Eight) :
   · rintro rfl
     simp [silent]
 
-/-- The failure of energy to factor through the current already occurs
-between two Hermitian projections of the same trace. -/
 theorem distinct (facts : EightCurrent.Facts) :
     ∃ A B : Eight, Aᴴ = A ∧ A*A = A ∧ A.trace = 2 ∧ Bᴴ = B ∧ B*B = B ∧ B.trace = 2 ∧
       silent (A - B) ∧ energy A = -5 ∧ energy B = -3 := by

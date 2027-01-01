@@ -4,12 +4,6 @@ public import Reflection.Lattice
 
 @[expose] public section
 
-/-!
-# Universal comparison, on arbitrary additive targets
-Invariance for the two chosen reflections alone permits transverse charges.
-Adding invariance for the 72 perpendicular roots gives an exact iff, including
-the zero grading, with one freely chosen element killed by three.
--/
 namespace Return.Grading
 open Physics.TwoClocks SignedWords
 set_option maxHeartbeats 2100000
@@ -95,9 +89,6 @@ theorem single (g : D →+ A) (a : g F = 0) (b : g L = 0)
   simp only [y,map_sub,map_add,map_zsmul,a,b,smul_zero,add_zero,sub_zero] at s
   exact sub_eq_zero.mp s
 
-/-- An additive map g from the lattice to any additive commutative group is invariant under the
-reflections in F, in L and in every root perpendicular to both exactly when there is a unique c with
-3 • c = 0 and g x = K x • c for all x. The element c may be zero. -/
 theorem universal (g : D →+ A) : compared g ↔
     ∃! c : A, (3:ℤ) • c = 0 ∧ ∀ x : D, g x = (K x.val) • c := by
   unfold compared

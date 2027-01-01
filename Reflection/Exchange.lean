@@ -5,13 +5,6 @@ public import Physics.Cascade.SignedAction
 
 @[expose] public section
 
-/-!
-# The comparison from ordered pair creation and annihilation
-The table `edges` is built without a root reflection or the Cartan cocycle. The sign `negative` of a
-moving pair is the parity of the ordered crossing count plus the basis signs of
-`Physics.OccupationSigns`. The reverse edge has the opposite sign, so applying the signed operation
-twice gives minus one on each moving pair.
--/
 namespace SignedWords.Exchange
 open Physics.TwoClocks
 set_option maxHeartbeats 4000000
@@ -20,7 +13,6 @@ set_option maxRecDepth 4500
 abbrev Label := Fin 8 × Fin 8 × Bool
 abbrev Edge := Weight × Weight × Bool
 
-/-- False is empty, true is full. -/
 def endpoint (b : Bool) : Weight := fun _ => if b then 1 else -1
 
 def operation (t : Label) : Weight := fun i =>
@@ -48,12 +40,10 @@ def edges : List Edge :=
 theorem sizes : moving.length = 18 ∧ fixed.length = 45 ∧ edges.length = 81 := by
   decide +kernel
 
-/-- Each of the 81 basis elements occurs once as input and once as output. -/
 theorem coverage : (∀ x ∈ wordList, ∃ p ∈ edges, p.2.1 = x) ∧
     (edges.map Prod.fst).Nodup ∧ (edges.map (fun t => t.2.1)).Nodup := by
   decide +kernel
 
-/-- This table inverts the reflection in the root of the empty state, including its signs. -/
 theorem matches_turn : ∀ p ∈ edges,
     p.1 ∈ wordList ∧ p.2.1 ∈ wordList ∧ mirror (root 7) p.2.1 = p.1 ∧
       change (root 7) p.2.1 = p.2.2 := by
@@ -103,8 +93,6 @@ theorem all_equivalent (T : Cochain) :
   · intro h
     exact ⟨fun r hr => h r (op_even _ hr).1,h _ (includes 7 (by decide))⟩
 
-/-- Coefficients are otherwise arbitrary. Neither the existence of this
-operation nor a coordinate count asserts that a free T must respect it. -/
 theorem classification (T : Cochain) :
     ((∀ r ∈ operators, compatible T r) ∧ respects T) ↔ ∃! s : ℂ, agrees T s :=
   (all_equivalent T).trans (all_rigidity T)

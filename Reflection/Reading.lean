@@ -6,18 +6,12 @@ public import Physics.Cascade.EightCurrent
 
 @[expose] public section
 
-/-! # The opening record on the two-level spectrum
 
-Apply the reflection `theta`, the eight values of `frequency`, the probe `power`
-and `BinaryComparison.profile` to the uniform ensemble of eight-bit occupations.
-The variance is taken over this ensemble. -/
 
 namespace Return
 noncomputable section
 open FieldTheory.Foundation Compatibility Physics.EightCurrent
 
-/-- The integral relation `Mirrors x y` holds exactly when the score reflection `theta` sends half
-of x to half of y. -/
 theorem actual_mirror {d : ℕ} (x y : Fin (d+3) → ℤ) :
     Mirrors x y ↔ (fun i => (y i : ℝ)/2) = theta (m := d) (fun i => (x i : ℝ)/2) := by
   have pos : (0:ℝ) < (d:ℝ) + 3 := by positivity
@@ -62,8 +56,6 @@ theorem power_actual : power (d:=5) (-frequency) = 42 := by
   rw [actual_frequency,power_levels]
   norm_num
 
-/-- The energy of one occupation w, the sum of the levels x i over the positions i where w i is
-true. -/
 def energy (x : Fin 8 → ℝ) (w : Fin 8 → Bool) : ℝ :=
   ∑ i, if w i then x i else 0
 
@@ -108,7 +100,6 @@ theorem thermal_number : variance (-frequency) = 21/2 := by
   have h := (variance_eq _).trans power_actual
   linarith
 
-/-- Scalar probability on the moving subspace in the transfer formula. -/
 def chance (g t : ℝ) := Real.sin (g*t/2)^2
 
 theorem acceleration (g : ℝ) :

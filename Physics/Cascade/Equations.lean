@@ -6,7 +6,6 @@ public import Physics.Scalar.HeatFlow
 
 @[expose] public section
 
-/-! ## From the displacement bracket to the curvature response -/
 namespace Physics.Axes
 noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.CoefficientExtraction
@@ -168,7 +167,6 @@ theorem free : Free := by
 
 open FieldTheory.Cartan.FourDimensions
 
-/-- No curvature parameter occurs in the response class. -/
 structure Bare (B : RawBiv) (V : RawVec) : Prop where
   bivector_natural : ∀ a b, NaturalAlt (B a b)
   vector_natural : ∀ a, NaturalAlt (V a)
@@ -183,7 +181,6 @@ structure Bare (B : RawBiv) (V : RawVec) : Prop where
 attribute [local instance] LieRing.ofAssociativeRing
 open FieldTheory.Scalar.ReflectedFixedPoints FieldTheory.Scalar.ReflectedLieAction Single
 
-/-- Any nonzero plane normal to a unit spacelike vector, in any scalar representation. -/
 structure Probe where
   k : Ix
   n : Vec
@@ -225,8 +222,6 @@ def coordinate : Probe :=
 
 def displacement := reading coordinate
 
-/-- One displacement commutator and one nondegenerate axis suffice.
-The curvature variable ranges over all real numbers. -/
 def Matched (H : ℝ) (B : RawBiv) (V : RawVec) : Prop :=
   Bare B V ∧ ∃ (p : Probe) (s : ℝ) (hs : 0 < s) (c : ℝ) (i : Idx) (x : Fin 3 → Idx),
     reading p H s hs (-c) ∧ epsilon (x 0) (x 1) i (x 2) ≠ 0 ∧ response V c i x = 0
@@ -259,7 +254,6 @@ theorem matched (H : ℝ) (B : RawBiv) (V : RawVec) :
 end
 end Physics.Axes
 
-/-! ## The six steps of the cascade -/
 
 namespace Physics
 noncomputable section
@@ -272,11 +266,6 @@ abbrev Source := ∀ n : ℕ, (Fin n → Bool) → Prop
 abbrev Pairs := ∀ d : ℕ, M d × M d
 abbrev Chosen := ℕ × (Mat × Mat)
 
-/-- The six steps. At one consistent inference, `words` gives every finite pattern of yes/no
-answers. At each width from three, `scores` gives one pairing and one reflection. Then `index` gives
-the dimension as an excess over two and the pair at that index. `fields` gives the local solutions
-of Einstein’s vacuum equations and `operators` the scalar field correlations. Finally `planes` gives
-the coefficient fixing the curvature scale and the ordered planes. -/
 inductive Node where
   | words | scores | index | fields | operators | planes
   deriving DecidableEq
@@ -291,7 +280,6 @@ def Value : Node → Type
 
 abbrev Trial := (i : Node) → Value i
 
-/-- The steps on which each step of the cascade directly depends. -/
 def prev (j : Node) : Node → Prop
   | .words => False
   | .scores => j = .words
@@ -322,14 +310,11 @@ def scoring (A : Words) (P : Pairs) : Prop :=
 
 open Single.Dimension (Comparison)
 
-/-- V is the complete vacuum set of some admissible response. V may be empty, and responses with
-equal vacuum sets give the same V. -/
 def realized (C : Comparison) (V : Set C.Field) : Prop :=
   ∃ r, C.admissible r ∧ V = {f | C.vacuum r f}
 
 end
 
-/-! ## Unique continuation in the native dimension -/
 namespace RealContinuation
 noncomputable section
 open Single Single.Dimension Physics FieldTheory.Cartan
@@ -467,8 +452,6 @@ open Single.Dimension
 
 open FieldTheory.Cartan.HigherTorsionDetection FieldTheory.Cartan.HigherDeSitter
 
-/-- Change the connection by an alternating constant while keeping the frame and domain
-fixed. Regularity survives but the two connections cannot both be Levi-Civita. -/
 private theorem fourInformative (H : ℝ) {V} (hV : realized (fourDimensional H) V) :
     V.Nonempty ∧ Vᶜ.Nonempty := by
   obtain ⟨v,hv⟩ : V.Nonempty := by
@@ -504,7 +487,6 @@ private theorem threeSmall (V : Set atThree.Field) : V.Subsingleton := by
   cases h
   rfl
 
-/-- Uniqueness depends on the empty or the universal set only in dimension three. -/
 theorem robust (H : ℝ) (d : ℕ) (Q : Set (formulation H d).Field → Prop)
     (keep : ∀ V, V.Nonempty → Vᶜ.Nonempty → Q V) :
     (∃! V, realized (formulation H d) V ∧ Q V) ↔ d = 2 ∨ (d = 1 ∧ ¬(Q ∅ ↔ Q Set.univ)) := by
@@ -555,7 +537,6 @@ theorem robust (H : ℝ) (d : ℕ) (Q : Set (formulation H d).Field → Prop)
   simpa [e] using (existsUnique_congr (fun V => and_iff_left_of_imp
     (fun hv => (both V hv).elim (keep V)))).trans (uniqueVacuum H d)
 
-/-- Count vacuum sets that distinguish a solution from a nonsolution. -/
 theorem uniqueInformative (H : ℝ) (d : ℕ) :
     (∃! V, realized (formulation H d) V ∧ V.Nonempty ∧ Vᶜ.Nonempty) ↔ d = 2 := by
   rw [robust H d (fun V => V.Nonempty ∧ Vᶜ.Nonempty) (fun _ => And.intro)]
@@ -576,13 +557,6 @@ theorem samePatch (H K : ℝ) :
 end
 end RealContinuation
 
-/-! ## A curved Ricci-flat patch
-For x = p 1 and y = p 2 the frame is
-  E₀ = ∂₀ + 2x ∂₂,     E₁ = ∂₁ + y (∂₀ − ∂₃),
-  E₂ = ∂₂ − x (∂₀ − ∂₃), E₃ = ∂₃ + 2x ∂₂.
-The Ricci tensor vanishes everywhere and the curvature tensor is everywhere nonzero.
-`curvedWitness` uses this patch at H = 0, and `dimensionCriterion` uses `curvedWitness`.
--/
 namespace RealContinuation.Wave
 noncomputable section
 open Single FieldTheory.Cartan FieldTheory.Cartan.FieldVacuum FieldTheory.Cartan.Contractions FieldTheory.Projections
@@ -754,7 +728,6 @@ theorem dimensionCriterion (H : ℝ) (d : ℕ) : Pass (formulation H d) ↔ d + 
 end
 end RealContinuation
 
-/-! ## The common factor in the Cauchy equation -/
 namespace SignedSpin
 noncomputable section
 open Dynamics.SolutionLaw Single
@@ -828,7 +801,6 @@ def atScale (H : ℝ) : Equilibrium.Law :=
 
 def determinedLaw : AllScales := (atScale, fun _ => resolved)
 
-/-- The curve stays fixed while the scale varies. -/
 def nearby (H : ℝ) (u : Curve) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ K : ℝ, K ≠ H ∧ |K-H| < ε ∧ normal K u
 
@@ -874,8 +846,6 @@ theorem bracket_iff (H : ℝ) (C : Cov) (hc : C ∈ Observables.massiveCovarianc
 
 end
 
-/-- The previous step gives P at every width from three. This step holds exactly at an index with a
-unique complete vacuum set, together with the pair P has at that index. -/
 def choose (h : ℝ) (P : Pairs) (z : Chosen) : Prop :=
   (∃! V, realized (formulation h z.1) V) ∧ HEq z.2 (P z.1)
 
@@ -890,7 +860,6 @@ def patches (h : ℝ) (d : ℕ) (E : Set Patch) : Prop :=
 def operators (p : Mat × Mat) (A : Set Cov) : Prop :=
   ∀ C, C ∈ A ↔ ScalarTest p C
 
-/-- The coefficient and planes in q fit every scalar field correlation in A. -/
 def brackets (h : ℝ) (p : Mat × Mat) (A : Set Cov) (q : ℝ × Planes) : Prop :=
   ∀ C ∈ A, measuredBracket h C q.1 ∧ readPlanes p C q.2
 
@@ -936,8 +905,6 @@ def sample (v : Patch) (x : FieldVacuum.Point) (C : Cov) (k : ℝ) (q : ℝ × P
   measuredBracket k C q.1 ∧
   ∀ i j, ∃ X Y : Alg 5, lift C i X ∧ lift C j Y ∧ realizes C (q.2 i j) ⁅X,Y⁆
 
-/-- The coefficient and planes in q fit every sample, and there is a sample.
-The real parameter is an unknown local to the sample. -/
 def samples (E : Set Patch) (A : Set Cov) (q : ℝ × Planes) : Prop :=
   (∃ v ∈ E, v.U.Nonempty) ∧ A.Nonempty ∧
   ∀ v ∈ E, ∀ x ∈ v.U, ∀ C ∈ A, ∃ k : ℝ, sample v x C k q
@@ -955,8 +922,6 @@ def test (s : Source) (h : ℝ) : Node → Trial → Prop
 def solved (s : Source) (x : ℝ → Trial) : Prop :=
   ∀ h i, test s h i (x h)
 
-/- The values of the six steps. The theorems below prove that each step has its value and no other
-once the steps before it have theirs. -/
 open FieldTheory.Foundation (thetaMatrix)
 
 def cube : Words := fun _ => Finset.univ
@@ -987,8 +952,6 @@ private theorem scoring_iff (P : Pairs) : scoring cube P ↔ P = pair :=
   ⟨fun q => funext fun d => (each_pair d _).mp (q d),
    fun q d => (each_pair d _).mpr (congrFun q d)⟩
 
-/-- The index step holds for z = (2, P 2) and for no other z. It determines the index and the pair
-that P has at that index. -/
 private theorem index_iff (h : ℝ) (P : Pairs) (z : Chosen) :
     choose h P z ↔ z = (2, P 2) := by
   obtain ⟨d, p⟩ := z
@@ -1042,8 +1005,6 @@ private theorem brackets_iff (h : ℝ) (q : ℝ × Planes) :
 namespace Meeting
 open FieldTheory.Cartan
 
-/-- At scale h take any point of a local solution in z and any scalar field correlation in z. One
-sample holds with parameter k exactly when k² = h² and `brackets` holds on the whole scalar family. -/
 def Exact (z : AllScales) : Prop :=
   ∀ h, ∀ v ∈ (z.1 h).patches, ∀ x ∈ v.U, ∀ C ∈ (z.1 h).scalars, ∀ k q,
     sample v x C k q ↔ k^2 = h^2 ∧ brackets h (z.1 h).pair (z.1 h).scalars q
@@ -1116,8 +1077,6 @@ theorem prefix_iff (h : ℝ) {J : Set Node} (cl : Prefix J) (x : Trial) :
       exact (local_iff h i x fun j e => ih j (ordered e) (cl hi e)).mp (ok i hi)
   · exact fun ok i hi => (local_iff h i x fun j e => ok j (cl hi e)).mpr (ok i hi)
 
-/-- Let J contain every step on which its own steps or i depend. When the steps in J hold, step i
-holds for `values h i` and for no other value. No step outside J is used. -/
 theorem next_value (h : ℝ) {J : Set Node} (cl : Prefix J) {x : Trial}
     (ok : Passes allWords h J x) {i : Node} (ready : ∀ j, prev j i → j ∈ J) (v : Value i) :
     test allWords h i (Function.update x i v) ↔ v = values h i := by
@@ -1152,7 +1111,6 @@ theorem obstruction (h : ℝ) (x : Trial) (ne : x ≠ values h) :
     intro j hj
     exact ⟨lt j hj, (local_iff h j x fun a p => lt a (Nat.lt_trans (ordered p) hj)).mpr (lt j hj)⟩
 
-/-! ## Exact coverage of configurations -/
 
 open Single.Dimension
 
@@ -1209,8 +1167,6 @@ theorem has_row (H : ℝ) : ∃ n p C g r a, raw H n p C g r a := by
   exact ⟨5,ground,C,⟨-(H^2),standard,v⟩,Equilibrium.answer,resolved,
     (projected ..).mpr ⟨⟨rfl,rfl,hc,rfl,rfl,hv,rfl⟩,rfl⟩⟩
 
-/-- The determined law, and no other, has exactly the rows of `raw`. One row per scale
-gives the single entries, all rows both solution families. -/
 theorem raw_answer (z : AllScales) : z ∈ models raw ↔ z = determinedLaw := by
   constructor
   · rintro ⟨live, precise⟩
@@ -1233,11 +1189,7 @@ theorem raw_answer (z : AllScales) : z ∈ models raw ↔ z = determinedLaw := b
   rintro rfl
   exact ⟨has_row, projected⟩
 
-/-! ## Recovering the field theory from the planes -/
 
-/-- The law y at one scale is built from the six entries x. The generator
-is read from the signed planes, and the state is the cold limit of the
-equilibrium family for that motion. -/
 def builds (x : Trial) (y : Equilibrium.Law × Profile) : Prop :=
   let r := y.1.report
   y.1 = ⟨(x .index).1 + 3, (x .index).2, x .operators, (x .planes).1,

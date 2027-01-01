@@ -4,8 +4,6 @@ public import Derivations.ObserverMetric
 
 @[expose] public section
 
-/-! Vary the observer at a fixed metric and differentiate the timelike measurement. Rapidity is
-independent of both time arguments of the field. -/
 namespace Physics.ObserverData
 noncomputable section
 open ObserverMetric TraceResponse MatterDuality
@@ -18,8 +16,6 @@ set_option maxHeartbeats 1800000
 def contract (T : Tensor) (v : Point) := ∑ i, ∑ j, v i * v j * T i j
 def read (T : Tensor) (n : Space) (s : ℝ) := contract T (observer n s)
 
-/-- Express the fixed tensor in coordinates using E, then evaluate
-it on the time axis of the transformed frame. -/
 theorem observer_change (T : Tensor) (E : Frame) (p : Point)
     (n : Space) (hn : n ⬝ᵥ n = 1) (s : ℝ) :
     metric E = metric (reframe E n hn s) ∧
@@ -76,8 +72,6 @@ theorem derivatives (T : Tensor) (n : Space) :
     slope T n = oddPart T n ∧ bend T n = 2*evenPart T n := by
   simp [slope,bend,(first T n 0).deriv,(second T n 0).deriv]
 
-/-- The single combination measured by a null ray. No symmetry
-assumption on the tensor is needed. -/
 theorem light (T : Tensor) (n : Space) :
     slope T n + bend T n/2 = flux T n := by
   rw [(derivatives T n).1,(derivatives T n).2]

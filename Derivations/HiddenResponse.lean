@@ -7,9 +7,6 @@ import all Derivations.TraceResponse
 
 @[expose] public section
 
-/-! The field automorphisms determine a two-time product. A thermal
-measurement and the first moments give a real tensor. The comparison
-characterizes, at each point, the curvature arrays with that response. -/
 open private Physics.TraceResponse.shift Physics.TraceResponse.sym from Derivations.TraceResponse
 
 namespace Physics.HiddenResponse
@@ -38,8 +35,6 @@ theorem transport (r : Entailment.run S y) (h s t : ℝ) (M : Eight) :
   congr 1
   ring
 
-/-- Before any point evaluation, the field products fix the full
-two-time matrix in both directions. -/
 theorem unique (r : Entailment.run S y) (h : ℝ) (M : Eight) (F : ℝ → ℝ → Eight) :
     (∀ s t, product y.2 h s t M = quadratic (F s t)) ↔ F 0 0 = M ∧ ∀ s t i j,
       HasDerivAt (fun u => F u t i j) ((-(frequency i : ℂ) * Complex.I) * F s t i j) s ∧
@@ -51,8 +46,6 @@ theorem unique (r : Entailment.run S y) (h : ℝ) (M : Eight) (F : ℝ → ℝ �
 def predicted (z : AllScales) (h t : ℝ) (b : Temp) (M : Eight) (T : Tensor) : Tensor :=
   fun i j => T i j - ThermalTrace.reading z h t b M * lorentzMetric i j
 
-/-- Construct a curvature representative for all nine directions.
-The only free geometric label is the comparison scale. -/
 def representative (k : ℝ) (T : Tensor) : Curvature :=
   lift (fun i j => T i j - (-(T 0 0/3 + k^2))*lorentzMetric i j)
 
@@ -83,9 +76,6 @@ theorem section_of (k : ℝ) {M : Eight} {T : Tensor} (t : Physics.Stress.Reads 
   rw [response,reverseTrace,c,Physics.TraceResponse.shift,q.2]
   ring
 
-/-- The normalized thermal measurement supplies precisely the metric coefficient for the original
-timelike comparison. No other coefficient occurs with the same two
-measurements. -/
 theorem classify (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
     {M : Eight} {T : Tensor} (m : Physics.Stress.Reads M T) :
     tr (predicted y.2 h t b M T) = -4 * ThermalTrace.reading y.2 h t b M ∧
@@ -109,9 +99,6 @@ theorem classify (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
   unfold predicted
   rw [u,← w,TraceReading.complete k a v,f,g]
 
-/-- For each Hermitian coefficient hidden from the currents, the first moments determine a unique
-stress tensor. The thermal measurement gives its response trace. The recovered block and timelike
-Ricci component characterize all algebraic curvatures with that response. -/
 theorem fromRun (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
     (M : Eight) (herm : Mᴴ = M) (silentM : silent M) :
     ∃! T : Tensor, Physics.Stress.Reads M T ∧
@@ -121,8 +108,6 @@ theorem fromRun (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
   obtain ⟨T,m,u⟩ := Physics.Stress.real_slice determination.{u,v}.eightCurrent M herm silentM
   exact ⟨T,⟨m,classify r h t k b m⟩,fun X a => u X a.1⟩
 
-/-- One ordered thermal correlation measures a single matrix entry. The division uses the
-single-mode occupation fixed by detailed balance. -/
 def probe (z : AllScales) (h : ℝ) (b : Temp) (X : FieldAlgebra) : Eight := fun i j =>
   (z.2 h).family b ((X * allModes j - allModes j * X) * star (allModes i)) /
     (ThermalTrace.occupation (-frequency i) b.val : ℂ)

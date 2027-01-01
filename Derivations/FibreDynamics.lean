@@ -6,9 +6,6 @@ public import Derivations.FrameTrace
 
 @[expose] public section
 
-/-! Follow the same coefficient through the field automorphisms,
-the equilibrium family, the spinor derivatives and the timelike
-displacement. Only the final comparison takes a curvature as input. -/
 
 namespace Physics.FibreDynamics
 noncomputable section
@@ -24,8 +21,6 @@ private theorem base (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- The spatial block retains exactly the trace that cancels in the Lorentz contraction. Its real
-part is also a thermal measurement. -/
 theorem jet (r : Entailment.run S y) (h t : ℝ) (b : Temp) (M : Eight) (m : silent M)
     (s : ℝ) (x : FrameBoost.S) :
     let G := SecondTrace.spatial M s x
@@ -40,8 +35,6 @@ theorem jet (r : Entailment.run S y) (h t : ℝ) (b : Temp) (M : Eight) (m : sil
   simp [Complex.mul_re]
   ring
 
-/-- The response comparison ranges over every algebraic curvature and
-includes the existence of an algebraic representative. -/
 def Comparison (z : AllScales) (h t k : ℝ) (b : Temp) (C : Single.Cov) (M : Eight) :=
   ∃! a : ℝ, measuredBracket k C a ∧
     ∃! T : Tensor, Physics.Stress.Reads M T ∧

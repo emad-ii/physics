@@ -4,19 +4,8 @@ public import Derivations.HorizonModes
 
 @[expose] public section
 
-/-! # The two return times and the entropy slope
 
-The spinor evolution gives one clock. Among automorphism families
-preserving the CAR lowering lines, the KMS state determines a second
-clock. The normalization uses the full field algebra, including odd
-operators. The entropy calculation compares a finite measurement
-with the vacuum work term in the differential of the spherical mass.
 
-The horizon calculation uses the free-fall inverse temperature 2πr
-in proper time. In flow time at the symmetric slice this is 2π at
-every radius (`Horizons.onFlow`), so the second return time is 2.
-The quarter-area formulas for the ratio of return times and the
-entropy slope use the radius in the proper-time temperature. -/
 
 namespace Physics.HorizonFlow
 noncomputable section
@@ -31,20 +20,15 @@ set_option synthInstance.maxHeartbeats 150000
 
 def scaled (α : Flow) (b : ℝ) : Flow := fun s => α (b*s)
 
-/-- This relation only receives the state and the automorphisms. It
-does not receive geometric data, a time scale, or a list of frequencies. -/
 def UnitClock (φ : St) (σ : Flow) : Prop :=
   KMS σ 1 φ ∧ ∀ i : Mode, ∃ ν : ℝ, Eigen σ (lower i) ν
 
-/-- A return is tested on the entire field algebra. -/
 def FirstReturn (α : Flow) (P : ℝ) : Prop :=
   0 < P ∧ α P = α 0 ∧ ∀ s : ℝ, 0 < s → α s = α 0 → P ≤ s
 
 variable {α σ : Flow} {φ : St} {b : ℝ}
 
 open Complex.HadamardThreeLines in
-/-- The rescaling works on both boundaries and in the whole complex strip,
-for every pair of elements of the completed algebra. -/
 theorem unit_kms (hb : 0 < b) (h : KMS α b φ) : KMS (scaled α b) 1 φ := by
   refine ⟨h.1,fun x y => ?_⟩
   obtain ⟨f,hf⟩ := h.2 x y
@@ -75,8 +59,6 @@ theorem unit_kms (hb : 0 < b) (h : KMS α b φ) : KMS (scaled α b) 1 φ := by
     rw [Function.comp_apply,edge_scale,mul_one,hf.top]
     rfl
 
-/-- The CAR mixed relation rules out a zero reverse transition, even
-without postulating faithfulness of the state. -/
 private theorem clock_frequency (hb : 0 < b) (h : KMS α b φ) (w : KMS σ 1 φ)
     {i : Mode} {u v : ℝ} (hu : Eigen α (lower i) u) (hv : Eigen σ (lower i) v) :
     v = b*u := by
@@ -122,8 +104,6 @@ theorem scaled_return {P : ℝ} (hb : 0 < b) (h : FirstReturn α P) :
 theorem first_unique {P Q : ℝ} (h : FirstReturn α P) (h' : FirstReturn α Q) : P = Q :=
   le_antisymm (h.2.2 Q h'.1 h'.2.1) (h'.2.2 P h.1 h.2.1)
 
-/-- At every time the unit-KMS velocity on every finite local observable
-is given by the same commutator measured in the time of the flow, rescaled. -/
 theorem local_generator {z : AllScales} (c : Consequences z) (h : ℝ)
     (b : Temp) {s : Finset Mode} {x : A} (hx : x ∈ observables s) (t : ℝ) :
     let σ := scaled (z.2 h).flow b.val
@@ -150,14 +130,10 @@ private theorem actual_return (run : Entailment.run S y) (h : ℝ) :
     FirstReturn (y.2.2 h).flow (4*π) :=
   ⟨by positivity,by simpa using (facts run).period h 0,(facts run).least h⟩
 
-/-- For each solution the state at inverse temperature b determines a
-unique `UnitClock`. It is the original flow with time multiplied by b. -/
 theorem clock_from_state (run : Entailment.run S y) (h : ℝ) (b : Temp) :
     UnitClock ((y.2.2 h).family b) σ ↔ σ = scaled (y.2.2 h).flow b.val :=
   unique_clock b.property (((facts run).states h b _).mpr rfl) (lower_eigen run h)
 
-/-- The state determines the second period. The radius inserted in its
-temperature can be read back from that period alone. -/
 theorem returns (run : Entailment.run S y) {r : ℝ} (hr : 0 < r) :
     let p := y.2.2 r⁻¹
     let b := Horizons.beta r hr
@@ -179,8 +155,6 @@ theorem returns (run : Entailment.run S y) {r : ℝ} (hr : 0 < r) :
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-/-- Use only the positive-radius thermal family. The hot table on
-the other half-line is a total extension for taking derivatives. -/
 def reading (z : AllScales) (e : ι ↪ Mode) (r : ℝ) :=
   if hr : 0 < r then table ((z.2 r⁻¹).family (Horizons.beta r hr)) e
   else table (state 0) e
@@ -246,15 +220,12 @@ theorem slope {z : AllScales} (c : Consequences z) (e : ι ↪ Mode)
 
 open FieldTheory.Projections
 
-/-- Spherical mass as a function of radius and cosmological constant Λ. -/
 def massAt (r Λ : ℝ) := r * (1 - Λ/3 * r^2)/2
 
 theorem mass_eq (r H : ℝ) : massAt r (vacuumLambda H) = horizonMass H r := by
   unfold massAt vacuumLambda horizonMass
   ring
 
-/-- The fixed-radius Λ contribution to dM along the massless branch.
-This is a partial term of the differential. The total dM vanishes. -/
 def vacuumWork (r : ℝ) :=
   deriv (massAt r) (vacuumLambda r⁻¹) * deriv (fun s : ℝ => vacuumLambda s⁻¹) r
 
@@ -275,9 +246,6 @@ theorem vacuum_work {r : ℝ} (hr : 0 < r) :
   constructor <;> field_simp
   ring
 
-/-- The integral uses the microscopic entropy slope and the geometric
-work coefficient separately. The starting radius can be arbitrary, including
-the zero-radius endpoint as a limit. -/
 theorem integrated {z : AllScales} (c : Consequences z) (e : ι ↪ Mode)
     {l r : ℝ} (hl : 0 ≤ l) (hr : l ≤ r) :
     (∫ s in l..r, entropySlope z e s * vacuumWork s) = area r/4 - area l/4 := by
@@ -296,8 +264,6 @@ theorem integrated {z : AllScales} (c : Consequences z) (e : ι ↪ Mode)
         ring
       · exact (continuous_const.mul continuous_id).intervalIntegrable _ _
 
-/-- The periods and the microscopic slope are two properties of the same thermal state at the
-inserted inverse temperature 2πr. Eliminating the radius identifies the work integral with P/Q². -/
 theorem fromRun (run : Entailment.run S y) (e : ι ↪ Mode) {r : ℝ} (hr : 0 < r) :
     let p := y.2.2 r⁻¹
     let b := Horizons.beta r hr
@@ -318,18 +284,12 @@ theorem fromRun (run : Entailment.run S y) (e : ι ↪ Mode) {r : ℝ} (hr : 0 <
     unfold area
     constructor <;> field_simp <;> ring
 
-/-! ## Construction from measured joint projections
 
-For each finite set form the operator with eigenvalues minus the logarithms
-of its measured probabilities. The conjugations constructed on overlapping
-sets agree on the common local observables. This determines the clock again,
-with no spectral-line or KMS condition imposed on the automorphisms. -/
 
 open scoped Classical
 
 def labels (s : Finset Mode) : ↥s ↪ Mode := ⟨Subtype.val,Subtype.val_injective⟩
 
-/-- Diagonal calculus directly on the joint CAR projections. -/
 def diagonal (s : Finset Mode) (f : (↥s → Bool) → ℂ) : A :=
   ∑ n, f n • block (labels s) n
 
@@ -376,7 +336,6 @@ private theorem block_local (s : Finset Mode) (n : ↥s → Bool) :
   simpa only [star_mul,local_star,(block_proj _ _).isSelfAdjoint.star_eq,
     star_smul,Complex.star_def,Complex.conj_ofReal] using congrArg star (local_block s n)
 
-/-- The additive normalizing term cancels under conjugation. -/
 theorem surprise_eq {z : AllScales} (c : Consequences z) (h : ℝ) (b : Temp)
     (s : Finset Mode) :
     surprise ((z.2 h).family b) s = (b.val:ℂ) • localH s +
@@ -458,8 +417,6 @@ private theorem on_eigen {z : AllScales} (c : Consequences z) (h : ℝ) (b : Tem
   congr 4
   ring
 
-/-- The joint event probabilities and their projectors give
-a unitary that implements the local evolution at time b·t. -/
 theorem implementation (run : Entailment.run S y) (h : ℝ) (b : Temp)
     {s : Finset Mode} {x : A} (hx : x ∈ observables s) (t : ℝ) :
     let U := unitary ((y.2.2 h).family b) s t
@@ -482,8 +439,6 @@ def FromTables (φ : St) (σ : Flow) : Prop :=
   ∀ (s : Finset Mode) (x : A), x ∈ observables s → ∀ t,
     unitary φ s t * x * star (unitary φ s t) = σ t x
 
-/-- Local conjugations are compatible and specify one automorphism of
-the whole completed algebra at each time. -/
 theorem unique_extension (run : Entailment.run S y) (h : ℝ) (b : Temp) :
     FromTables ((y.2.2 h).family b) σ ↔ σ = scaled (y.2.2 h).flow b.val := by
   constructor
@@ -531,9 +486,6 @@ private theorem unit_dist (φ : St) (s : Finset Mode) (t : ℝ) (x y : A) :
   rw [dist_eq_norm,dist_eq_norm,← sub_mul,← mul_sub,CStarRing.norm_mul_mem_unitary _ m',
     CStarRing.norm_mem_unitary_mul _ m]
 
-/-- Convergence for every fixed observable, uniform on the entire time
-axis. The directed set consists of *all* finite subsets ordered by inclusion.
-Neither an exhaustion nor a choice of rate of growth is needed. -/
 theorem uniform_limit (run : Entailment.run S y) (h : ℝ) (b : Temp) (x : A) :
     let p := y.2.2 h
     TendstoUniformly (fun s t => unitary (p.family b) s t * x * star (unitary (p.family b) s t))
@@ -550,7 +502,6 @@ theorem uniform_limit (run : Entailment.run S y) (h : ℝ) (b : Temp) (x : A) :
   rw [(StarAlgEquiv.isometry _).dist_eq,← eq,unit_dist,dist_comm w x]
   linarith
 
-/-! ## What is lost on passing to bilinear coherences? -/
 
 def coherence (i j : Mode) := star (lower i) * lower j
 
@@ -623,10 +574,6 @@ private theorem scaled_pair {P : ℝ} (hb : 0 < b) (h : FirstPairReturn α P) :
       exact k
     exact (div_le_iff₀ hb).mpr ((h.2.2 _ (mul_pos hb hs) p).trans_eq (mul_comm _ _))
 
-/-- For r > 0 the finite tables of the state at inverse temperature 2πr determine one family σ of
-automorphisms, which is KMS at inverse temperature 1. On the full field algebra the first returns P
-of the flow and Q of σ satisfy P/Q² = area/4. On the bilinear coherences both first returns are
-halved, so the same quotient is area/2 while P/Q is unchanged. -/
 theorem projection (run : Entailment.run S y) {r : ℝ} (hr : 0 < r) :
     let p := y.2.2 r⁻¹
     let b := Horizons.beta r hr

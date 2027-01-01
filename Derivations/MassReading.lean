@@ -5,11 +5,6 @@ public import Derivations.Horizons
 
 @[expose] public section
 
-/-! Three quantities called mass. In the doubled Dirac equation the coupling m joins the two chiral
-components, and all solutions return to their starts at one common positive time, up to one common
-factor, exactly when m = 0. For the vacuum scalar at H ≠ 0 the squared gap times H² is one sixth of
-the scalar curvature. For a static round vacuum the mass M multiplies the part of the curvature that
-the Ricci tensor omits. -/
 namespace Physics.MassReading
 noncomputable section
 open Dirac Gravity Horizons Foundation.Root Single Equilibrium.Heat Equilibrium.Round
@@ -17,8 +12,6 @@ open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.Concrete
 open FieldTheory.Vacuum.Evolution FieldTheory.Cartan FieldTheory.Cartan.Contractions
 open FieldTheory.Cartan.FieldVacuum (curvature)
 
-/-- When only the first chiral component x is present at time zero, the second one has the time
-derivative −i m x there. -/
 theorem rate {m : ℝ} {u : ℝ → Spinor × Spinor} (h : Solves m u) (x : Spinor) (i : u 0 = (x,0)) :
     HasDerivAt (fun t => (u t).2) ((-Complex.I * (m:ℂ)) • x) 0 := by
   refine ((ContinuousLinearMap.snd ℝ Spinor Spinor).hasFDerivAt.comp_hasDerivAt (0:ℝ)
@@ -32,7 +25,6 @@ private def freq (m : ℝ) (n : ℕ) : ℝ := Real.sqrt ((n+3/2)^2+m^2)
 private theorem freq_sq (m : ℝ) (n : ℕ) : freq m n ^ 2 = (n+3/2)^2+m^2 :=
   Real.sq_sqrt (by positivity)
 
-/-- For m ≠ 0 the frequency steps increase strictly below one, and T/2π times a step is whole. -/
 private theorem rigid {m T : ℝ} {c : ℂ} (hT : 0 < T) (h : ∀ n, phase (freq m n) T = c) : m = 0 := by
   by_contra nz
   have int (n : ℕ) : ∃ k : ℤ, (k:ℝ) * (2*Real.pi) = T * (freq m (n+1) - freq m n) := by
@@ -61,7 +53,6 @@ private theorem rigid {m T : ℝ} {c : ℂ} (hT : 0 < T) (h : ∀ n, phase (freq
   refine mono.not_bddAbove_range_of_isSuccArchimedean ⟨⌈T⌉,Set.forall_mem_range.mpr fun n => ?_⟩
   exact_mod_cast (by nlinarith [hk n,step n,Real.two_le_pi] : (k n:ℝ) ≤ T).trans (Int.le_ceil T)
 
-/-- Each component of the massless motion returns at 4π. Every frequency is half an odd number. -/
 private theorem back {s : ℝ} (hs : s = 1 ∨ s = -1) {w : ℝ → Spinor}
     (h : ∀ t, HasDerivAt w ((-Complex.I*s) • dirac (w t)) t) : w (4*Real.pi) = w 0 := by
   have orth (k : Mode) : inner ℂ (coreMode k) (w (4*Real.pi) - w 0) = 0 := by
@@ -88,8 +79,6 @@ private theorem back {s : ℝ} (hs : s = 1 ∨ s = -1) {w : ℝ → Spinor}
     rintro _ ⟨k,rfl⟩; exact (inner_eq_zero_symm (𝕜 := ℂ) (E := Spinor)).mp (orth k))
   exact sub_eq_zero.mp (inner_self_eq_zero.mp (LinearMap.congr_fun z _))
 
-/-- There are one positive time T and one complex number c with u T = c u 0 for every solution u of
-the doubled equation exactly when m = 0. Here m ranges over real constants in the conformal time t. -/
 theorem returns (m : ℝ) :
     (∃ T > 0, ∃ c : ℂ, ∀ u, Solves m u → u T = c • u 0) ↔ m = 0 := by
   constructor
@@ -127,9 +116,6 @@ theorem returns (m : ℝ) :
 universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
 
-/-- Take a scalar correlation in the table at H ≠ 0 and read its inverse amplitude p.1 and its
-squared gap p.2. Its diagonal entries are four times the products of adjacent fermion weights
-exactly when p.1 is one and p.2 H² is one sixth of the scalar curvature of a geometry v at H. -/
 theorem vacuum_gap (r : Entailment.run S y) {H : ℝ} (hH : H ≠ 0) {C : Cov}
     (hc : C ∈ (y.2.1 H).scalars) {p : Cal × Cal} (read : readsPair C p)
     {v : Patch} (hv : v ∈ (y.2.1 H).patches) {x : FieldVacuum.Point} (hx : x ∈ v.U) :
@@ -147,12 +133,8 @@ theorem vacuum_gap (r : Entailment.run S y) {H : ℝ} (hH : H ≠ 0) {C : Cov}
     rw [(determination.{0,0}.direct.answer _).mp hz] at hc
     exact e ▸ ⟨fun t => (parameters hc).1.unique t read,fun t => t ▸ read⟩
 
-/-- A curvature with zero Ricci tensor. Its sectional curvature is 2 on the planes 01 and 23 and −1
-on the four mixed planes. -/
 def tide : Curvature := radial 2 (-1) (-1) 2
 
-/-- The static round curvature `tidal` is the constant curvature H² plus M/r³ times `tide`. The
-curvature `tide` is nonzero and has zero Ricci tensor. -/
 theorem split (H r M : ℝ) :
     tidal H r M = constantCurvature (H^2) + (M/r^3) • tide ∧
     (∀ i j, curvatureRicci tide i j = 0) ∧ tide ≠ 0 := by
@@ -165,10 +147,6 @@ theorem split (H r M : ℝ) :
   · have e := congrFun (congrFun (congrFun (congrFun h 2) 3) 2) 3
     norm_num [tide,radial,lorentzMetric,FieldTheory.Cartan.lorentzSign] at e
 
-/-- Take a local vacuum of the law at H and an event p r for each r in an open interval of positive
-radii. Assume that the curvature at p r has the form `staticShape` of a static round metric with
-functions f > 0 and δ of r. Then exactly one number M satisfies the three formulas at every r. The
-first gives the whole curvature, the second reads M from the plane 23, and the third gives f. -/
 theorem static {z : AllScales} (geo : GeometryFacts z) {H : ℝ}
     {v : Patch} (hv : v ∈ (z.1 H).patches)
     {I : Set ℝ} (op : IsOpen I) (conn : IsPreconnected I) (ne : I.Nonempty)
@@ -199,8 +177,6 @@ theorem static {z : AllScales} (geo : GeometryFacts z) {H : ℝ}
   obtain ⟨r,hr⟩ := ne
   exact (hN r hr).2.1.trans (form r hr).symm
 
-/-- On the positive energy branch, with P the squared momentum, the rest energy
-is attained precisely at P = 0. This includes m = 0. -/
 theorem rest_energy {m c P : ℝ} (hm : 0 ≤ m) (hc : 0 < c) (hp : 0 ≤ P) :
     Limits.Slow.energy m c P = m*c^2 ↔ P = 0 := by
   unfold Limits.Slow.energy
@@ -213,8 +189,6 @@ theorem rest_energy {m c P : ℝ} (hm : 0 ≤ m) (hc : 0 < c) (hp : 0 ≤ P) :
   · rintro rfl
     rw [zero_add,Real.sqrt_sq (mul_nonneg hm hc.le)]
 
-/-- In the spectrum of the unit three-sphere every mode has strictly more than the
-rest energy, since its absolute frequency is at least 3/2. -/
 theorem mode_energy {z : AllScales} (hz : Consequences z) (k : Mode)
     {m c : ℝ} (hm : 0 ≤ m) (hc : 0 < c) :
     m*c^2 < Limits.Slow.energy m c (omega k ^ 2) := by

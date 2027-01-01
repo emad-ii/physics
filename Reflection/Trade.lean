@@ -4,19 +4,12 @@ public import Reflection.FamilyBridge
 
 @[expose] public section
 
-/-!
-# An invariant of six triples
-The two products use exactly the same vertices in each argument.
-Every separable rescaling multiplies them by the same factor.
--/
 namespace SignedWords.Packets
 open Physics.TwoClocks Physics.Family
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 4000
 set_option synthInstance.maxSize 2048
 
-/-- Every table with the entry norms of `incidence` that is unchanged under cyclic permutation of
-its three arguments satisfies `Physics.Family.Comparison` with three moving and five fixed slots. -/
 theorem comparison_of_norm (T : V → V → V → ℂ)
     (m : ∀ i j k, ‖T i j k‖ = ‖incidence i j k‖)
     (c : ∀ i j k, T i j k = T j k i) : Comparison 3 5 T := by
@@ -93,13 +86,10 @@ theorem balanced {T U : Tensor} (h : diagonal T U) :
   simp only [t]
   ring
 
-/-- Even separate complex factors for every label of each of the three
-arguments cannot account for the discrepancy. No nonzero assumption needed. -/
 theorem obstruction : ¬ diagonal incidence signed ∧ ¬ diagonal signed incidence := by
   obtain ⟨a,b,c,d⟩ := products
   constructor <;> intro h <;> have e := balanced h <;> norm_num [a,b,c,d] at e
 
-/-- Both tables satisfy the family comparison and skew condition. -/
 theorem two_witnesses :
     Comparison 3 5 incidence ∧ Comparison 3 5 signed ∧
     (∀ i j k, incidence i j k = -incidence j i k) ∧
@@ -108,8 +98,6 @@ theorem two_witnesses :
     ¬ diagonal incidence signed :=
   ⟨Physics.Family.witness,comparison,Physics.Family.skew,skew_signed,same_size,obstruction.1⟩
 
-/-- In the fixed coordinates, no extension to roots invariant under the signed reflections can have
-exactly `incidence` as its coefficient table. -/
 theorem incidence_fails (T : Cochain)
     (e : ∀ i j k, T (wordOf i) (wordOf j) (wordOf k) = incidence i j k) :
     ¬ preserves T := by

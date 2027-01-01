@@ -4,9 +4,6 @@ public import Reflection.Consequences
 
 @[expose] public section
 
-/-! This file proves the identities for the root inner product and the cocycle that
-Reflection/Stable.lean and Reflection/Neutral.lean use to pass from eight generators to all neutral
-roots. The finite checks here cover at most two roots at a time. -/
 namespace SignedWords
 open Physics.TwoClocks Physics.Rotation
 set_option maxHeartbeats 3300000
@@ -39,8 +36,6 @@ theorem four : ∀ z ∈ shell, 4 • coord z = Physics.Rotation.raw z := by
   funext i
   simpa using e z hz i
 
-/-- For roots x and y in the shell, `sign x y + sign y x` is their inner product, the sum of x j * y
-j divided by four. -/
 theorem polar {x y : Weight} (hx : x ∈ shell) (hy : y ∈ shell) :
     4 * (sign x y + sign y x) = ∑ j, x j * y j := by
   have raw_id : cocycle (Physics.Rotation.raw x) (Physics.Rotation.raw y) + cocycle (Physics.Rotation.raw y) (Physics.Rotation.raw x) = 4*(∑ j, x j * y j) := by

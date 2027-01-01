@@ -4,7 +4,6 @@ public import Physics.Cascade.Response
 
 @[expose] public section
 
-/-! ## Maxwell equations and the five-mode current -/
 
 namespace Physics.Maxwell
 noncomputable section
@@ -13,14 +12,11 @@ open ConcreteWeyl WeylBridge
 open Complex (I)
 set_option maxHeartbeats 1200000
 
-/-- Entries d i j are ordinary frame derivatives of the j-th component in direction i. -/
 def div {R : Type} [Ring R] (d : Fin 3 → Fin 3 → R) := d 0 0 + d 1 1 + d 2 2
 
 def curl {R : Type} [Ring R] (z : Fin 3 → R) (d : Fin 3 → Fin 3 → R) (i : Fin 3) :=
   d (i+1) (i+2) - d (i+2) (i+1) - 2*z i
 
-/-- The Dirac operator on spin endomorphisms over the unit three-sphere, with the connection acting
-by the commutator. A and dA are the value and the three frame derivatives at a point. -/
 def Dend (A : Mat) (dA : Fin 3 → Mat) : Mat :=
   ∑ i, let L := leftLift 1 0 (s i)
        clifford i * (dA i + (L * A - A * L))
@@ -149,7 +145,6 @@ private theorem balance : Balance := by
     show (1:Fin 3)+2=0 from rfl,show (2:Fin 3)+1=0 from rfl,show (2:Fin 3)+2=1 from rfl]
   ring
 
-/-- A source-free null field on the whole cylinder, read in the round frame. -/
 def wave (t : ℝ) : V := Evolution.phase (-2) t • ![1,I,0]
 
 def NullWave : Prop := ∀ t : ℝ,
@@ -205,7 +200,6 @@ theorem facts : Facts := ⟨radiates,balance,decompose,complex_eq,real_eq,field_
 end
 end Physics.Maxwell
 
-/-! ## Local charge balance on the five Weyl modes -/
 namespace Physics.MaxCurrent
 noncomputable section
 open Gauge Matrix Response

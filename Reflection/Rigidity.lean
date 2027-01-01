@@ -4,12 +4,6 @@ public import Reflection.FiniteChecks
 
 @[expose] public section
 
-/-!
-# Rigidity of a signed trilinear form
-We work on all ordered triples, allowing unrelated coefficients at the outset.
-The finite checks concern only roots, signs, and a decreasing tree. No linear
-equation for the unknown form is supplied as a certificate.
--/
 namespace SignedWords
 set_option maxHeartbeats 1300000
 set_option maxRecDepth 4000
@@ -68,8 +62,6 @@ private theorem square {T : Table} (h : Invariant T)
   unfold parity at q
   rwa [six_signs,sx,sy,sz] at q
 
-/-- No support restriction is imposed on T. The squares of the eight
-signed turns force the third key from the first two. -/
 theorem support {T : Table} (h : Invariant T)
     {x y z : ℕ} (a : x ∈ keys) (b : y ∈ keys) (c : z ∈ keys) (ne : T x y z ≠ 0) :
     x ^^^ y = z := by

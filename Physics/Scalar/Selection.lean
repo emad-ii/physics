@@ -7,8 +7,6 @@ public import Physics.Scalar.Smooth
 @[expose] public section
 
 section
-/-! A polynomial in the smooth round precision closes to the diagonal with
-the same polynomial symbol. Partial sums approximate both coordinates. -/
 namespace FieldTheory.Scalar.PolynomialGraph
 
 open MeasureTheory Filter FieldTheory.Vacuum.PolynomialSymmetry FieldTheory.Vacuum.PolynomialDensity
@@ -130,10 +128,6 @@ end FieldTheory.Scalar.PolynomialGraph
 end
 
 section
-/-! A polynomial with real coefficients in the round operator has the same closed graph whether it
-acts on smooth functions or on the measured polynomial core. The inverse formula `smooth_inverse`
-assumes that the symbol does not vanish on the spectrum and that its reciprocal is uniformly bounded
-there. -/
 namespace FieldTheory.Scalar.SmoothPolynomialGraph
 
 open MeasureTheory Filter FieldTheory.Vacuum.PolynomialSymmetry FieldTheory.Vacuum.PolynomialDensity
@@ -195,9 +189,6 @@ theorem smooth_graph_sandwich {n : ℕ} (c : Fin n → ℝ)
   · rw [← closure_polynomialCoreGraph]
     exact closure_mono coreS
 
-/-- Successive powers match the polynomial core because the measured
-graph is functional. No explicit ambient representative of later powers
-is needed. -/
 theorem polynomial_iter (p : Pol ℂ d) (j : ℕ) :
     iterLp (ambientPoly p) (ambientPoly_smooth p) j = ((roundL^j) (core p)).val := by
   induction j with
@@ -255,8 +246,6 @@ end FieldTheory.Scalar.SmoothPolynomialGraph
 end
 
 section
-/-! The reflected massive family, read directly on the closed
-smooth polynomial graph. -/
 namespace FieldTheory.Scalar.SmoothSelection
 
 open MeasureTheory Filter
@@ -305,9 +294,6 @@ private theorem degree_iff {n : ℕ} (c : Fin n → ℝ) (hd : 2 ≤ d)
     rw [hP,Polynomial.natDegree_C_mul_of_isUnit (isUnit_iff_ne_zero.mpr ha.ne'),
       Polynomial.natDegree_X_add_C]
 
-/-- The inverse of the closed smooth graph has a nonnegative, nonzero
-reflected form exactly in the massive affine case. In that case
-the inverse operator equals the normalized massive resolvent. -/
 theorem smooth_closed_selection {n : ℕ} (c : Fin n → ℝ) (hd : 2 ≤ d) (a : Fin d)
     (hpos : ∀ k : ℕ, 0 < symbol c (lambda d k)) :
     ∃ C : H →L[ℂ] H,
@@ -374,8 +360,6 @@ theorem exactCascade
 open FieldTheory.Scalar.ReflectedCasimir FieldTheory.Scalar.ReflectedAdjoint
   FieldTheory.Scalar.ReflectedLieAction FieldTheory.Scalar.NorthDensity FieldTheory.Scalar.RoundParity
   FieldTheory.RealForm in
-/-- The very chart exhibiting the signed real form also preserves its bracket.
-The axis labels and the scalar parameter are the same on both sides. -/
 theorem sameMarkedBracket (a : Fin 5) (s : ℝ) (hs : 0 < s) (Z : Alg 5) :
     (∀ f g : Test a, B s hs (action Z.val f) g = -B s hs f (action Z.val g)) ↔
     ∃! A : Matrix (Fin 5) (Fin 5) ℝ,
@@ -407,21 +391,16 @@ open scoped lp Topology
 variable {d : ℕ}
 local notation "F[" d "]" => Lp ℂ 2 (roundMeasure (E := EuclideanSpace ℝ (Fin d)))
 
-/-- Scalar field correlations obtained by closing a positive smooth polynomial precision, with a
-nonnegative and nonzero reflected form. -/
 def acceptedCovariances (a : Fin d) : Set (F[d] →L[ℂ] F[d]) :=
   { C | accepts a C ∧
         ∃ (n : ℕ) (c : Fin n → ℝ),
           (∀ k : ℕ, 0 < symbol c (lambda d k)) ∧
           ∀ f u, (u, f) ∈ closure (smoothGraph c) ↔ u = C f }
 
-/-- The entire family over masses and amplitudes, parametrized by inverse amplitude b. -/
 def massiveCovariances (d : ℕ) : Set (F[d] →L[ℂ] F[d]) :=
   { C | ∃ (b s : ℝ) (_hb : 0 < b) (hs : 0 < s),
         ∀ f, C f = ((b⁻¹ : ℝ) : ℂ) • massiveResolvent s hs f }
 
-/-- The closed graphs with a nonnegative and nonzero reflected form give exactly the positive
-massive scalar field correlations. Every positive parameter pair occurs. -/
 theorem scalarCovarianceFibre (a : Fin d) (hd : 2 ≤ d) :
     acceptedCovariances a = massiveCovariances d := by
   ext C
@@ -472,9 +451,6 @@ theorem mirror (x : Vec) : U (T x) = rawFlip 0 (U x) := funext (intertwine x)
 def ScalarTest (p : Mat × Mat) (C : Cov) : Prop :=
   (∀ x : Vec, U (p.2 *ᵥ x) = rawFlip 0 (U x)) ∧ C ∈ Observables.acceptedCovariances 0
 
-/- The scalar field correlation is the inverse of `b (h² L + m2) = b h² (L + m2 / h²)` for some
-positive `b` and `m2`, where `L` is the round operator on the unit sphere. The measure is that of
-the unit sphere. -/
 def family (h : Cal) (C : Cov) : Prop :=
   ∃ b m2 : ℝ, 0 < b ∧ ∃ hm : 0 < m2, ∀ f,
     C f = (((b*h.val^2)⁻¹ : ℝ) : ℂ) •

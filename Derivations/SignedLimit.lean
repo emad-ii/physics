@@ -6,8 +6,6 @@ import all Derivations.Dirac
 
 @[expose] public section
 
-/-! A product limit of the even and odd parts of one free phase. The finite measurement uses the two
-opposite charge columns of the evolved signed map. -/
 open private Physics.Dirac.eigen Physics.Dirac.split from Derivations.Dirac
 namespace Physics.SignedLimit
 noncomputable section
@@ -66,7 +64,6 @@ theorem eigen_limit {K : V →ₗ[ℂ] V} {w : V} {e : ℝ} (eig : K w = (e:ℂ)
   simp only [a]
   exact (weight_limit e t).smul tendsto_const_nhds
 
-/-- Both energy signs for arbitrary data on any eigenspace of the square. -/
 theorem limit {K : V →ₗ[ℂ] V} {w : V} {e : ℝ} (ne : e ≠ 0)
     (sq : K (K w) = (e:ℂ)^2 • w) (t : ℝ) :
     Tendsto (fun n : ℕ => (transfer K (phase 1 (t/n)))^[n] w) atTop
@@ -93,8 +90,6 @@ abbrev In := Pairing.Input × Fin 2
 abbrev Out := Pairing.Output × Fin 2
 abbrev Space := (In → ℂ) × (Out → ℂ)
 
-/-- Orient the second column by its opposite charge, then take the odd part of the two
-doublet measurements. -/
 def oriented (A : V) (w : Gauge.Pair) (p : ℂ) : DoubletMap.Map :=
   (2:ℂ)⁻¹ • ((insert A (p • w) - insert A (star p • w)) *
     ((1:F) ⊗ₖ Matrix.diagonal ![(1:ℂ),-1]))

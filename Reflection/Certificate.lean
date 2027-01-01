@@ -4,12 +4,6 @@ public import Physics.Cascade.Roots
 
 @[expose] public section
 
-/-! # A finite certificate for the signed turns
-All integer tables below are data for subsequent Lean kernel checks.
-The 8-bit key stores the parities of the inner products with the listed roots.
-The paths store a 3-bit direction and 6-bit height per supported ordered pair.
-The tables are not hypotheses.
--/
 
 namespace SignedWords
 open Physics.TwoClocks

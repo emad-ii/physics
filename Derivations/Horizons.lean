@@ -4,14 +4,7 @@ public import Derivations.Gravity
 
 @[expose] public section
 
-/-! # Which horizon data survive contraction?
 
-Use the radial curvature space, the continued free-fall kernel and the finite
-occupation tables of one and the same solution. Mass is in the trace-free tidal
-part. The quarter-area differential is an identity in geometric mass units.
-A separate bound shows that this primitive cannot be the occupation entropy of
-one fixed finite set of the measured modes at all radii at once, whatever
-state is chosen at each radius. -/
 
 namespace Physics.Horizons
 noncomputable section
@@ -21,9 +14,6 @@ open Foundation.Root Single
 open scoped Real
 set_option maxHeartbeats 900000
 
-/-- The sectional curvatures of the static spherical family are H² + 2M/r³ on the 01 and 23 planes
-and H² − M/r³ on the 0A and 1A planes, A = 2,3. The radius r and the mass label M are independent of
-the cosmological scale H. -/
 def tidal (H r M : ℝ) : Curvature :=
   radial (H^2+2*M/r^3) (H^2-M/r^3) (H^2-M/r^3) (H^2+2*M/r^3)
 
@@ -36,7 +26,6 @@ theorem recover {r : ℝ} (hr : 0 < r) (H M : ℝ) :
     Limits.Spherical.angular,Limits.Spherical.f]
   constructor <;> field_simp <;> ring
 
-/-- Pointwise classification of the entire radial Ricci fibre, including zero mass. -/
 theorem fibre {r : ℝ} (hr : 0 < r) (H a b c d : ℝ) :
     Vacuum H (radial a b c d) ↔ ∃! M, radial a b c d = tidal H r M := by
   rw [radial_iff]
@@ -66,8 +55,6 @@ theorem contraction {r : ℝ} (hr : 0 < r) (H M N : ℝ) :
   · rintro rfl
     rfl
 
-/-- At a horizon even the area and geometric mass can be read directly
-from the curvature, with no radius supplied to either decoder. -/
 theorem horizon_reading {r : ℝ} (hr : 0 < r) (H : ℝ) :
     let R := tidal H r (horizonMass H r)
     4*π / R 2 3 2 3 = area r ∧
@@ -79,8 +66,6 @@ theorem horizon_reading {r : ℝ} (hr : 0 < r) (H : ℝ) :
   rw [h, Real.sqrt_inv,Real.sqrt_sq hr.le,inv_inv]
   exact ⟨by simp [area],(recover hr H _).1⟩
 
-/-- Calibration at the positive de Sitter scale. The same constant works
-at every scale. This only characterizes *linear* slope normalizations. -/
 theorem calibration {H : ℝ} (h : 0 < H) (c : ℝ) :
     FreeFall.Temperature H (-c * deriv (Limits.Spherical.f H 0) H⁻¹) ↔ c = 1/(4*π) := by
   have hr : 0 < H⁻¹ := by positivity
@@ -90,8 +75,6 @@ theorem calibration {H : ℝ} (h : 0 < H) (c : ℝ) :
   field_simp
   constructor <;> intro e <;> linarith
 
-/-- Geometric mass is exactly a two-variable state function. The coefficient
-of dΛ is the work term and survives at a degenerate horizon. -/
 theorem differential {r H : ℝ → ℝ} {t u v : ℝ} (hr : HasDerivAt r u t)
     (hH : HasDerivAt H v t) (pos : 0 < r t) :
     HasDerivAt (fun s => horizonMass (H s) (r s))
@@ -112,8 +95,6 @@ theorem differential {r H : ℝ → ℝ} {t u v : ℝ} (hr : HasDerivAt r u t)
   field_simp
   ring
 
-/-- The geometric Smarr identity determines the primitive itself, without
-an arbitrary integration constant, away from the double root. -/
 theorem smarr {r : ℝ} (hr : 0 < r) (H s : ℝ) :
     horizonMass H r = 2*signedTemperature H r*s +
       FieldTheory.Projections.vacuumLambda H * r^3/3 ↔
@@ -126,8 +107,6 @@ theorem smarr {r : ℝ} (hr : 0 < r) (H s : ℝ) :
   rw [e,add_left_inj,mul_eq_mul_left_iff,or_comm]
   simp [signedTemperature,div_eq_zero_iff,Real.pi_ne_zero,hr.ne',eq_comm (a := s)]
 
-/-- Compare arbitrary scales of the *same* profile. The β-weighted sum of
-the two directed divergences is exactly the drop in entropy times Δβ. -/
 theorem entropy_gap {z : AllScales} (c : Consequences z) (h k : ℝ)
     {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode) (b d : Temp) :
     let p := table ((z.2 h).family b) e
@@ -164,9 +143,6 @@ theorem entropy_strict {z : AllScales} (c : Consequences z) (h k : ℝ)
   rw [← entropy_gap c h k e b d] at pos
   exact sub_pos.mp (pos_of_mul_pos_right pos (sub_pos.mpr bd).le)
 
-/-- At a massless de Sitter horizon the inverse temperature is fixed by
-the continued kernel. This is the same radius as in the spherical formula.
-It is measured in the proper time of the fall. -/
 def beta (r : ℝ) (hr : 0 < r) : Temp := ⟨2*π*r, by change 0 < 2*π*r; positivity⟩
 
 theorem clock {r : ℝ} (hr : 0 < r) (b : Temp) :
@@ -175,9 +151,6 @@ theorem clock {r : ℝ} (hr : 0 < r) (b : Temp) :
   change b.val⁻¹ = r⁻¹ / (2*π) ↔ b.val = 2*π*r
   rw [show r⁻¹ / (2*π) = (2*π*r)⁻¹ by field_simp,inv_inj]
 
-/-- The thermal family of the solution uses the angle of the flow as its time. At the time-symmetric
-slice one unit of angle lasts r, so the inverse temperature 2πr of the fall converts at this instant
-to the same 2π at every radius. -/
 def turn : Temp := ⟨2*π, by change 0 < 2*π; positivity⟩
 
 theorem onFlow {r : ℝ} (hr : 0 < r) : ∃ m : (0:ℝ) ∈ FrameBoost.Transport.strip,
@@ -187,7 +160,6 @@ theorem onFlow {r : ℝ} (hr : 0 < r) : ∃ m : (0:ℝ) ∈ FrameBoost.Transport
   rw [Real.cos_zero]
   field_simp
 
-/-- A finite table has bounded entropy, whatever the state. -/
 theorem entropy_le {κ : Type} [Fintype κ] [Nonempty κ] {p : κ → ℝ} (h : Prob p) :
     entropy p ≤ Real.log (Fintype.card κ) := by
   have n : (0:ℝ) < Fintype.card κ := by exact_mod_cast Fintype.card_pos
@@ -220,10 +192,6 @@ private theorem unbounded {κ : Type} [Fintype κ] [Nonempty κ] (p : ℝ → κ
   have l := mul_lt_mul_of_pos_left big hk
   linarith [le_abs_self (B-c)]
 
-/-- Quarter-area grows without bound, and a fixed finite set of modes does not.
-Any normalized state may be chosen at each radius, including the Weyl vacuum.
-No positive multiple of the area plus a constant is the entropy of its joint
-occupation table at every radius. `HorizonModes` lets the set of modes grow. -/
 theorem no_area {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode)
     (φ : ℝ → FieldTheory.Vacuum.State FieldTheory.Vacuum.WeylOccupation.FieldAlgebra)
     (n : ∀ r, φ r 1 = 1)
@@ -238,10 +206,6 @@ theorem family_no_area {z : AllScales} (q : Consequences z)
   unbounded _ (fun r _ => (q.finiteTables r⁻¹ (b r) e).positive.prob) hk c
 
 universe u v
-/-- The tangent metric loses the scale. The coefficient and the free-fall
-temperature from the scalar vacuum kernel recover it. Converting the temperature
-to flow time at the symmetric slice gives the same value at every radius.
-The corresponding thermal tables have equal entropy while the area grows. -/
 theorem comparison {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (run : Entailment.run S y)
     {r R : ℝ} (hr : 0 < r) (lt : r < R)

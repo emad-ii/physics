@@ -6,11 +6,6 @@ public import Reflection.Reading
 
 @[expose] public section
 
-/-!
-# The same unsigned operation
-The ordered quadratic exchange acts on labels by the score reflection. For the coefficients its sign
-is essential, as `sign_needed` shows.
--/
 namespace Return
 open SignedWords SignedWords.Exchange Physics.TwoClocks
 open FieldTheory.Foundation Compatibility
@@ -20,7 +15,6 @@ set_option maxRecDepth 4000
 
 def observe (x : Weight) : Fin 8 → ℝ := fun i => (x i : ℝ)/2
 
-/-- Extension to matrices agrees on each real diagonal. -/
 theorem diagonal_theta {d : ℕ} (x : Fin (d+3) → ℝ) :
     Operators.reflect (Matrix.diagonal (fun i => (x i : ℂ))) =
     Matrix.diagonal (fun i => (theta (m:=d) x i : ℂ)) := by
@@ -46,8 +40,6 @@ theorem exactly_theta (x : Weight) (a : Physics.TwoClocks.Lattice x) :
   rw [eq,Int.mul_ediv_cancel_left _ (by decide)]
   omega
 
-/-- All 81 unsigned images in the exchange table are the
-opening reflection, including both directions and all fixed coordinates. -/
 theorem same_operation (t : Edge) (ht : t ∈ edges) :
     observe t.2.1 = theta (m:=5) (observe t.1) ∧
     observe t.1 = theta (m:=5) (observe t.2.1) := by
@@ -58,9 +50,6 @@ theorem same_operation (t : Edge) (ht : t ∈ edges) :
     r,e]
   exact ⟨rfl,rfl⟩
 
-/-- T is unchanged on the list of 81 weights when the reflection in `root 7` acts on all three
-arguments without a sign. By `sign_needed`, a table with this property that also satisfies
-`preserves` vanishes on the list of 81 weights. -/
 def unsigned (T : Cochain) : Prop :=
   ∀ x ∈ wordList, ∀ y ∈ wordList, ∀ z ∈ wordList,
     T (mirror (root 7) x) (mirror (root 7) y) (mirror (root 7) z) = T x y z

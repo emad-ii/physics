@@ -5,11 +5,6 @@ public import Physics.Thermal.Boundary
 
 @[expose] public section
 
-/-! Fix the field evolution, its vacuum and each occupation projection. A reconstruction
-rule is a predicate on states. If the predicate is preserved by every symmetry of those data
-and has one answer, its answer is fixed by each mode reflection. This determines the state from
-its finite tables. A closed collection allowing mixtures may have many members. It has a unique
-invariant member when the members are normalized and share their tables. -/
 namespace Physics.OccupationSymmetry
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -21,16 +16,11 @@ set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
 open OccupationRecords
 
-/-- Every occupation projection belongs to the centralizer of the functional. -/
 def Centers (φ : St) : Prop := ∀ i X, φ (number i * X) = φ (X * number i)
 
-/-- Each bit admits two positive branches with definite opposite readings. Their sum
-recovers the expectation of every observable, including observables outside the record. -/
 def CanRecord (φ : St) : Prop := ∀ i, ∃ u v : St,
     (∀ X, φ X = u X + v X) ∧ u (number i) = 0 ∧ v (1-number i) = 0
 
-/-- When two bits agree with certainty, the first commutes inside expectations with every
-observable commuting with the second. -/
 theorem copied (ψ : St) (i j : Mode) (X : A) (hc : Commute (number j) X)
     (hm : ψ ((number i - number j)^2) = 0) :
     ψ (number i * X) = ψ (X * number i) := by
@@ -44,7 +34,6 @@ theorem copied (ψ : St) (i j : Mode) (X : A) (hc : Commute (number j) X)
   rw [mul_sub,map_sub] at r
   exact (sub_eq_zero.mp l).trans (sub_eq_zero.mp r).symm
 
-/-- Resolving each bit without changing the unconditioned functional is equivalent to centrality. -/
 theorem record_iff (φ : St) : CanRecord φ ↔ Centers φ := by
   constructor
   · intro h i X
@@ -104,7 +93,6 @@ private theorem equalMass (a : I → A) (hex : Exchange a) (φ χ : State A)
 end
 variable {ι : Type} [Fintype ι] [DecidableEq ι] (e : ι ↪ Mode)
 
-/-- The original field operators indexed by an arbitrary finite selection. -/
 def modes (e : ι ↪ Mode) := fun i => algebraMode (e i)
 omit [Fintype ι] in
 private theorem exchangeE : FermionExchange (modes e) := by
@@ -130,8 +118,6 @@ private theorem killed (φ : St) (n : ι → Bool) (j : ι) :
       ite_eq_left h,sub_self,zero_mul,map_zero]
   · rw [ite_eq_right h,← number,t,ite_eq_right h,zero_mul,map_zero]
 
-/-- Equal tables give equal expectations after conditioning on each pattern, with its
-probability still included. This applies to arbitrary states and handles zero weights. -/
 theorem sameCorners (φ χ : St) (ht : table φ e = table χ e) (n : ι → Bool)
     (ls : List (Bool × ι)) :
     corner φ (block e n) (word (modes e) ls) = corner χ (block e n) (word (modes e) ls) := by
@@ -174,18 +160,13 @@ private theorem sumCorners {φ : St} (c : Centers φ) (X : A) :
   simp_rw [h]
   rw [← map_sum,← Finset.mul_sum,exhaustive,mul_one]
 
-/-- Two central functionals with the same table agree on every product of operators
-on those modes. -/
 theorem finiteUnique {φ χ : St} (a : Centers φ) (b : Centers χ) (p : table φ e = table χ e)
     (l : List (Bool × ι)) : φ (word (modes e) l) = χ (word (modes e) l) := by
   rw [← sumCorners e a,← sumCorners e b]
   exact Finset.sum_congr rfl (fun n _ => sameCorners e φ χ p n l)
 
-/-- The inclusion of a finite set of actual modes. -/
 def incl (s : Finset Mode) : ↥s ↪ Mode := ⟨Subtype.val,Subtype.val_injective⟩
 
-/-- Arbitrary finite tables determine the whole functional under occupation centrality.
-No positivity of individual event weights is required beyond positivity of the functional. -/
 theorem completeUnique {φ χ : St} (a : Centers φ) (b : Centers χ)
     (p : ∀ s : Finset Mode, table φ (incl s) = table χ (incl s)) : φ = χ := by
   classical
@@ -215,11 +196,9 @@ theorem completeUnique {φ χ : St} (a : Centers φ) (b : Centers χ)
   | add _ _ _ _ h k => rw [map_add,map_add,h,k]
   | smul _ _ _ h => rw [map_smul,map_smul,h]
 
-/-- The complete Gibbs occupation table on each finite set, including the empty one. -/
 def GivenTables (b : ℝ) (φ : St) : Prop := ∀ s : Finset Mode,
     table φ (incl s) = Equilibrium.ThermalTable.gibbs b (levels (incl s))
 
-/-- Reconstruction from all Gibbs tables and positive definite-outcome branches. -/
 theorem thermal (b : ℝ) (φ : St) : CanRecord φ ∧ GivenTables b φ ↔ φ = state b := by
   have c : Centers (state b) := fun i X => ((spec b).2 i).central X
   have t : GivenTables b (state b) := fun s => table_eq (incl s) b
@@ -231,19 +210,15 @@ theorem thermal (b : ℝ) (φ : St) : CanRecord φ ∧ GivenTables b φ ↔ φ =
 
 open FieldTheory.Vacuum.FieldEvolution
 
-/-- Complex-linear star automorphisms of the completed field algebra. -/
 abbrev Sym := A ≃⋆ₐ[ℂ] A
 
-/-- The input includes the individual occupation projections as distinguished elements. -/
 def Keeps (g : Sym) : Prop :=
   (∀ j, g (number j) = number j) ∧
   (∀ t X, fieldEvolution t (g X) = g (fieldEvolution t X)) ∧
   (∀ X, completedWeylState (g X) = completedWeylState X)
 
-/-- Pull a state back along a symmetry. -/
 def act (g : Sym) (φ : St) := Universal.pullback g.toStarAlgHom φ
 
-/-- The rule admits the pullback of every answer under all symmetries of the input. -/
 def Respects (R : St → Prop) : Prop :=
   ∀ g : Sym, Keeps g → ∀ φ, R φ → R (act g φ)
 
@@ -253,7 +228,6 @@ private theorem reflect_star (i : Mode) : star (reflection i) = reflection i := 
 def flipU (i : Mode) : unitary A :=
   ⟨reflection i,by constructor <;> rw [reflect_star,involution]⟩
 
-/-- Conjugation by the mode reflection 1 − 2Nᵢ. -/
 def flip (i : Mode) : Sym := Unitary.conjStarAlgAut ℂ A (flipU i)
 
 theorem flip_apply (i : Mode) (X : A) : flip i X = reflection i * X * reflection i := by
@@ -298,7 +272,6 @@ private theorem flipVacuum (i : Mode) (X : A) :
       (a Y).1, (a Y).2]
   rw [d,←mul_assoc,involution,one_mul]
 
-/-- Each individual phase reversal preserves the stated input. -/
 theorem keeps (i : Mode) : Keeps (flip i) := ⟨flipNumber i,flipTime i,flipVacuum i⟩
 
 private theorem centralOfFixed (φ : St) (fixed : ∀ i, act (flip i) φ = φ) : Centers φ := by
@@ -313,8 +286,6 @@ private theorem rule_centers {R : St → Prop} {φ : St} (r : Respects R) (h : R
     (u : ∀ ψ, R ψ → ψ = φ) : Centers φ :=
   centralOfFixed φ (fun i => u _ (r _ (keeps i) _ h))
 
-/-- Two single-valued rules that respect the data and agree on every table agree on all
-observables. The argument applies to arbitrary common tables. -/
 theorem all_rules {R Q : St → Prop} {φ ψ : St}
     (r : Respects R) (q : Respects Q)
     (u : ∀ χ, R χ ↔ χ = φ) (v : ∀ χ, Q χ ↔ χ = ψ)
@@ -323,8 +294,6 @@ theorem all_rules {R Q : St → Prop} {φ ψ : St}
   completeUnique (rule_centers r ((u φ).mpr rfl) (fun χ => (u χ).mp))
     (rule_centers q ((v ψ).mpr rfl) (fun χ => (v χ).mp)) p
 
-/-- Every symmetry-preserving rule with exactly one answer and the Gibbs tables gives
-the same state. -/
 theorem thermal_rules {R : St → Prop} {b : ℝ} (r : Respects R)
     (p : ∀ φ, R φ → GivenTables b φ) (u : ∃! φ, R φ) :
     ∀ φ, R φ ↔ φ = state b := by
@@ -335,7 +304,6 @@ theorem thermal_rules {R : St → Prop} {b : ℝ} (r : Respects R)
   rw [← e]
   exact ⟨u ψ,fun t => t.symm ▸ h⟩
 
-/-- A different answer with the Gibbs tables has a distinct reflected partner. -/
 theorem dichotomy {R : St → Prop} {b : ℝ} {φ : St}
     (r : Respects R) (h : R φ) (p : GivenTables b φ) :
     φ = state b ∨ ∃ i, R (act (flip i) φ) ∧ act (flip i) φ ≠ φ := by
@@ -349,11 +317,9 @@ open Filter
 
 open scoped Topology
 
-/-- The midpoint of any two answers is also an answer. -/
 def Mixable (R : St → Prop) : Prop := ∀ φ ψ, R φ → R ψ →
   ∃ χ, R χ ∧ ∀ X, χ X + χ X = φ X + ψ X
 
-/-- The set of answers viewed in the topology of pointwise convergence on observables. -/
 def ensemble (R : St → Prop) : Set (A → ℂ) :=
   {f | ∃ φ, R φ ∧ (fun X => φ X) = f}
 
@@ -385,7 +351,6 @@ private theorem localSigns {R : St → Prop} (r : Respects R) (m : Mixable R)
     · rw [n j z,commuteFlips,n j z,←e] at d
       linear_combination (1/2:ℂ) * d
 
-/-- Average over finite sets of signs, then take a pointwise cluster point. -/
 private theorem some_symmetric {R : St → Prop} (r : Respects R) (m : Mixable R)
     (h : ∃ φ, R φ) (cl : IsClosed (ensemble R)) (one : ∀ φ, R φ → φ 1 = 1) :
     ∃ φ, R φ ∧ Centers φ := by
@@ -424,10 +389,8 @@ private theorem all_records (g : Sym) (k : Keeps g) (φ : St) {ι : Type}
   show (φ (g (block e n))).re = _
   rw [block,h]; rfl
 
-/-- The functional is fixed by all symmetries of the marked data. -/
 def Invariant (φ : St) := ∀ g, Keeps g → act g φ = φ
 
-/-- The symmetry condition on a state is exactly occupation centrality. -/
 theorem invariant_iff (φ : St) : Invariant φ ↔ Centers φ := by
   constructor
   · exact fun h => centralOfFixed φ (fun i => h _ (keeps i))
@@ -442,13 +405,10 @@ private theorem invariantThermal (b : ℝ) (φ : St) :
     GivenTables b φ ∧ Invariant φ ↔ φ = state b := by
   rw [invariant_iff, ← record_iff, and_comm,thermal]
 
-/-- At positive inverse temperature, the Gibbs tables and marked symmetry characterize KMS. -/
 theorem invariantKMS (b : ℝ) (hb : 0 < b) (φ : St) :
     GivenTables b φ ∧ Invariant φ ↔ KMS fieldEvolution b φ := by
   rw [invariantThermal,kms_iff hb]
 
-/-- Finite sign averages and compactness give an invariant answer. Common finite
-tables make that invariant answer unique. -/
 theorem uniqueInvariant {R : St → Prop} (r : Respects R) (m : Mixable R)
     (h : ∃ φ, R φ) (cl : IsClosed (ensemble R)) (u : ∀ φ, R φ → φ 1 = 1)
     (same : ∀ φ ψ, R φ → R ψ → ∀ s : Finset Mode, table φ (incl s) = table ψ (incl s)) :

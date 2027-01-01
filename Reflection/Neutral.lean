@@ -28,8 +28,6 @@ theorem change_bit {r x : Weight} (hr : r ∈ neutral) (hx : x ∈ wordList) :
   · simp [e]
   · simp [e]
 
-/-- For a neutral root r and weights with x + y + z = 0, the Cartan sign after the reflection in r
-is the sign before it times the three signs given by `change r x`, `change r y` and `change r z`. -/
 theorem cocycle_phase {r x y z : Weight} (hr : r ∈ neutral) (hx : x ∈ wordList)
     (hy : y ∈ wordList) (hz : z ∈ wordList) (h : x+y+z = 0) :
     bit (sign (mirror r x) (mirror r y)) =
@@ -67,8 +65,6 @@ theorem includes (i : ℕ) (hi : i ∈ directions) : root i ∈ neutral := by
   have w := source_directions.1 i hi
   exact List.mem_filter.mpr ⟨w.2.1,decide_eq_true w.1⟩
 
-/-- All 78 neutral signed turns give the same answer as seven neutral quadratic turns together with
-the reflection in the root of the empty state. -/
 theorem all_turns (T : Cochain) :
     (∀ r ∈ neutral, compatible T r) ↔ preserves T := by
   constructor

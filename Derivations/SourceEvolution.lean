@@ -10,16 +10,11 @@ public import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-/-! Inverse closed FLRW problem. The source is specified independently
-of the unknown geometry. Write b = a'/a, z = 1/a², and L = Λ².
-The equations determine how z varies with q for a moving, active signal. -/
 
 namespace Physics.SourceEvolution
 noncomputable section
 set_option maxHeartbeats 1600000
 
-/-- The two independent equations in the mixed tensor, in variables b,z.
-The kinematic equation for z uses positive spatial curvature. -/
 structure Closed (b z q : ℝ → ℝ) (L A B : ℝ) : Prop where
   pos : ∀ t, 0 < z t
   dz : ∀ t, HasDerivAt z (-2*b t*z t) t
@@ -28,8 +23,6 @@ structure Closed (b z q : ℝ → ℝ) (L A B : ℝ) : Prop where
 
 variable {b z q : ℝ → ℝ} {m L A B : ℝ}
 
-/-- Differentiating the first integral gives a constraint valid even
-at zeros of the intensity for signed coefficients. -/
 theorem constraint (sol : Closed b z q L A B) (pos : ∀ t, 0 < q t)
     (dq : ∀ t, HasDerivAt q (-m*q t*(1-q t)) t) (t : ℝ) :
     4*(A+B*q t)*b t = m*(1-q t)*(A+2*B*q t) := by
@@ -79,8 +72,6 @@ private theorem coefficients (sol : Closed b z q L A B) (pos : ∀ t, 0 < q t)
     (4*B*(-m*q t*(1-q t)) - 4*(A+B*q t)*b t - m*(1-q t)*(A+2*B*q t)) *
       constraint sol pos dq t
 
-/-- The second algebraic branch would have zero sectional curvature
-of the spatial slices at the midpoint. Positivity of z excludes it. -/
 private theorem parameters (sol : Closed b z q L A B) (pos : ∀ t, 0 < q t)
     (dq : ∀ t, HasDerivAt q (-m*q t*(1-q t)) t)
     (rangeQ : ∀ x : ℝ, 0 < x → x < 1 → ∃ t, q t = x)
@@ -120,9 +111,6 @@ private theorem parameters (sol : Closed b z q L A B) (pos : ∀ t, 0 < q t)
   have f := (mul_eq_zero.mp s).resolve_left (pow_ne_zero 2 m2)
   exact ⟨ae,be,by linarith⟩
 
-/-- In normalized positive curvature, the entire scale and expansion
-rate are fixed by an independently given moving source in this span.
-At least one of the two coefficients must be nonzero. -/
 theorem recover (sol : Closed b z q L A B) (pos : ∀ t, 0 < q t)
     (dq : ∀ t, HasDerivAt q (-m*q t*(1-q t)) t)
     (rangeQ : ∀ x : ℝ, 0 < x → x < 1 → ∃ t, q t = x)
@@ -141,8 +129,6 @@ theorem recover (sol : Closed b z q L A B) (pos : ∀ t, 0 < q t)
   rw [h] at e
   exact ⟨h,by linear_combination e⟩
 
-/-- Conversion from the two curvature coefficients of an otherwise
-arbitrary positive, twice differentiable radius. -/
 theorem of_radius {a u w : ℝ → ℝ} (ha : ∀ t, 0 < a t)
     (da : ∀ t, HasDerivAt a (u t) t) (du : ∀ t, HasDerivAt u (w t) t)
     (eq : ∀ t, w t / a t = L - (A*q t + B*q t^2)/2 ∧

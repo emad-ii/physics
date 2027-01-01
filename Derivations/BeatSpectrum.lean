@@ -4,10 +4,6 @@ public import Derivations.RotatedTransport
 
 @[expose] public section
 
-/-! Every scalar heat coefficient at a time `t ≥ 0` is the limit of a ratio of two observed CAR
-contrasts. Both detectors use the same number of measurements and the same step length, and the
-reference with frequency difference 3 removes the constant term in the spin square. The equivalence
-`heat_iff` holds for arbitrary scalar data without a cutoff. -/
 namespace Physics.BeatSpectrum
 noncomputable section
 open FieldTheory.Vacuum.WeylBasis Equilibrium.Heat
@@ -44,8 +40,6 @@ theorem signal_limit (r : Entailment.run S y) (h : ℝ) {t : ℝ} (ht : 0 ≤ t)
 def matchesShell (m : ScalarMode) (i j l : Mode) : Prop :=
   delta i j = 2*(m.1:ℝ)+3 ∧ delta i l = 3
 
-/-- The denominator is eventually strictly positive. The limit is common
-to every pair of detectors with the specified frequency differences. -/
 theorem ratio_limit (r : Entailment.run S y) (h : ℝ) {t : ℝ} (ht : 0 ≤ t)
     {m : ScalarMode} (w : matchesShell m i j l) :
     (∀ᶠ n in atTop, 0 < signal y.2 h t i l n) ∧
@@ -74,10 +68,6 @@ theorem ratio_limit (r : Entailment.run S y) (h : ℝ) {t : ℝ} (ht : 0 ≤ t)
   rw [← e]
   exact (signal_limit r h ht a).div q pos.ne'
 
-/-- For each shell, including the constant mode, there are modes whose squared beat-rate difference
-gives the exact scalar spectrum. The thermal odds give the same time dependence. Inserting that rate
-into a Taylor–Green field on flat space fixes its viscosity. By `any_viscosity` the same profile
-works at every other rate with the corresponding viscosity. -/
 theorem spectrum (r : Entailment.run S y) (h : ℝ) (m : ScalarMode) :
     ∃ i j l k : Mode, matchesShell m i j l ∧ gap i = 3/2 ∧ gap k = (m.1:ℝ)+3/2 ∧
       delta i j = 2 * gap k ∧ delta i l = 2 * gap i ∧
@@ -107,8 +97,6 @@ theorem spectrum (r : Entailment.run S y) (h : ℝ) (m : ScalarMode) :
   exact ⟨i,j,l,k,d,hi,hk,by rw [d.1,hk]; ring,by rw [d.2,hi]; norm_num,
     fun _ ht => (ratio_limit r h ht d).2,o,p⟩
 
-/-- The family of limiting CAR measurements characterizes the heat operator on the entire scalar
-Hilbert space, coefficient by coefficient. -/
 theorem heat_iff (r : Entailment.run S y) (h : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (f g : Single.Field) :
     g = heat t f ↔ ∀ m : ScalarMode, ∃ i j l : Mode, matchesShell m i j l ∧
@@ -139,8 +127,6 @@ open FieldTheory.Scalar.RoundBasis (completedBasis eigenvalue_nonneg)
 open Equilibrium.Round (coord heat_coeff decay_bound)
 open scoped lp
 
-/-- One common ground and reference suffice for *all* modes simultaneously.
-The total squared coefficient error tends to zero for every initial field. -/
 theorem all_modes (r : Entailment.run S y) (h : ℝ) :
     ∃ i l : Mode, ∃ j : ScalarMode → Mode, (∀ m, matchesShell m i (j m) l) ∧
       ∀ (t : ℝ), 0 ≤ t → ∀ f : Single.Field,

@@ -9,13 +9,10 @@ noncomputable section
 open Gauge
 set_option maxHeartbeats 14000000
 
-/-- Scalar coefficients in the basis 1, the three components of i z†γz,
-and the real and imaginary parts of the two spinor entries. -/
 abbrev Band := Fin 8 → ℂ
 abbrev Vector := Fin 3 → Band
 abbrev Source := Band × Vector
 
-/-- Frame derivatives for Xᵢ z = −γᵢz and the relative clock z ↦ exp(it)z. -/
 def dx (i : Fin 3) (f : Band) : Band :=
   ![![0,0,-2*f 3,2*f 2,-f 5,f 4,f 7,-f 6],
     ![0,2*f 3,0,-2*f 1,f 6,f 7,-f 4,-f 5],
@@ -118,8 +115,6 @@ open Gauge FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
 open Complex (I)
 open scoped Matrix
 set_option maxHeartbeats 18000000
-/-- Density and current coefficients in the basis (1,t₀,t₁,t₂,a,b,c,d),
-with z = (a+ib,c+id) and tᵢ = i z† Cᵢ z. -/
 noncomputable def source (M : Gauge.Five) : (Fin 8 → ℂ) × (Fin 3 → Fin 8 → ℂ) :=
   (![M.trace,
     -I * M 1 2 + I * M 2 1,
@@ -154,7 +149,6 @@ noncomputable def source (M : Gauge.Five) : (Fin 8 → ℂ) × (Fin 3 → Fin 8 
       I * M 0 3 - M 1 4 - I * M 2 4 - I * M 3 0 - M 4 1 + I * M 4 2,
       -M 0 3 - I * M 1 4 + M 2 4 - M 3 0 + I * M 4 1 + M 4 2]])
 
-/-- The scalar polynomial with coefficients f evaluated at the spinor z. -/
 def read (z : Pair) (f : Fin 8 → ℂ) : ℂ :=
   let u := z 0
   let v := z 1
@@ -269,8 +263,6 @@ theorem conserved (M : Five) : dt (source M).1 + div (source M).2 = 0 := by
   funext k
   fin_cases k <;> simp [dt,div,dx,source] <;> ring
 
-/-- The electric and magnetic coefficients computed from the source of M. They solve the four
-Maxwell equations with this source exactly when M has trace zero. -/
 def response (M : Five) : Vector × Vector :=
   (electric (source M).1 (source M).2,magnetic (source M).2)
 
@@ -290,11 +282,9 @@ private theorem unique (M : Five) :
 private theorem uniform (M : Five) : (∃ F, solves (source M) F) ↔ M.trace = 0 := by
   exact ⟨fun ⟨F,h⟩ => ((exact_field M F).mp h).1,fun t => ((unique M).mpr t).exists⟩
 
-/-- Four unit spinors, in evaluation order. -/
 def sample (p : Fin 4) : Pair :=
   ![![1,0],![0,1],![(1+I)/2,(-1+I)/2],![(1-I)/2,(-1+I)/2]] p
 
-/-- Three electric and three magnetic measurements at a point. -/
 def channels (z : Pair) (M : Five) : Fin 6 → ℂ :=
   let E := (response M).1
   let B := (response M).2
@@ -465,7 +455,6 @@ theorem channels_affine (z : Pair) (a : ℂ) (M N : Five) :
 
 variable {n : ℕ}
 
-/-- Evaluate both fields at an arbitrary list of points. -/
 def sampled (z : Fin n → Pair) : Five →ₗ[ℂ] (Fin n → Fin 6 → ℂ) where
   toFun M p := channels (z p) M
   map_add' M N := by
@@ -521,8 +510,6 @@ theorem facts (s : Maxwell.Facts) (c : MaxCurrent.Facts) (l : Closure.GaugeLift 
     intro p i
     rw [field_sub,h,sub_self]
 
-/-- Arbitrary complex values of the 24 channels at the four specified points
-give exactly one traceless generator. Fewer points always leave a nonzero kernel. -/
 structure Sampling : Prop where
   complete : ∀ y, ∃! M : Five, M.trace = 0 ∧ readout M = y
   minimal : ∀ {n : ℕ}, n < 4 → ∀ z : Fin n → Pair,
@@ -564,10 +551,8 @@ theorem sampling (r : Facts) : Sampling := by
 
 namespace Inverse
 
-/-- The combined complex field in the eight harmonics. -/
 def lightField (q : Source) := electric q.1 q.2 + I • magnetic q.2
 
-/-- The trace restores the uniform part of the density. -/
 def decode (a : ℂ) (Z : Vector) : Source :=
   (div Z + ![a,0,0,0,0,0,0,0], -I • curl Z - dot Z)
 
@@ -580,7 +565,6 @@ theorem linear (a : ℂ) (M N : Five) :
   simp only [Prod.smul_fst,Prod.fst_add,Prod.smul_snd,Prod.snd_add]
   module
 
-/-- A conserved source in the eight harmonics is recovered from its mean density and its field. -/
 private theorem recovers (h : Radiation.Facts) (q : Source)
     (c : dt q.1 + div q.2 = 0) : decode (q.1 0) (lightField q) = q := by
   obtain ⟨ρ,j⟩ := q

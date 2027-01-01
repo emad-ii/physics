@@ -8,11 +8,6 @@ public import Derivations.AdvectedFlow
 
 @[expose] public section
 
-/-! `Together` compares quantities from one law. These include the flow recovered from finite joint
-tables, a scalar calibration, a transition probability used for the metric and for the gauge and
-doublet profiles, and a kinetic equilibrium condition. The oriented coherence of one mode pair gives
-the signed amplitudes and the fluid drift. `fromRun` proves these relations for every solution at
-every scale. -/
 namespace Physics.BeforeReading
 noncomputable section
 open Foundation.Root Single Equilibrium.Heat
@@ -45,10 +40,6 @@ theorem frame_speed (r : Entailment.run S y) (h : ℝ) (d : delta i j = 1) (t : 
   rw [w]
   linear_combination -(calibration/2)*e
 
-/-- For a mode pair with frequency difference 1, the squares of `GaugePulse.φ` and
-`DoubletFlow.radial` are constant multiples of the derivative of the same projected frame
-probability. That derivative is read at the time `2*t` for the first and `calibration*t` for the
-second. -/
 theorem profiles (r : Entailment.run S y) (h : ℝ) (d : delta i j = 1) (t : ℝ) :
     let q := probability y.2 h i j calibration
     GaugePulse.φ t ^ 2 = -4/calibration * deriv q (2*t) ∧

@@ -7,8 +7,6 @@ import all Derivations.MatterDuality
 
 @[expose] public section
 
-/-! Nine differences of timelike measurements compare the field and
-curvature tensors. The absolute value at rest is recorded separately. -/
 open private Physics.MatterDuality.symm from Derivations.MatterDuality
 
 namespace Physics.ObserverResponse
@@ -21,8 +19,6 @@ set_option maxHeartbeats 1600000
 universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
 
-/-- First form a stress from the hidden coefficient. Boost the stress,
-then read only changes in its time-time component. -/
 theorem field_inverse {M : Eight} {T : Tensor} (m : Physics.Stress.Reads M T)
     {s : ℝ} (hs : s ≠ 0) :
     invert s (changes T s) = NullData.read M ∧
@@ -37,8 +33,6 @@ theorem field_inverse {M : Eight} {T : Tensor} (m : Physics.Stress.Reads M T)
   obtain ⟨D,rfl,_⟩ := (d.reduction.kernel _).mp ((d.physical _).mp m.1)
   rw [e,NullData.inverse]
 
-/-- Two finite scans agree exactly when the coefficients hidden from the currents agree. Only
-changes from the base measurement enter the comparison. -/
 theorem agreement {M : Eight} {T : Tensor} (m : Physics.Stress.Reads M T)
     {R : Curvature} (a : Algebraic R) {s : ℝ} (hs : s ≠ 0) :
     changes (curvatureRicci R) s = changes T s ↔ recover R = M := by
@@ -56,8 +50,6 @@ theorem agreement {M : Eight} {T : Tensor} (m : Physics.Stress.Reads M T)
   apply Complex.ofReal_injective
   exact (congrFun v.symm i).trans (NullData.light d m _)
 
-/-- The scalar correction vanishes exactly when the timelike measurement satisfies the time-time
-clause of the original comparison. -/
 def offset (k : ℝ) (R : Curvature) := curvatureRicci R 0 0 + 3*k^2
 
 theorem completion (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
@@ -87,8 +79,6 @@ theorem completion (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
   rw [TraceReading.scalar]
   ring
 
-/-- One solution supplies both measurements. The equivalence holds for every algebraic
-curvature tensor. -/
 theorem fromRun (r : Entailment.run S y) (h t k : ℝ) (b : Temp)
     {s : ℝ} (hs : s ≠ 0) (M : Eight) (herm : Mᴴ = M) (m : silent M) :
     ∃! T : Tensor, Physics.Stress.Reads M T ∧
@@ -108,8 +98,6 @@ variable {i j : Mode}
 def raw (m : ℝ) (p : Point) :=
   curvatureRicci (curvature (ExpandingCylinder.E m) (levi (ExpandingCylinder.E m)) p)
 
-/-- Compare all future unit directions parametrized by rapidity and
-a spatial unit vector. This calculation varies the observer at a fixed event. -/
 theorem moving (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H k : ℝ)
     (p : Point) (n : NullData.Space) (hn : n ⬝ᵥ n = 1) (s : ℝ) :
     let q := probability y.2 h i j H (p 0)
@@ -140,8 +128,6 @@ theorem moving (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H k : ℝ)
   rw [shape,v,u,w]
   linear_combination x
 
-/-- At the moving calibration the original time-time comparison
-holds for no observer, at rest or boosted. -/
 theorem calibrated_gap (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     (p : Point) (n : NullData.Space) (hn : n ⬝ᵥ n = 1) (s : ℝ) :
     -3*calibration^2 < ObserverData.read (raw (rate i j calibration) p) n s := by
@@ -162,8 +148,6 @@ theorem static_gap (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   norm_num [rate,τ,W] at e ⊢
   linarith
 
-/-- One solution supplies the observer comparison, the thermal field inverse, the signed transition
-rate and the conservation residual. -/
 structure Facts (z : AllScales) : Prop where
   vacuum : ∀ H (p : Single.Patch) (s : ℝ), s ≠ 0 →
     (p ∈ (z.1 H).patches ↔ Single.regular p ∧ Set.EqOn p.Γ (levi p.E) p.U ∧

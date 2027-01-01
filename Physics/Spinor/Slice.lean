@@ -5,13 +5,7 @@ public import Physics.Spinor.Boost
 @[expose] public section
 
 section
-/-!
-# Chiral time on the open conformal interval
 
-The lifted boosts and rotation bracket determine the generator separately
-on each slice. The comparison acts on the same polynomial spinors as
-`Physics/Spinor/Boost.lean`. The small ring identities separate uniqueness from realization.
--/
 
 namespace FrameBoost.VectorCheck
 noncomputable section
@@ -254,7 +248,6 @@ set_option maxRecDepth 5200
 attribute [local instance] FrameBoost.core_additive
 
 def grad (i : F4) : Op := ∑ a : F3, tangent a i * deriv a
-/-- Twice the tangential derivative in the fixed lift, with the density term. -/
 def shift (i : F4) : Op := grad i + grad i + cliff i - 3*pos i
 
 theorem contraction (u : F4 → Op) :
@@ -277,7 +270,6 @@ theorem contract_shift (u : F4 → Op) :
 theorem pos_shift : ∑ i, pos i * shift i = -3 := by
   rw [contract_shift,pos_grad,radial,sphere,zero_add,zero_add,mul_one,zero_sub]
 
-/-- Symmetry of 2G and 2B in the common Cauchy inner product. -/
 def Norms (G : Op) : Prop :=
   LinearMap.IsSymmetric (𝕜:=ℂ) (E:=Spinor) (G+G) ∧
   ∀ i, LinearMap.IsSymmetric (𝕜:=ℂ) (E:=Spinor) (boost (G+G) i)
@@ -305,10 +297,6 @@ set_option synthInstance.maxHeartbeats 125000
 set_option maxRecDepth 4200
 attribute [local instance] FrameBoost.core_additive
 
-/- Equal-slice rigidity. The proof compares two operators at one prescribed time and does not
-differentiate an operator in time. In the ring lemmas `twice`, `curvature` and `vanish` the letters
-`n`, `m`, `k` stand for twice the spatial covariant derivatives, and `r` multiplies the tangential
-part of the normalized boost. -/
 section
 variable {R : Type*} [Ring R]
 
@@ -368,8 +356,6 @@ theorem twice (z n m a b : R) (r : ℂ)
       jordan (jordan z a) b + r • jordan z (br n b) := by
   rw [← (scale_b _ n _).2,v,deriv_j,smul_add,← scale_j,u]
 
-/-- If `r * r ≠ 1`, these relations force `br c z = 0`. The proof reduces them to `(r * r - 1) • br
-c z = 0`. -/
 theorem curvature [IsAddTorsionFree R] (z n m k a b c : R) (r : ℂ) (hr : r*r ≠ 1)
     (u : r • br n z = jordan z a) (v : r • br m z = jordan z b)
     (w : r • br k z = jordan z c)
@@ -607,8 +593,6 @@ theorem independent (Z : Op) (r : ℂ) (hr : r*r ≠ 1)
   have j := curvature _ _ _ _ _ _ _ r hr (h 2) (h 0) (h 1) (ca.trans (two_mul _)) ka nc kn
   exact vanish _ _ _ _ _ r (h 0) (ab.trans (two_mul _)) nb j k cc
 
-/-- Normalized by the nonzero cosine on the open strip.  The rotation
-  bracket acquires the factor 1-r².  At physical times r=i tan η. -/
 def SliceTest (G : Op) (r : ℂ) : Prop :=
   Norms G ∧ ∀ i j,
     br (tilt (G+G) (pos i) (cliff i) (shift i) r)

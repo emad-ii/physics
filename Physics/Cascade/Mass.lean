@@ -11,7 +11,6 @@ open FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.WeylBasis
 open FieldTheory.Scalar.RoundClosed FieldTheory.Scalar.RoundEigenvalues
 open Single
 
-/-- Real off-diagonal coupling of opposite Weyl generators. -/
 def block (m : ℝ) : Module.End ℂ (Spinor × Spinor) :=
   let a := LinearMap.fst ℂ Spinor Spinor
   let b := LinearMap.snd ℂ Spinor Spinor

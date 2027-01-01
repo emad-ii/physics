@@ -4,22 +4,13 @@ public import Physics.Cascade.Clocks
 
 @[expose] public section
 
-/-!
-# Return of the score reflection, a separate conditional calculation
-Coordinates are doubled, so a creation pair has two entries 2 and sum 4. At width eight the lattice
-and the clock are `Lattice` and `K` from `Physics.TwoClocks`. The requirement that the reflection
-returns every lattice vector to the lattice is an additional condition, named `Closed`.
--/
 
 namespace Return
 open Physics.TwoClocks
 
-/-- The score reflection after clearing its denominator. -/
 def Mirrors {n : ℕ} (x y : Fin n → ℤ) : Prop :=
   ∀ i, (n : ℤ) * (y i - x i) = -2 * ∑ j, x j
 
-/-- The congruences of `Physics.TwoClocks.Lattice` at any width n. All entries have the same parity
-and their sum is a multiple of four. -/
 def Grid {n : ℕ} (x : Fin n → ℤ) : Prop :=
   (∀ i j, x i % 2 = x j % 2) ∧ (∑ j, x j) % 4 = 0
 
@@ -29,8 +20,6 @@ def Closed (n : ℕ) : Prop :=
 theorem grid_eight (x : Weight) : Grid x ↔ Lattice x := by
   exact and_congr ⟨fun h i => h i 0, fun h i j => (h i).trans (h j).symm⟩ Iff.rfl
 
-/-- If the width n exceeds four and one integral vector of total 4 has an integral image under the
-score reflection, then n = 8. No identification with a particular occupation pattern is used. -/
 theorem one_pair {n : ℕ} (large : 4 < n) (x y : Fin n → ℤ)
     (total : ∑ i, x i = 4) (back : Mirrors x y) : n = 8 := by
   let i : Fin n := ⟨0, by omega⟩
@@ -52,8 +41,6 @@ private theorem pair {n : ℕ} (large : 4 < n) :
   unfold x
   split_ifs <;> decide
 
-/-- At width eight an integral vector x has an integral image under the score reflection exactly
-when the sum of its entries is a multiple of four. -/
 theorem integral_eight (x : Weight) : (∃ y, Mirrors x y) ↔ (∑ i, x i) % 4 = 0 := by
   constructor
   · rintro ⟨y,h⟩
@@ -101,7 +88,6 @@ theorem closed_iff {n : ℕ} (large : 4 < n) : Closed n ↔ n = 8 := by
     obtain ⟨y,⟨hy,e⟩,_⟩ := closed_eight x ((grid_eight x).mp hx)
     exact ⟨y,(grid_eight y).mpr hy,e⟩
 
-/-- The directions r and component count m are independent unknowns. -/
 theorem first_order {r m : ℕ} (hr : 2 ≤ r) (hm : 2 ≤ m) :
     Closed ((r+1)*m) ↔ r = 3 ∧ m = 2 := by
   have a : 3*m ≤ (r+1)*m := Nat.mul_le_mul_right _ (by omega)
@@ -118,16 +104,12 @@ theorem odd_fails : ¬∃ y, Mirrors ![1,-1,-1,-1,-1,-1,-1,-1] y := by
   rw [integral_eight]
   norm_num [Fin.sum_univ_succ]
 
-/-- At width eight, for x of total 4, y is the image of x under the score reflection exactly when
-every entry of y is the entry of x minus one. -/
 theorem signed_word (x y : Weight) (h : ∑ i, x i = 4) :
     Mirrors x y ↔ ∀ i, y i = x i - 1 := by
   unfold Mirrors
   rw [h]
   constructor <;> intro p i <;> have := p i <;> norm_num at * <;> omega
 
-/-- The sum of the entries of x divided by four. On the lattice, `p` and `q` give the clock through
-`clock_formula`, K x = 5 * p x - q x. -/
 def p (x : Weight) := (∑ i, x i)/4
 def q (x : Weight) := (x 3 + x 4)/2
 
@@ -139,13 +121,10 @@ theorem clock_formula (x : Weight) (hx : Lattice x) : K x = 5*p x - q x := by
   norm_num at *
   omega
 
-/-- The two reading directions characterize the three packets on the graded shell. -/
 theorem packets : ∀ x ∈ shell, K x % 3 = 1 ↔
     (p x, q x) = (-1,0) ∨ (p x, q x) = (0,-1) ∨ (p x, q x) = (1,1) := by
   decide +kernel
 
-/-- A nonzero sector with the given central action. The only inputs about
-the representation are linearity, the action of the identity, and its trace. -/
 theorem sector {V W : Type} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
     (n k : ℕ) (hn : 0 < n) (D : V →ₗ[ℂ] W) (tr : V → ℂ) (I : V) (J : W)
     (trace : tr I = n) (central : D I = (k:ℂ) • J) (live : J ≠ 0) :
@@ -170,7 +149,6 @@ theorem score (u v : ℝ) :
     6*u^2 + 2*v^2 = (3/2)*(u-v)^2 + (1/2)*(3*u+v)^2 := by
   constructor <;> ring
 
-/-- The unsigned values cannot distinguish the two positive assignments. -/
 theorem ambiguity {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     ((u-v)^2 = 1 ∧ (3*u+v)^2 = 81) ↔
       (u = 5/2 ∧ v = 3/2) ∨ (u = 2 ∧ v = 3) := by

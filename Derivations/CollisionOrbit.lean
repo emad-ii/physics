@@ -5,10 +5,6 @@ public import Derivations.ResolvedTransport
 
 @[expose] public section
 
-/-! The existing thermal pulse on a quartic transition. This is a controlled
-operation in the field algebra. The unforced time flow fixes each occupation.
-No kinetic equation, collision rate, or factorization axiom is imposed.
--/
 namespace Physics.CollisionOrbit
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -271,9 +267,6 @@ private theorem arriving (h : Fits q φ) (pos : ∀ m, 0 ≤ q m) (d : Four i j 
   unfold observed pulse
   linarith
 
-/-- The first four entries give the occupations after the pulse. The fifth gives the two-point
-function of `i` and `j` after the pulse minus the product of the first two occupations, which is the
-correlation that the occupations alone discard. -/
 def Measurements (φ : St) (q : Mode → ℝ) (i j k l : Mode) (s : ℝ) : Prop :=
   let X := transition i j k l
   let f := population q
@@ -305,7 +298,6 @@ theorem finite_pulse (h : Fits q φ) (pos : ∀ m, 0 ≤ q m) (d : Four i j k l)
   rw [joint,first,second,pair h pos d.ij,← Complex.ofReal_mul,Complex.ofReal_re]
   ring
 
-/-- The kinetic derivative at the supplied state, with squared impulse as the variable. -/
 theorem kinetic (h : Fits q φ) (pos : ∀ m, 0 ≤ q m) (d : Four i j k l) :
     Tendsto (fun t : ℝ => (observed φ (transition i j k l) (N i) (Real.sqrt t) -
       population q i)/t) (𝓝[>] 0) (𝓝 (pauli (population q) i j k l)) := by
@@ -357,9 +349,6 @@ private theorem even_readout (h : Fits q φ) {X Y : A} {m : Mode}
   rw [← mul_assoc,eq,mul_assoc,mul_assoc,inv,mul_one,mul_one] at z
   exact z.symm
 
-/-- Equality of the complete quadratic one-body data at opposite angles.
-A mode absent from the requested matrix entry flips the generator, commutes
-with the entry, and leaves the input state invariant. -/
 theorem one_body (h : Fits q φ) (d : Four i j k l) (s : ℝ) (u v : Mode) :
     let X := transition i j k l
     let Y := star (lower u) * lower v
@@ -380,8 +369,6 @@ theorem one_body (h : Fits q φ) (d : Four i j k l) (s : ℝ) (u v : Mode) :
   obtain ⟨m,x,y,z⟩ := a
   exact even_readout h z ((other' x true).mul_left (other y true)) s
 
-/-- The derivative of the observed occupation of `i` in the pulse angle `s` is `sin (2*s)` times the
-gain/loss term `pauli`. It changes sign when `s` is replaced by `-s`. -/
 theorem velocity (h : Fits q φ) (pos : ∀ m, 0 ≤ q m) (d : Four i j k l) (s : ℝ) :
     HasDerivAt (observed φ (transition i j k l) (N i))
       (Real.sin (2*s) * pauli (population q) i j k l) s := by
@@ -400,7 +387,6 @@ private theorem base (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- The 0+3 ↔ 1+2 shell channel is resonant. Every solution supplies such modes. -/
 theorem resonant (r : Entailment.run S y) :
     ∃ i j k l : Mode, Four i j k l ∧ defect i j k l = 0 := by
   have avail (n : ℕ) : ∃ k : Mode, gap k = (n:ℝ)+3/2 := by
@@ -416,9 +402,6 @@ theorem resonant (r : Entailment.run S y) :
   unfold defect
   linarith
 
-/-- A normalized state and a self-adjoint observable selected entirely inside the same solution.
-Thermal populations balance, but other schedules need not. The pulse commutes with free evolution on
-resonance. -/
 theorem fromRun (r : Entailment.run S y) (H : ℝ) (b : Temp) :
     ∃ i j k l : Mode, Four i j k l ∧ defect i j k l = 0 ∧
       (∀ t, (y.2.2 H).flow t (drive (transition i j k l)) = drive (transition i j k l)) ∧
@@ -443,10 +426,6 @@ theorem fromRun (r : Entailment.run S y) (H : ℝ) (b : Temp) :
 def matrix (φ : St) (X : A) (s : ℝ) (u v : Mode) :=
   φ (pulse (drive X) (star (lower u) * lower v) s)
 
-/-- The one-body matrices at pulse angles π/4 and −π/4
-coincide. The derivatives of one occupation at those angles
-are −1/4 and 1/4 respectively. Thus neither the one-body
-matrix nor a projection of it determines that derivative. -/
 theorem loss (r : Entailment.run S y) :
     ∃ i j k l : Mode, Four i j k l ∧ defect i j k l = 0 ∧ ∃ φ : St, φ 1 = 1 ∧
       let X := transition i j k l
@@ -479,11 +458,7 @@ theorem loss (r : Entailment.run S y) :
   rw [eq] at up
   exact (by norm_num : (-1/4:ℝ) ≠ 1/4) (up.symm.trans dn)
 
-/-! ### Entropy of the four one-body measurements
 
-Positive odds are parametrized by arbitrary real log odds. We differentiate
-the entropy of the marginals with respect to the transfer probability sin²(s).
-The joint state retains correlations. -/
 
 def binaryEntropy (x : ℝ) := -(x * Real.log x + (1-x) * Real.log (1-x))
 

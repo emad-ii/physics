@@ -6,9 +6,6 @@ public import Derivations.EventMoments
 
 @[expose] public section
 
-/-! One scalar field correlation serves all events, all six signed matchings and all three
-directions of the moving Hopf triad. The overall scale of the three magnetic lifts is tested against
-`Joint.difference`, the difference of the signed current and the five-mode current. -/
 namespace Physics.RotationTests
 noncomputable section
 open EightCurrent SpinOrbit AmbientOrbit
@@ -50,8 +47,6 @@ theorem sum {z : Pair} (hz : unitPoint z) :
     (Stress.magnetic _).2.2,← Finset.sum_div,Finset.sum_neg_distrib,e]
   split <;> ring
 
-/-- At every ambient argument, compare the sum of the three magnetic lifts to the difference between
-the signed current and the five-mode current. The origin alone fixes the common factor. -/
 theorem coefficient (g : Gauge.Facts) {z : Pair} (hz : unitPoint z) (c : ℂ) :
     (∀ w, observe (K (c • sumBlocks z)) 1 w = Joint.difference w) ↔ c = -4 := by
   rw [sum hz,smul_smul]
@@ -69,9 +64,6 @@ theorem opposite_sum (g : Gauge.Facts) {z v : Pair} (hz : unitPoint z) (hv : uni
   rw [opposite g hv,sum hz,smul_smul]
   norm_num
 
-/-- At every time t and event x the coefficient `K` of -1/4 times the identity has as its first
-moments the sum of the three magnetic stresses of the triad. The triad may be taken at any unit
-spinor z. -/
 theorem total (a : Affine.Facts) (d : EightCurrent.Facts) {z : Pair} (hz : unitPoint z)
     (t : ℝ) (x : FrameBoost.S) :
     EventMoments.ReadsAt (K ((-1/4:ℂ) • 1)) t x

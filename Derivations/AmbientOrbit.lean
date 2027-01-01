@@ -5,8 +5,6 @@ public import Derivations.SlotOrbit
 
 @[expose] public section
 
-/-! The full fibre of the ambient doublet test. The time derivative
-of one argument of the kernel already fixes the entire radial extension. -/
 namespace Physics.AmbientOrbit
 noncomputable section
 open EightCurrent Gauge Higgs
@@ -82,9 +80,6 @@ theorem rest (d : EightCurrent.Facts) (D : Three) :
     intro i j
     fin_cases i <;> fin_cases j <;> simp [e,f,g]
 
-/-- For every symmetric coefficient, whatever its trace, the radial eigenvalue at a unit point is
-minus the signed energy. The common value is twice the trace. It equals the adjacent mass squared 2
-exactly at trace one. -/
 theorem weight (D : Three) (s : ∀ i j, D i j = D j i) {z : Pair} (hz : unitPoint z) :
     HasDerivAt (fun t : ℝ => observe (K D) 1 (z + t • z) *ᵥ (z + t • z))
       (-Moments.energy (K D) • z) 0 ∧ (-Moments.energy (K D) = 2 ↔ D.trace = 1) := by

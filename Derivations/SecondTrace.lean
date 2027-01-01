@@ -7,10 +7,6 @@ import all Physics.Cascade.Maxwell
 
 @[expose] public section
 
-/-! Differentiate each argument of the two-point kernel of the eight waves once before bringing them
-together. The spatial block alone distinguishes the nine coefficients hidden from the currents. For
-every complex coefficient the Lorentz contraction with the spin connection factors through eight
-equal-time samples of the scalar density. -/
 open private Physics.EventMoments.rotate_space Physics.EventMoments.rotate_time Physics.EventMoments.rotate_waves Physics.EventMoments.rotate_frame Physics.EventMoments.rotate_value Physics.EventMoments.fix Physics.EventMoments.turn_unit Physics.EventMoments.phase_unit from Derivations.EventMoments
 open private Physics.MaxCurrent.axes from Physics.Cascade.Maxwell
 
@@ -32,7 +28,6 @@ def density (M : Eight) (t : ℝ) (x : FrameBoost.S) : ℂ :=
 def spatial (M : Eight) (t : ℝ) (x : FrameBoost.S) : Three := fun i j =>
   (gradient t x i * M * (gradient t x j)ᴴ).trace
 
-/-- The factors −i and +i from the two time derivatives cancel. -/
 def scalar (M : Eight) (t : ℝ) (x : FrameBoost.S) : ℂ :=
   (spatial M t x).trace - (timeJet t x * M * (timeJet t x)ᴴ).trace
 
@@ -154,7 +149,6 @@ private theorem pull (A : Columns) (P M : Eight) :
   rw [gram,Matrix.conjTranspose_mul,← Matrix.mul_assoc,Matrix.trace_mul_cycle]
   simp only [Matrix.mul_assoc]
 
-/-- All coefficients and all events. No Hermiticity or invisibility premise. -/
 theorem eight_samples (d : EightCurrent.Facts) (M : Eight) (t : ℝ) (x : FrameBoost.S) :
     2 * scalar M t x =
       (∑ i, (density M t (quarter x i) + density M t (opposite (quarter x i)))) -
@@ -170,7 +164,6 @@ theorem eight_samples (d : EightCurrent.Facts) (M : Eight) (t : ℝ) (x : FrameB
   simpa only [Matrix.smul_mul,Matrix.sub_mul,Finset.sum_mul,Matrix.add_mul,Matrix.trace_smul,
     Matrix.trace_add,Matrix.trace_sub,Matrix.trace_sum,smul_eq_mul] using r
 
-/-- Only the measured density at one time is needed. -/
 theorem determined (d : EightCurrent.Facts) {M N : Eight} (t : ℝ)
     (h : ∀ y, density M t y = density N t y) (x : FrameBoost.S) :
     scalar M t x = scalar N t x := by
@@ -206,7 +199,6 @@ theorem spatial_trace (a : Affine.Facts) (d : EightCurrent.Facts) (D : Three)
   simp [Matrix.trace,Matrix.diag,Fin.sum_univ_three,spatial_formula a d]
   ring
 
-/-- Inverse of the spatial mixed moment on the space hidden from the currents. -/
 def inverse (G : Three) : Three :=
   fun i j => (if i = j then G.trace / 8 else 0) - G j i / 4
 
@@ -220,7 +212,6 @@ theorem recover (a : Affine.Facts) (d : EightCurrent.Facts) (D : Three)
   · simp [e,Ne.symm e]
     ring
 
-/-- A single event's spatial block distinguishes the full current kernel. -/
 theorem complete (a : Affine.Facts) (d : EightCurrent.Facts) {M N : Eight}
     (h : silent (M-N)) (t : ℝ) (x : FrameBoost.S) :
     spatial M t x = spatial N t x ↔ M = N := by
@@ -263,7 +254,6 @@ private theorem octet :
   simp
   linear_combination (norm := module) (2:ℂ) • h
 
-/-- The eight density samples sum to eight times the coefficient trace. -/
 theorem total (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
     (t : ℝ) (x : FrameBoost.S) :
     (∑ i, (density M t (quarter x i) + density M t (opposite (quarter x i)))) +
@@ -282,8 +272,6 @@ theorem total (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
   simpa only [Matrix.smul_mul,Matrix.one_mul,Finset.sum_mul,Matrix.add_mul,Matrix.trace_smul,
     Matrix.trace_add,Matrix.trace_sum,smul_eq_mul,v] using r
 
-/-- The scalar in antipodal form depends on a global trace and two local densities. It can therefore
-be nonzero on coefficients detected by the currents. -/
 theorem antipodal (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
     (t : ℝ) (x : FrameBoost.S) :
     2 * scalar M t x = 8 * M.trace - 8 * density M t x - 3 * density M t (opposite x) := by
@@ -307,8 +295,6 @@ theorem scalar_total (a : Affine.Facts) (d : EightCurrent.Facts)
   simp only [sumScalar,Fin.sum_univ_three,mul_add,antipodal a d,twice]
   linear_combination -11 * h
 
-/-- The converse sampling identity. The mixed scalar and density encode
-exactly the same function at each time. -/
 theorem density_from_scalar (a : Affine.Facts) (d : EightCurrent.Facts)
     (M : Eight) (t : ℝ) (x : FrameBoost.S) :
     165 * density M t x = -48 * scalar M t x + 18 * scalar M t (opposite x)
@@ -384,8 +370,6 @@ private theorem opposite_upper (x : FrameBoost.S) : upper (opposite x) = -upper 
   rw [upper,upper,chart_neg,reflected,e]
   module
 
-/-- The even part is stationary. The odd part has only the two signed
-frequencies ±1 coming from interference between the two levels. -/
 theorem evolution (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
     (t : ℝ) (x : FrameBoost.S) :
     2 * scalar M t x = 8 * M.trace - 11 * even M x - 5 * beat M t x := by
@@ -397,7 +381,6 @@ theorem evolution (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
 def velocity (M : Eight) (t : ℝ) (x : FrameBoost.S) : ℂ :=
   -(5/2:ℂ) * I * (phase (-1) t * forward M x - phase 1 t * backward M x)
 
-/-- Exact scalar dynamics before restricting the coefficient. -/
 theorem dynamics (a : Affine.Facts) (d : EightCurrent.Facts) (M : Eight)
     (t : ℝ) (x : FrameBoost.S) :
     HasDerivAt (fun s => scalar M s x) (velocity M t x) t ∧

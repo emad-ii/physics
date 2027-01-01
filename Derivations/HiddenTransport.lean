@@ -8,8 +8,6 @@ import all Derivations.MatterDuality
 
 @[expose] public section
 
-/-! Which components of the first covariant derivative do the nine field coordinates determine?
-Compute the signed coefficient in a parallel frame before imposing the Ricci equation. -/
 open private Physics.Stress.hermitian from Derivations.Stress
 open private Physics.MatterDuality.symm from Derivations.MatterDuality
 
@@ -26,7 +24,6 @@ def spatial (N : Jet) (i j : Fin 3) := ∑ s : Fin 3, curl N s.succ i.succ s.suc
 def total (N : Jet) := ∑ i, spatial N i i
 def mixed (N : Jet) (i : Fin 3) := ∑ s : Fin 3, curl N s.succ 0 s.succ i.succ
 
-/-- This block decodes the nine coefficients hidden from the currents. -/
 theorem encoded {R : Curvature} (r : Algebraic R) :
     block R = Stress.encode (NullData.remove (curvatureRicci R)) := by
   let d := determination.{0,0}.eightCurrent
@@ -48,7 +45,6 @@ private theorem doubleTrace {R : Curvature} (r : Algebraic R) :
 
 variable {N M : Jet}
 
-/-- Only the spatial covariant derivatives enter these two quantities. -/
 theorem contractions (r : Algebraic (N 0)) (h : ∀ e i j a b, defect N e i j a b = 0) :
     total N = tr (curvatureRicci (N 0)) + 2 * curvatureRicci (N 0) 0 0 ∧
     ∀ i, mixed N i = curvatureRicci (N 0) 0 i.succ := by
@@ -90,8 +86,6 @@ theorem tides (r : Algebraic (N 0)) (h : ∀ e i j a b, defect N e i j a b = 0)
   simp only [h,add_zero,spatial]
   linear_combination (components r h i j).1
 
-/-- The spatial derivatives and six real components of the transported
-matrix determine the rate of change of scalar curvature. -/
 theorem scalar (r : Algebraic (N 0)) (h : ∀ e i j a b, defect N e i j a b = 0) :
     tr (curvatureRicci (N 0)) = 2*total N + 8*(block (N 0)).trace.re ∧
     curvatureRicci (N 0) 0 0 = -(total N/2) - 4*(block (N 0)).trace.re := by
@@ -121,8 +115,6 @@ theorem six (r : Algebraic (N 0)) (q : Algebraic (M 0))
       rw [T,same] at p
       linarith [(components q g i j).1]
 
-/-- A vacuum jet may have nonzero Weyl rate even though every one
-of its nine decoded coordinates vanishes. -/
 theorem silent (v : BianchiEvolution.Vacuum N) (e : Idx) : block (N e) = 0 := by
   rw [encoded (v.algebraic e)]
   have c : curvatureRicci (N e) = 0 := funext fun i => funext fun j => v.ricci e i j
@@ -155,9 +147,6 @@ private theorem plus {R : Curvature} (r : Algebraic R) {A : Tensor}
   rw [s j i,s k i,s k j]
   linear_combination t
 
-/-- Sharpness at the level of first jets. At fixed admissible spatial
-derivatives every symmetric change in the six real rates occurs. This
-asserts no integrability or vacuum condition for the altered jet. -/
 theorem free (r : ∀ e, Algebraic (N e)) (h : ∀ e i j a b, defect N e i j a b = 0)
     (U : Fin 3 → Fin 3 → ℝ) (sym : ∀ i j, U i j = U j i) :
     ∃ M : Jet, (∀ e, Algebraic (M e)) ∧ (∀ e i j a b, defect M e i j a b = 0) ∧

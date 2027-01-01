@@ -5,10 +5,6 @@ public import Derivations.QuantumSource
 
 @[expose] public section
 
-/-! Recover the closed FLRW scale from conditional quantum stress.
-The inverse result uses the diagonal Ricci form, a moving signal and a
-constant mixture of two operator products in the sourced Einstein equation.
-It recovers the radius and both coefficients for any positive temperature. -/
 
 namespace Physics.QuantumSource
 noncomputable section
@@ -22,8 +18,6 @@ universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} {i j : Mode}
 
-/-- Diagonal Ricci contractions for an arbitrary positive, twice differentiable
-radius. Spatial curvature is normalized to +1 and the coordinate is proper time. -/
 structure ClosedRicci (v : Single.Patch) (a u w : ℝ → ℝ) : Prop where
   pos : ∀ t, 0 < a t
   da : ∀ t, HasDerivAt a (u t) t
@@ -33,7 +27,6 @@ structure ClosedRicci (v : Single.Patch) (a u w : ℝ → ℝ) : Prop where
       if k = 0 then 3 * (w (p 0) / a (p 0))
       else w (p 0) / a (p 0) + 2*((u (p 0) / a (p 0))^2 + (a (p 0))⁻¹^2)
 
-/-- The expanding cylinder with its Levi-Civita connection has the specified Ricci components. -/
 theorem cylinder (m : ℝ) :
     ClosedRicci (ExpandingCylinder.patch m) (ExpandingCylinder.radius m)
       (fun t => ExpandingCylinder.h m t * ExpandingCylinder.radius m t)
@@ -71,9 +64,6 @@ private theorem covered (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   rw [measured r h d,ExpandingCylinder.u,inv_pow,ExpandingCylinder.radius_sq,
     mul_div_cancel₀ _ n,Real.exp_log good,add_sub_cancel,inv_inv]
 
-/-- For a moving adjacent signal with at least one nonzero coefficient,
-the equations fix the order, normalization, squared cosmological scale,
-expansion rate and positive radius. -/
 theorem recoverScale (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     {H Λ α β : ℝ} (moving : H ≠ 0) (active : α ≠ 0 ∨ β ≠ 0)
     {v : Single.Patch} {a u w : ℝ → ℝ} (shape : ClosedRicci v a u w)
@@ -87,8 +77,6 @@ theorem recoverScale (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent
     (fun t => (logistic r h d H t).1) (fun t => (logistic r h d H t).2.2)
     (covered r h d n) n active
 
-/-- At unit magnetic normalization the equations identify the inverse
-squared radius with the transition probability. -/
 theorem unitScale (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     {H Λ : ℝ} (moving : H ≠ 0) {v : Single.Patch} {a u w : ℝ → ℝ}
     (shape : ClosedRicci v a u w) (eq : ∀ p, fits v Λ (source y.2 h b i j H 0 1) p) :
@@ -97,9 +85,6 @@ theorem unitScale (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i 
   refine ⟨(calibrate d H).mp (by linarith),by linarith,fun t => ?_⟩
   rw [(g t).2,← e,one_mul]
 
-/-- The same conditional source works at every positive temperature.
-The regular patch, its differentiated connection and the full tensor
-are exhibited here, independently of the inverse theorem. -/
 theorem fromRun (r : Entailment.run S y) (h : ℝ) :
     ∃ i j : Mode, Adjacent i j ∧
       ∃ (v : Single.Patch) (a u w : ℝ → ℝ), Single.regular v ∧ ClosedRicci v a u w ∧

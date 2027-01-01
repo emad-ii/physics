@@ -4,10 +4,6 @@ public import Derivations.RotatedPair
 
 @[expose] public section
 
-/-! The doubled Weyl block with the spin-projected potential.
-A real chiral profile is constant over the spin orbit. Equality with the
-observed flux fixes its indefinite norm, while its ordinary norm and
-the interference of the two components retain frequency and mass. -/
 namespace Physics.Chiral
 noncomputable section
 open Gauge FieldTheory.Vacuum FieldTheory.Vacuum.Geometry ConcreteWeyl

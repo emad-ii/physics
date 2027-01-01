@@ -4,9 +4,6 @@ public import Derivations.Stress
 
 @[expose] public section
 
-/-! Pair two distinct null-separated event planes and use the scalar on the line where their
-five-mode evaluations agree. The nine directions in Derivations/NullInverse.lean recover all nine
-coordinates hidden from the currents. -/
 namespace Physics.NullData
 noncomputable section
 open EightCurrent EightEvent
@@ -61,8 +58,6 @@ theorem geometry (e : EightEvent.Facts) {n : Space} (h : n ⬝ᵥ n = 1) :
 def p (D : Three) (i : Fin 3) := -I * Moments.momentum (K D) i
 def s (D : Three) (i j : Fin 3) := Moments.stress (K D) i j
 
-/-- The full two-event expression agrees with the first moments.
-Even away from the unit sphere this is an identity of polynomials. -/
 theorem polynomial (D : Three) (n : Space) :
     sample (K D) n =
       Moments.energy (K D) + 2 * (∑ i, (n i:ℂ)*p D i) +

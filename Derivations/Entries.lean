@@ -4,13 +4,7 @@ public import Derivations.Corollaries
 
 @[expose] public section
 
-/-! Determination of the table and law by subsets of the six steps
 
-Keep the assembly equations and vary the subset of the six steps. Exactly one table with its
-law requires all six and a consistent inference (`whole`). Steps 2 through 6 already determine
-the law for every inference system (`law_iff`), with 128 first entries per scale (`LowWidths.count`).
-Steps 4 through 6 leave at most the pairing matrix free (`lastThree`). A further predicate preserves
-the unique solution exactly when it holds there (`withPredicate`). -/
 namespace Physics.Entries
 noncomputable section
 open Foundation.Root Single Dynamics.OneStructure Equilibrium.Heat RealContinuation Entailment
@@ -19,22 +13,16 @@ open Observables (massiveCovariances)
 universe u v
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 
-/-- A table at every real scale and a law over all real scales. -/
 abbrev Pair := (ℝ → Trial) × AllScales
-/-- The determined table and law. -/
 def found : Pair := (values,determinedLaw)
 
-/-- A pair solves all six steps exactly when S has a consistent inference and the pair is `found`. -/
 theorem six (y : Pair) : run S y ↔ S.MU ∧ y = found :=
   (Physics.determination.entailment S).complete y
 
-/-- Intersecting the solution set with a predicate on the same pair preserves that set or makes
-it empty. -/
 theorem seventh (P : Pair → Prop) : (∀ y, run S y ∧ P y ↔ run S y) ∨ ∀ y, ¬(run S y ∧ P y) := by
   simp only [six]
   exact (em (P found)).imp (fun p y => and_iff_left_of_imp fun q => q.2 ▸ p) fun p y q => p (q.1.2 ▸ q.2)
 
-/-- The same equivalence with any further predicate on the existing table and law. -/
 theorem withPredicate (P : Pair → Prop) :
     (∃! y, run S y ∧ P y) ↔ S.MU ∧ P found := by
   constructor
@@ -44,18 +32,11 @@ theorem withPredicate (P : Pair → Prop) :
   · rintro ⟨m,p⟩
     exact ⟨found,⟨(six S found).mpr ⟨m,rfl⟩,p⟩,fun y h => ((six S y).mp h.1).2⟩
 
-/-- The steps for the entries in J at every scale, together with the assembly equations. -/
 def Holds (J : Set Node) (y : Pair) : Prop :=
   (∀ h, ∀ i ∈ J, step (source S) h i (y.1 h)) ∧ Assembles y.1 y.2
 
-/-- The scalar field correlation with b = s = 1. -/
 def unit : Cov := FieldTheory.Scalar.RoundClosed.massiveResolvent 1 one_pos
 
-/-- For each entry i and every real number c, a table where the steps of the other five hold
-(`free`). For i from 3 to 6 this needs a consistent inference of S. Without step 1 the patterns
-below width 3 may be missing. Without 2 or 3 the pairing in the law may be c times the determined
-one. Without 4 the geometries and the coefficient may be those of another scale c. Without 5 one
-correlation is enough. Without 6 the coefficient may be any c. -/
 def table (i : Node) (c h : ℝ) (j : Node) : Value j :=
   match i, j with
   | .words, .words => fun n => {_f | c = 0 → 3 ≤ n}
@@ -68,7 +49,6 @@ def table (i : Node) (c h : ℝ) (j : Node) : Value j :=
   | _, .words => patterns S
   | _, j => values h j
 
-/-- These tables with the laws assembled from them. -/
 def other (i : Node) (c : ℝ) : Pair := (table S i c,fun h =>
   let x := table S i c h
   ⟨(x .index).1 + 3,(x .index).2,x .operators,(x .planes).1,(x .planes).2,x .fields,Equilibrium.answer⟩,
@@ -86,8 +66,6 @@ private theorem two : unit ∈ massiveCovariances 5 ∧ (2:ℂ) • unit ∈ mas
       (fun f => by rw [← e]; simp [unit]) _).mpr rfl)
   norm_num at c
 
-/-- For the table and law `other S i c` every step but step i holds. This uses a consistent
-inference of S unless i is entry 1 or 2. -/
 theorem free {J : Set Node} {i : Node} (out : i ∉ J) (m : S.MU ∨ i = .words ∨ i = .scores) (c : ℝ) :
     Holds S J (other S i c) := by
   refine ⟨fun h j hj => ?_,fun h => ?_⟩
@@ -109,8 +87,6 @@ theorem free {J : Set Node} {i : Node} (out : i ∉ J) (m : S.MU ∨ i = .words 
       | exact base c .planes
   · cases i <;> exact ⟨rfl,((builds_iff h (atScale h,resolved)).mpr rfl).2⟩
 
-/-- The pairs `other S i c` are not all equal. For any z some c gives a pair other than z, and for
-entries 2 to 6 one with a law other than that of z. -/
 theorem differ (i : Node) (z : Pair) :
     ∃ c, other S i c ≠ z ∧ ((other S i c).2 = z.2 → i = .words) := by
   by_contra! n
@@ -130,9 +106,6 @@ theorem differ (i : Node) (z : Pair) :
     exact two.2.2 (((Set.ext_iff.mp (eq (·.scalars)) _).mpr ⟨two.2.1,fun k => absurd k one_ne_zero⟩).2 rfl)
   | planes => exact zero_ne_one (eq (·.coefficient))
 
-/-- Each of the six is needed. When S has a consistent inference, for each entry i the other five
-steps and the assembly equations also hold for some table and law without step i. Their law is the
-determined one exactly for entry 1. -/
 theorem needed (m : S.MU) (i : Node) : ∃ y, Holds S {i}ᶜ y ∧ (¬∀ h, step (source S) h i (y.1 h)) ∧
     (y.2 = determinedLaw ↔ i = .words) := by
   obtain ⟨c,ne,l⟩ := differ S i found
@@ -140,8 +113,6 @@ theorem needed (m : S.MU) (i : Node) : ∃ y, Holds S {i}ᶜ y ∧ (¬∀ h, ste
   exact ⟨_,a,fun k => ne ((six S _).mp ⟨fun h j => (em (j = i)).elim (fun e => e ▸ k h) (a.1 h j),a.2⟩).2,
     l,by rintro rfl; rfl⟩
 
-/-- The steps in J with the assembly equations have a solution exactly when S has a consistent
-inference or J lacks step 1 or step 2. These two together carry the hypothesis on S. -/
 theorem solvable {J : Set Node} : (∃ y, Holds S J y) ↔ S.MU ∨ .words ∉ J ∨ .scores ∉ J := by
   constructor
   · rintro ⟨y,a,_⟩
@@ -152,8 +123,6 @@ theorem solvable {J : Set Node} : (∃ y, Holds S J y) ↔ S.MU ∨ .words ∉ J
     exacts [have r := (six S found).mpr ⟨m,rfl⟩; ⟨_,fun h i _ => r.1 h i,r.2⟩,
       ⟨_,free S out (.inr (.inl rfl)) 0⟩,⟨_,free S out (.inr (.inr rfl)) 0⟩]
 
-/-- The steps in J with the assembly equations have exactly one solution exactly when S has a
-consistent inference and J is all six. -/
 theorem whole (J : Set Node) : (∃! y, Holds S J y) ↔ S.MU ∧ J = Set.univ := by
   refine ⟨fun ⟨y,a,one⟩ => ?_,fun ⟨m,e⟩ => ?_⟩
   · have key i (m : S.MU ∨ i = .words ∨ i = .scores) : i ∈ J := by_contra fun out =>
@@ -162,8 +131,6 @@ theorem whole (J : Set Node) : (∃! y, Holds S J y) ↔ S.MU ∧ J = Set.univ :
     exact ⟨m,Set.eq_univ_of_forall fun i => key i (.inl m)⟩
   · simpa [e,Holds,run] using (Physics.determination.entailment S).determined.mp m
 
-/-- Steps 2 to 6 with the assembly equations determine the law and the entries 2 to 6 for every S,
-and give the first entry all patterns at every width from three. -/
 theorem five {J : Set Node} (sub : ∀ i, i ≠ .words → i ∈ J) {y : Pair} (a : Holds S J y) :
     y.2 = determinedLaw ∧ (∀ h i, i ≠ .words → y.1 h i = values h i) ∧
       ∀ h d, (y.1 h .words : Words) (d+3) = Finset.univ := by
@@ -183,9 +150,6 @@ theorem five {J : Set Node} (sub : ∀ i, i ≠ .words → i ∈ J) {y : Pair} (
     refine Finset.eq_univ_of_forall fun f => mem f ?_
     rw [((Physics.determination.{0,0}.score _ w l c).mp m).1]; positivity
 
-/-- Steps 4, 5 and 6 with the assembly equations determine the law except for its pairing matrix,
-for every S. Step 4 has a geometry only in dimension four, step 5 has a correlation only for the
-determined reflection, and step 6 needs at least one of each. -/
 theorem lastThree {J : Set Node} (sub : {.fields,.operators,.planes} ⊆ J) {y : Pair} (a : Holds S J y) :
     ∃ B : ℝ → Mat, y.2 = (fun h => {atScale h with pair := (B h,ground.2)},determinedLaw.2) := by
   have e h : y.1 h .index = (2,((y.1 h .index : Chosen).2.1,ground.2)) := by
@@ -211,16 +175,10 @@ theorem lastThree {J : Set Node} (sub : {.fields,.operators,.planes} ⊆ J) {y :
     (congrArg (fun p => {atScale h with pair := p})
       ((congrArg Equilibrium.Law.pair (a.2 h).1).trans (congrArg Prod.snd (e h))))
 
-/-- Entries 2 to 6 with the assembly equations determine the law for every S, also when S has no
-consistent inference. -/
 theorem lawFree : ∃! z : AllScales, ∃ x, Holds S {.words}ᶜ (x,z) := by
   obtain ⟨y,a⟩ := (solvable S (J := {.words}ᶜ)).mpr (.inr (.inl (by simp)))
   exact ⟨y.2,⟨y.1,a⟩,fun z ⟨x,b⟩ => (five S (fun _ => id) b).1.trans (five S (fun _ => id) a).1.symm⟩
 
-/-- Among all subsets of the six steps, exactly two can determine a unique law with the
-assembly equations. Steps 2 through 6 suffice for every S. All six do so exactly when S has a
-consistent inference. The table is quantified inside the law, so its uniqueness is a separate
-question (`whole`). -/
 theorem law_iff (J : Set Node) :
     (∃! z : AllScales, ∃ x, Holds S J (x,z)) ↔
       J = {.words}ᶜ ∨ (S.MU ∧ J = Set.univ) := by
@@ -258,34 +216,25 @@ theorem law_iff (J : Set Node) :
       rintro z ⟨x,h⟩
       exact congrArg Prod.snd (one (x,z) h)
 
-/-! ## The 128 first entries at each scale
 
-Step 2 reads widths `d + 3`. Step 1 relates the patterns to the inference system.
-With steps 2–6 and assembly fixed, the only free data are the subsets of patterns
-of lengths zero, one and two, independently at each scale. -/
 namespace LowWidths
 
-/-- A subset of the possible patterns at each of widths 0, 1 and 2. -/
 abbrev Low := Finset (Fin 0 → Bool) × Finset (Fin 1 → Bool) × Finset (Fin 2 → Bool)
 
-/-- Every longer pattern occurs. -/
 def extend (z : Low) : Words
   | 0 => z.1
   | 1 => z.2.1
   | 2 => z.2.2
   | _+3 => Finset.univ
 
-/-- Fill in the first entry and keep the other five at their determined values. -/
 def put (f : ℝ → Low) (h : ℝ) : Trial
   | .words => extend (f h)
   | i => values h i
 
 def restrict (a : Words) : Low := (a 0, a 1, a 2)
 
-/-- Tables and laws satisfying steps 2–6 and assembly. -/
 abbrev Reduced := { y : Pair // Holds S {Node.words}ᶜ y }
 
-/-- Every assignment of the short patterns gives a solution with the determined law. -/
 theorem assign (f : ℝ → Low) :
     Holds S {Node.words}ᶜ (put f, determinedLaw) := by
   refine ⟨?_, ((six always found).mpr ⟨⟨((),()),trivial,trivial⟩,rfl⟩).2⟩
@@ -298,8 +247,6 @@ theorem assign (f : ℝ → Low) :
   | operators => exact base h .operators
   | planes => exact base h .planes
 
-/-- Reading the first three widths at every scale is a bijection.
-Its inverse assembles every assignment with the same law. -/
 def classify : Reduced S ≃ (ℝ → Low) where
   toFun y h := restrict (y.val.1 h .words)
   invFun f := ⟨(put f, determinedLaw), assign S f⟩
@@ -324,8 +271,6 @@ def classify : Reduced S ≃ (ℝ → Low) where
     | planes => exact (rest h .planes (by simp)).symm
   right_inv := fun _ => rfl
 
-/-- Count the distinct first entries at any given scale among all solutions of
-steps 2–6 and assembly. The numbers of patterns are 1, 2 and 4, giving 2⁷ choices. -/
 theorem count (h : ℝ) :
     (Set.range (fun y : Reduced S => (y.val.1 h .words : Words))).ncard = 128 := by
   have eq : Set.range (fun y : Reduced S => (y.val.1 h .words : Words)) = Set.range extend := by
@@ -344,8 +289,6 @@ theorem count (h : ℝ) :
 
 def fullLow : Low := (Finset.univ, Finset.univ, Finset.univ)
 
-/-- Restoring the first step ties existence to the inference system and
-fills the three low widths at every scale. -/
 theorem restored_iff (f : ℝ → Low) :
     run S (put f, determinedLaw) ↔ S.MU ∧ f = fun _ => fullLow := by
   rw [six]
@@ -365,7 +308,6 @@ theorem restored_iff (f : ℝ → Low) :
 
 open Equilibrium.Context (Attainable all_of_mu)
 
-/-- The first entry contains all shorter prefixes of its triples. -/
 def Restricts (A : Words) : Prop :=
   ∀ (n : ℕ) (lt : n < 3) (g : Fin 3 → Bool), g ∈ A 3 →
     (fun i : Fin n => g (Fin.castLE lt.le i)) ∈ A n
@@ -382,14 +324,11 @@ private theorem fill {A : Words} (h : Restricts A) (a : A 3 = Finset.univ)
   rw [e] at u
   exact u
 
-/-- The all-yes triple is attainable exactly when S has a consistent inference. -/
 theorem triple_iff : Attainable S (fun _ : Fin 3 => true) ↔ S.MU := by
   refine ⟨?_, fun m => all_of_mu S m _⟩
   rintro ⟨g, c, T, sound, pattern⟩
   exact ⟨(g,c), sound 0 g c ((pattern 0).mp rfl)⟩
 
-/-- On solutions of steps 2–6 and assembly, step 1 is equivalent to attainability
-of the all-yes triple and retention of each triple’s shorter prefixes at every scale. -/
 theorem first_iff (y : Reduced S) :
     run S y.val ↔ Attainable S (fun _ : Fin 3 => true) ∧
       ∀ h, Restricts (y.val.1 h .words) := by

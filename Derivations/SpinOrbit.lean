@@ -5,8 +5,6 @@ public import Derivations.Cylinder
 
 @[expose] public section
 
-/-! Rotate both affine singlets by the existing event chart. Three orthogonal Hopf measurements give
-the magnetic stress of the spin lift, including the normalization from the half-Clifford connection. -/
 namespace Physics.SpinOrbit
 noncomputable section
 open Gauge SpinProjection FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
@@ -95,7 +93,6 @@ theorem complete {z : Pair} (hz : unitPoint z) (i j : Fin 3) :
   change (Mᵀ * M) i j = _
   rw [k,Matrix.one_apply]
 
-/-- Mixed Maxwell stress for a purely magnetic field. -/
 def stress (b : Fin 3 → ℝ) : Idx → Idx → ℝ :=
   Fin.cases (Fin.cases (-Maxwell.energy 0 b) (fun _ => 0))
     (fun i => Fin.cases 0 fun j => (if i = j then Maxwell.energy 0 b else 0) - b i*b j)
@@ -120,7 +117,6 @@ def field (v z : Pair) := n (rotate z v)
 def jet (v z : Pair) (i j : Fin 3) :=
   _root_.deriv (fun s => field v (move i z s) j) 0
 
-/-- Differentiate the rotated field along the original frame curves. -/
 theorem derivative (f : Radiation.Facts) (v z : Pair) (i j : Fin 3) :
     HasDerivAt (fun s => field v (move i z s) j)
       (Radiation.read (rotate z v) (Radiation.dx i (hopf j))) 0 := by
@@ -150,7 +146,6 @@ theorem curl (f : Radiation.Facts) (v z : Pair) :
       show (1:Fin 3)+2=0 from rfl,show (2:Fin 3)+1=0 from rfl,show (2:Fin 3)+2=1 from rfl] <;>
     ring
 
-/-- Embed a five-mode profile in the eight columns along v in the two triplets. -/
 def embedding (v : Pair) : Matrix (Fin 8) (Fin 5) ℂ :=
   !![v 0,0,0,0,0;0,v 0,0,0,0;0,0,v 0,0,0;0,0,0,1,0;
     0,0,0,0,1;v 1,0,0,0,0;0,v 1,0,0,0;0,0,v 1,0,0]
@@ -212,8 +207,6 @@ theorem opposite (g : Gauge.Facts) {v : Pair} (hv : unitPoint v) :
     norm_num [EightCircle.blocks,EightCurrent.K,EightCurrent.low,Matrix.trace,Matrix.diag,
       Matrix.one_apply,Fin.sum_univ_succ] <;> ring
 
-/-- Maxwell's endomorphism equation for the eight-column observation.
-The field is static. Its spatial derivatives are along the marked frame. -/
 def Equation (v z : Pair) (u : ℂ) :=
   let M := EightCurrent.observe (generator v) u z
   Maxwell.Equation (I • field v z) 0 (I • jet v z)

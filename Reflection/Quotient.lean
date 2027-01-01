@@ -4,11 +4,6 @@ public import Determination
 
 @[expose] public section
 
-/-!
-# The finite Maxwell quotient
-The skew pairing is bilinear, so the second coordinate uses transpose.
-A Hermitian adjoint enters only in the construction of a left inverse.
--/
 namespace Return.Quotient
 noncomputable section
 open Physics Physics.Pairing

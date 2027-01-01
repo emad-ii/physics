@@ -5,11 +5,6 @@ public import Reflection.Forms
 
 @[expose] public section
 
-/-!
-# What the two chosen directions fix
-Everything here uses the doubled lattice and the dot product divided
-by four. The two directions themselves are specified in this comparison.
--/
 namespace Return.Grading
 open Physics.TwoClocks SignedWords
 set_option maxHeartbeats 2200000
@@ -110,9 +105,6 @@ theorem census : complement.length = 72 ∧ clockGrade.length = 81 ∧
       (clockGrade.filter fun r => decide ((p r,q r) = c)).length = 27 := by
   decide +kernel
 
-/-- The occupation pattern from which `one_step` obtains a quadratic root r by one reflection. Its
-entry is 1 where r is 2 and, if the entries of r sum to zero, also at the first of the indices 0, 1,
-2 where r vanishes. All other entries are −1. -/
 def starter (r : Weight) : Weight := fun i =>
   if r i = 2 ∨ ((∑ j, r j) = 0 ∧ i = if r 0 = 0 then 0 else if r 1 = 0 then 1 else 2) then 1 else -1
 

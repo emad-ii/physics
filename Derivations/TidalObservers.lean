@@ -8,9 +8,6 @@ import all Derivations.PatchConnection
 
 @[expose] public section
 
-/-! Ten Ricci measurements and ten tidal measurements determine the full curvature at any one
-nonzero rapidity. For local solutions of Einstein’s vacuum equations at the same scale, the ten
-tidal measurements suffice. -/
 open private Physics.MatterDuality.symm from Derivations.MatterDuality
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 
@@ -23,7 +20,6 @@ open Real (sinh cosh)
 open scoped Matrix
 set_option maxHeartbeats 1800000
 
--- Direction indices 0, 2 and 4 are the positive axes.
 def pack (R : Curvature) (B : Fin 9 → Idx → Idx → ℝ) : Values :=
   ![scan R (direction 0) 0 1 1, scan R (direction 0) 0 1 2, scan R (direction 0) 0 1 3,
     scan R (direction 0) 0 2 2, scan R (direction 0) 0 2 3,
@@ -49,7 +45,6 @@ theorem derivatives (R : Curvature) : infinitesimal R = sample R := by
   funext i
   fin_cases i <;> norm_num [sample,TidalSample.slope,slot,ObserverData.oddPart,direction,Fin.sum_univ_three]
 
-/-- Opposite boosts give the derivative exactly at any nonzero rapidity. -/
 theorem central (R : Curvature) {s : ℝ} (hs : s ≠ 0) : differences R s = sample R := by
   have z := Real.sinh_ne_zero.mpr hs
   have c := Real.cosh_pos s
@@ -79,8 +74,6 @@ private theorem expansion (R : Curvature) (s : ℝ) :
     norm_num [finite,pack,scan,ObserverData.shape,ObserverData.evenPart,ObserverData.oddPart,
       direction,slot,boost,TidalSample.slope,Fin.sum_univ_three]
 
-/-- Ricci and the five rest entries determine the even part of each transverse measurement. One
-boost gives the remaining odd part. -/
 theorem single {R S : Curvature} (r : Algebraic R) (q : Algebraic S)
     (c : curvatureRicci R = curvatureRicci S) {s : ℝ} (hs : s ≠ 0) :
     finite R s = finite S s ↔ R = S := by

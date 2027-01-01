@@ -7,11 +7,7 @@ import all Derivations.MatterDuality
 
 @[expose] public section
 
-/-! Twenty scalar coordinates for a pointwise algebraic curvature.
 
-The ten Ricci entries leave five electric and five magnetic entries. The
-latter can be read on transverse screens using the infinitesimal change of
-the tidal tensor along each seed boost. -/
 open private Physics.PatchConnection.pairs from Derivations.PatchConnection
 open private Physics.MatterDuality.sub from Derivations.MatterDuality
 
@@ -84,7 +80,6 @@ private theorem kernel {R : Curvature} (h : Algebraic R)
       linarith only [a00,a01,a02,a03,a11,a12,a13,a22,a23,a33,e11,e12,e13,e22,e23,u,t,m,n,o,j]
   exact Physics.PatchConnection.pairs l r (by intro a k i q; simp) (by intro a k i q; simp) s
 
-/-- The twenty independent measurements determine every component. -/
 theorem complete {R S : Curvature} (r : Algebraic R) (s : Algebraic S) :
     curvatureRicci R = curvatureRicci S ∧ sample R = sample S ↔ R = S := by
   constructor
@@ -102,8 +97,6 @@ theorem complete {R S : Curvature} (r : Algebraic R) (s : Algebraic S) :
   · rintro rfl; exact ⟨rfl,rfl⟩
 
 
-/-- Upper triangular coordinates in the plane order 01, 02, 03, 12, 13, 23.
-The two mixed entries with thirds come from the 0123 cyclic identity. -/
 def blocks (C : Tensor) (v : Values) : Fin 6 → Fin 6 → ℝ :=
   let a := v 7/2 - C 0 2
   let b := -(v 9/2)
@@ -131,12 +124,9 @@ def plane : Idx → Idx → Fin 6 :=
 def orientation (i j : Idx) : ℝ :=
   if i < j then 1 else if j < i then -1 else 0
 
-/-- Construct an algebraic curvature tensor with the given Ricci tensor and ten tidal measurements.
--/
 def decode (C : Tensor) (v : Values) : Curvature := fun i j k l =>
   (orientation i j * orientation k l) * blocks C v (plane i j) (plane k l)
 
--- The cyclic sum is a four-form once pair exchange and skew hold.
 private theorem cyclic {R : Curvature} (l : SkewLeft R) (r : SkewRight R)
     (p : ∀ a b c d, R a b c d = R c d a b) (base : bianchiRow R 0 1 2 3 = 0)
     (a b c d : Idx) : bianchiRow R a b c d = 0 := by
@@ -196,8 +186,6 @@ private theorem valid (C : Tensor) (v : Values) : Algebraic (decode C v) := by
   norm_num [bianchiRow,decode,orientation,plane,blocks]
   ring
 
-/-- At the algebraic level every symmetric Ricci tensor allows every choice of the ten tidal
-measurements. -/
 theorem realize (C : Tensor) (v : Values) (h : ∀ i j, C i j = C j i) :
     Algebraic (decode C v) ∧ curvatureRicci (decode C v) = C ∧ sample (decode C v) = v := by
   refine ⟨valid C v,?_,?_⟩

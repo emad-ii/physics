@@ -21,9 +21,6 @@ public import Mathlib.Tactic.FinCases
 @[expose] public section
 
 section
-/-! Uniqueness of the state with the specified occupations on every finite product of mode
-operators, using null vectors and the scalar exchange rule. The argument works independently of
-finite matrix units. -/
 
 namespace FieldTheory.Vacuum
 
@@ -34,7 +31,6 @@ variable {A I : Type*} [Ring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A]
 
 abbrev State (A : Type*) [Ring A] [Algebra ℂ A] [PartialOrder A] := A →ₚ[ℂ] ℂ
 
-/-- The signed choice interchanges particle and hole in the negative modes. -/
 def signedAnnihilator (positive : I → Bool) (ψ : I → A) (i : I) : A :=
   if positive i then ψ i else star (ψ i)
 
@@ -59,7 +55,6 @@ theorem null_left (φ : State A) (a : A) (h : φ (star a * a) = 0) (x : A) :
   have hh := PositiveLinearMap.norm_map_star_mul_le φ a x
   simpa [h] using hh
 
-/-- An operator tagged true creates a particle. An operator tagged false annihilates one. -/
 def letter (a : I → A) (l : Bool × I) : A :=
   if l.1 then star (a l.2) else a l.2
 
@@ -78,11 +73,9 @@ theorem word_append (a : I → A) (p q : List (Bool × I)) :
 def delta (i : I) (l : Bool × I) : A :=
   if l.1 && decide (i = l.2) then 1 else 0
 
-/-- The scalar exchange rule for moving one annihilator to the right. -/
 def Exchange (a : I → A) : Prop :=
   ∀ i l, a i * letter a l = -(letter a l * a i) + delta i l
 
-/-- Contract the incoming annihilator against a product of operators, recording the signs. -/
 def contract (a : I → A) (i : I) : List (Bool × I) → A
   | [] => 0
   | l :: ls => delta i l * word a ls - letter a l * contract a i ls
@@ -100,9 +93,6 @@ theorem move_to_right (a : I → A) (hex : Exchange a) (i : I)
     abel
 
 omit [StarModule ℂ A] [StarOrderedRing A] [SelfAdjointDecompose A] in
-/-- Two states that agree on all products of fewer than `n` mode operators agree on
-`word a ps * contract a i ls` when `ps ++ ls` has length at most `n`. The contraction leaves only
-shorter products. -/
 theorem contract_congr (a : I → A) (i : I) (φ χ : State A)
     (ls ps : List (Bool × I)) (n : Nat) (hlen : (ps ++ ls).length ≤ n)
     (heq : ∀ us : List (Bool × I), us.length < n → φ (word a us) = χ (word a us)) :
@@ -121,8 +111,6 @@ theorem contract_congr (a : I → A) (i : I) (φ χ : State A)
       apply ih
       simpa [List.length_append,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using hlen
 
-/-- The occupation measurements fix all expectations of operator products. A creator in the first
-position gives zero. Moving an initial annihilator to the right leaves only shorter products. -/
 theorem word_unique (a : I → A) (hex : Exchange a) (φ χ : State A)
     (hφ1 : φ 1 = 1) (hχ1 : χ 1 = 1)
     (hφ : ∀ i, φ (star (a i) * a i) = 0) (hχ : ∀ i, χ (star (a i) * a i) = 0)
@@ -148,7 +136,6 @@ theorem word_unique (a : I → A) (hex : Exchange a) (φ χ : State A)
       · simp only [word,letter,ite_true]
         rw [null_left φ _ (hφ i), null_left χ _ (hχ i)]
 
-/-- The scalar all-pairs form of fermion exchange, prior to the sign change. -/
 def FermionExchange (ψ : I → A) : Prop :=
   ∀ (l m : Bool × I), letter ψ l * letter ψ m + letter ψ m * letter ψ l =
     if (l.1 != m.1) && decide (l.2 = m.2) then 1 else 0
@@ -186,8 +173,6 @@ theorem relabel_exchange (positive : I → Bool) (ψ : I → A) (h : FermionExch
   rw [←hh]
   abel
 
-/-- Two positive normalized states giving the specified signed mode measurements agree on every
-product of the original generators. -/
 theorem signed_word_unique (positive : I → Bool) (ψ : I → A)
     (hex : FermionExchange ψ) (φ χ : State A) (hφ1 : φ 1 = 1) (hχ1 : χ 1 = 1)
     (hφ : ∀ i, φ (ψ i * star (ψ i)) = if positive i then 1 else 0)
@@ -209,8 +194,6 @@ theorem signed_word_unique (positive : I → Bool) (ψ : I → A)
     (ls.map (relabel positive))
   simpa [hw] using h
 
-/-- The occupation measurements determine the functional on the linear span of products of
-generators. -/
 theorem signed_span_unique (positive : I → Bool) (ψ : I → A)
     (hex : FermionExchange ψ) (φ χ : State A) (hφ1 : φ 1 = 1) (hχ1 : χ 1 = 1)
     (hφ : ∀ i, φ (ψ i * star (ψ i)) = if positive i then 1 else 0)
@@ -224,8 +207,6 @@ theorem signed_span_unique (positive : I → Bool) (ψ : I → A)
   | add _ _ _ _ hi hj => simp [hi,hj]
   | smul _ _ _ hi => simp [hi]
 
-/-- Continuous states agree on the completed algebra once the products of generators have dense
-span. The argument works independently of a spectral realization of the modes. -/
 theorem signed_completed_unique [TopologicalSpace A] (positive : I → Bool) (ψ : I → A)
     (hex : FermionExchange ψ) (φ χ : State A) (hφ1 : φ 1 = 1) (hχ1 : χ 1 = 1)
     (hφ : ∀ i, φ (ψ i * star (ψ i)) = if positive i then 1 else 0)
@@ -239,7 +220,6 @@ theorem signed_completed_unique [TopologicalSpace A] (positive : I → Bool) (ψ
     (isClosed_eq cφ cχ))
   exact dense x
 
-/-- For a C*-algebra the state is already continuous by positivity. -/
 theorem signed_CStar_unique {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (positive : I → Bool) (ψ : I → B) (hex : FermionExchange ψ)
     (φ χ : State B) (hφ1 : φ 1 = 1) (hχ1 : χ 1 = 1)
@@ -254,7 +234,6 @@ end FieldTheory.Vacuum
 end
 
 section
-/-! Finite occupation spaces and the recursive block realization of exchange. -/
 
 namespace FieldTheory.Vacuum.Finite
 
@@ -313,8 +292,6 @@ private theorem tail_exchange {n : Nat} (m k : Mat n) :
     tail m * tail k + tail k * tail m = fromBlocks (m*k+k*m) 0 0 (m*k+k*m) := by
   simp [tail,fromBlocks_multiply,fromBlocks_add]
 
-/-- The annihilation matrices `mode n i false` and the creation matrices `mode n i true` satisfy the
-canonical anticommutation relations. -/
 theorem exchange (n : Nat) (i j : Fin n) (b c : Bool) :
     mode n i b * mode n j c + mode n j c * mode n i b =
       if (b != c) && decide (i = j) then 1 else 0 := by
@@ -332,7 +309,6 @@ theorem exchange (n : Nat) (i j : Fin n) (b c : Bool) :
         simp only [Fin.succ_inj]
         split <;> simp
 
-/-- The bit corresponding to a positive mode is unoccupied. -/
 def occupation : (n : Nat) → (Fin n → Bool) → Bits n
   | 0, _ => ()
   | n+1, p =>
@@ -360,7 +336,6 @@ theorem expectation_reading (n : Nat) (p : Fin n → Bool) (i : Fin n) :
       cases h : p 0 <;> simpa [expectation,occupation,h,tail,
         fromBlocks_multiply] using hw
 
-/-- The vector state of the selected occupation basis vector. -/
 noncomputable def occupationState (n : Nat) (p : Fin n → Bool) :
     Mat n →ₚ[ℂ] ℂ where
   toFun := expectation n p
@@ -378,7 +353,6 @@ theorem occupationState_reading (n : Nat) (p : Fin n → Bool) (i : Fin n) :
     occupationState n p (mode n i false * (mode n i false)ᴴ) =
       if p i then 1 else 0 := expectation_reading n p i
 
-/-- Occupation parity: each generator changes parity. -/
 def parity : (n : Nat) → Bits n → ℂ
   | 0, _ => 1
   | n+1, Sum.inl v => parity n v
@@ -410,8 +384,6 @@ theorem grading_anticomm (n : Nat) (i : Fin n) (b : Bool) :
     · rw [grading_succ,mode_succ,tail_exchange,ih]
       exact fromBlocks_zero
 
-/-- The first-mode inclusion. The lower block implements the parity sign
-that each existing creation or annihilation operator acquires. -/
 def liftMatrix (n : Nat) (M : Mat n) : Mat (n+1) :=
   fromBlocks M 0 0 (grading n * M * grading n)
 
@@ -453,8 +425,6 @@ def inclusion (n : Nat) : Mat n →ₐ[ℂ] Mat (n+1) where
   commutes' z := by
     simp only [Algebra.algebraMap_eq_smul_one,include_smul,include_one]
 
-/-- The finite matrices have no inaccessible part: all four blocks are
-obtained by products of modes and lifted lower-stage matrices. -/
 theorem gen_full (n : Nat) (S : Subalgebra ℂ (Mat n))
     (hS : ∀ i b, mode n i b ∈ S) (M : Mat n) : M ∈ S := by
   induction n with
@@ -488,7 +458,6 @@ theorem gen_full (n : Nat) (S : Subalgebra ℂ (Mat n))
       ext (i|i) (j|j) <;> rfl
     simpa [fromBlocks_add,hr] using h
 
-/-- The concrete finite model has exactly one state with the given occupation measurements. -/
 theorem occupationState_unique (n : Nat) (p : Fin n → Bool)
     (φ : Mat n →ₚ[ℂ] ℂ) (h1 : φ 1 = 1)
     (hr : ∀ i, φ (mode n i false * (mode n i false)ᴴ) = if p i then 1 else 0) :
@@ -534,10 +503,6 @@ end FieldTheory.Vacuum.Finite
 end
 
 section
-/-! Existence and uniqueness of the state with the specified signed mode measurements on a
-C*-algebra. Assume the exchange relations for the modes, a dense span of their finite products and a
-representation with a normalized state on its target giving those measurements. The representation
-need not be faithful. -/
 
 namespace FieldTheory.Vacuum.Universal
 
@@ -548,8 +513,6 @@ section Pullback
 variable {A B I : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [DecidableEq I]
 
-/-- Positivity of a representation follows by testing squares and their
-finite sums. Injectivity, surjectivity, and any norm estimate are irrelevant. -/
 theorem monotone_rep (π : A →⋆ₐ[ℂ] B) : Monotone π := by
   have pos (x : A) (hx : 0 ≤ x) : 0 ≤ π x := by
     have hx' := StarOrderedRing.nonneg_iff.mp hx
@@ -564,7 +527,6 @@ theorem monotone_rep (π : A →⋆ₐ[ℂ] B) : Monotone π := by
   intro x y h
   exact sub_nonneg.mp (by simpa only [map_sub] using pos (y-x) (sub_nonneg.mpr h))
 
-/-- Pull back a state along a representation. -/
 def pullback (π : A →⋆ₐ[ℂ] B) (ω : State B) : State A where
   toLinearMap := ω.toLinearMap.comp π.toAlgHom.toLinearMap
   monotone' := ω.monotone'.comp (monotone_rep π)
@@ -572,8 +534,6 @@ def pullback (π : A →⋆ₐ[ℂ] B) (ω : State B) : State A where
 @[simp] theorem pullback_apply (π : A →⋆ₐ[ℂ] B) (ω : State B) (x : A) :
     pullback π ω x = ω (π x) := rfl
 
-/-- A single signed occupation representation supplies existence. Uniqueness on finite products
-gives agreement and completion on the source independently. -/
 theorem signed_determination_of_representation (p : I → Bool) (ψ : I → A)
     (hex : FermionExchange ψ)
     (dense : Dense (↑(Submodule.span ℂ (Set.range (word ψ))) : Set A))
@@ -595,8 +555,6 @@ end FieldTheory.Vacuum.Universal
 end
 
 section
-/-! The global occupation representation on the Hilbert space of finite
-sets of modes. The bounded maps are constructed directly on ℓ². -/
 
 namespace FieldTheory.Vacuum.GlobalOccupation
 
@@ -639,7 +597,6 @@ def toggleEquiv (i : ℕ) : Finset ℕ ≃ Finset ℕ where
   left_inv := toggle_toggle i
   right_inv := toggle_toggle i
 
-/-- Reindex a square-summable vector along a bijection. -/
 noncomputable def permute (e : Finset ℕ ≃ Finset ℕ) (f : Occupation) : Occupation :=
   ⟨fun s => f (e s), by
     apply memℓp_gen
@@ -656,8 +613,6 @@ theorem permute_norm (e : Finset ℕ ≃ Finset ℕ) (f : Occupation) :
   simp only [Real.rpow_two] at he
   nlinarith [norm_nonneg (permute e f), norm_nonneg f]
 
-/-- Reindexing by toggling `i`, followed by multiplication with a pointwise weight `w` of magnitude
-at most one. -/
 noncomputable def weightedToggle (i : ℕ) (w : Finset ℕ → ℂ)
     (hw : ∀ s, ‖w s‖ ≤ 1) : Operators := by
   let h (f : Occupation) := permute (toggleEquiv i) f
@@ -678,7 +633,6 @@ noncomputable def weightedToggle (i : ℕ) (w : Finset ℕ → ℂ)
     rw [norm_mul]
     exact mul_le_of_le_one_left (norm_nonneg _) (hw s))
 
-/-- The Koszul sign counts precisely the occupied labels below the slot. -/
 def sign (i : ℕ) (s : Finset ℕ) : ℂ := (-1) ^ (s.filter (· < i)).card
 
 @[simp] theorem sign_sq (i : ℕ) (s : Finset ℕ) : sign i s * sign i s = 1 := by
@@ -712,8 +666,6 @@ theorem sign_toggle_below {i j : ℕ} (h : i < j) (s : Finset ℕ) :
       pow_succ, sign]
     ring
 
-/-- False removes a particle, true inserts one. The output-set coordinate
-determines which of the two complementary cases is enabled. -/
 def weight (i : ℕ) (b : Bool) (s : Finset ℕ) : ℂ :=
   if decide (i ∈ s) = b then sign i s else 0
 
@@ -785,8 +737,6 @@ theorem ladder_exchange (i j : ℕ) (b c : Bool) :
     · rw [weight_toggle_above h, weight_toggle_below h]
       ring
 
-/-- The vector with coefficient one at the empty occupation and zero elsewhere. The same vector is
-used for every choice of signs. -/
 def vacuum : Occupation := lp.single 2 ∅ 1
 
 theorem annihilator_kills_empty (i : ℕ) : ladder i false vacuum = 0 := by
@@ -802,8 +752,6 @@ theorem annihilator_kills_empty (i : ℕ) : ladder i false vacuum = 0 := by
     simp [vacuum,lp.single_apply,Pi.single_eq_of_ne hs,weight,hi]
 
 open scoped ComplexOrder in
-/-- The empty-set vector defines a positive continuous functional on the
-full bounded-operator C*-algebra. -/
 def vacuumState : Operators →ₚ[ℂ] ℂ where
   toLinearMap :=
     { toFun := fun A => inner ℂ vacuum (A vacuum)
@@ -841,8 +789,6 @@ theorem vacuumState_complement (i : ℕ) :
   rw [he, vacuumState_one] at h
   exact h
 
-/-- Undo the particle-hole exchange on negative-frequency modes. The
-Hilbert space and empty vacuum themselves are independent of the signs. -/
 def signedMode (p : ℕ → Bool) (i : ℕ) : Operators := ladder i (!p i)
 
 theorem signed_reading (p : ℕ → Bool) (i : ℕ) :
@@ -860,8 +806,6 @@ theorem signedMode_exchange (p : ℕ → Bool) : FermionExchange (signedMode p) 
   · cases hi : p i <;> cases hj : p j <;> cases b <;> cases c <;>
       simp [signedMode,letter,hi,hj,ladder_adjoint,ladder_exchange,hij]
 
-/-- The CAR imply the orthogonal-mode norm bound without choosing a
-simultaneous eigenbasis of the occupation operators. -/
 theorem finite_field_bound (p : ℕ → Bool) (s : Finset ℕ) (z : ℕ → ℂ) :
     ‖∑ i ∈ s, z i • signedMode p i‖ ≤ Real.sqrt (∑ i ∈ s, ‖z i‖ ^ 2) := by
   let A : Operators := ∑ i ∈ s, z i • signedMode p i
@@ -959,7 +903,6 @@ theorem finiteField_bound (p : ℕ → Bool) (z : ℕ →₀ ℂ) :
   simp only [Finsupp.sum, LinearMap.toSpanSingleton_apply]
   simpa only [← hnorm, Real.sqrt_sq (norm_nonneg _)] using finite_field_bound p z.support z
 
-/-- The concrete field map on all square-summable mode coefficients. -/
 def completedField (p : ℕ → Bool) : ModeSpace →L[ℂ] Operators :=
   (finiteField p).extendOfNorm coefficients
 

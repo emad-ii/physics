@@ -7,9 +7,6 @@ import all Physics.Cascade.Affine
 
 @[expose] public section
 
-/-! The traceless part of the five-mode energy, the Maxwell inverse and the spin lift give three
-descriptions of the same doublet. The identities use integer hypercharge and the frame of the unit
-round cylinder. -/
 open private Physics.Affine.partner_action from Physics.Cascade.Affine
 
 namespace Physics.SpinProjection
@@ -21,8 +18,6 @@ set_option maxHeartbeats 2000000
 
 def Y : Five := (5:ℂ) • ((energy.trace / 5) • (1 : Five) - energy)
 
-/-- The three quadratic coordinates of the spinor, in the
-radiation basis. -/
 def hopf : Radiation.Vector :=
   ![![0,1,0,0,0,0,0,0], ![0,0,1,0,0,0,0,0], ![0,0,0,1,0,0,0,0]]
 
@@ -153,8 +148,6 @@ def down : Spinor := partner 1
 def wave (f : Spinor) (ω t : ℝ) := phase ω t • f
 def response (x : FrameBoost.S) := I • triplet (potential (chart x.val))
 
-/-- Minimal coupling in temporal gauge as an equation to test on
-polynomial spinors, using the projected potential at every point. -/
 def weyl (q : ℂ) (ψ : ℝ → Spinor) (t : ℝ) (x : FrameBoost.S) : Prop :=
   HasDerivAt (fun s => atPoint x (ψ s))
     ((-I) • (atPoint x (dirac (ψ t)) - q • (response x *ᵥ atPoint x (ψ t)))) t
@@ -232,8 +225,6 @@ theorem same_current (a : Affine.Facts) (g : Gauge.Facts) (x : FrameBoost.S) (ω
   rw [current,compressed g (a.unit x),wave,wave,map_smul,map_smul,
     phase_cancel,phase_cancel,p,m,signed]
 
-/-- Compare the projected current before taking the trace or the stress.
-This fixes the coefficient in front of the opposite columns. -/
 theorem coefficient (a : Affine.Facts) (g : Gauge.Facts) (x : FrameBoost.S) (q : ℂ) (ω t : ℝ) :
     q • current x ω t = MaxCurrent.lifted Y (chart x.val) ↔ q = 1 := by
   rw [same_current a g, compressed g (a.unit x)]
@@ -259,7 +250,6 @@ theorem energy_fixed {z : Pair} (hz : unitPoint z) :
     exact m
   rw [Maxwell.energy,one,zero_dotProduct,zero_add]
 
-/-- The two antipodal magnetic measurements have the same energy. -/
 theorem energy_forgets {z : Pair} (hz : unitPoint z) :
     n (mate z) = -n z ∧ n (mate z) ≠ n z ∧
     Maxwell.energy 0 (magnetic (mate z)) = Maxwell.energy 0 (magnetic z) := by
@@ -287,9 +277,6 @@ open FieldTheory.Cartan FieldTheory.Cartan.Contractions
 open FieldTheory.Cartan.FieldVacuum (curvature Point)
 open Foundation.Root Single
 
-/-- The Einstein response vanishes at each vacuum point. At the
-same point the field has positive energy density, so a nonzero
-coupling to that density is incompatible with the vacuum geometry. -/
 theorem obstruction {Z : AllScales} (geo : GeometryFacts Z) {H : ℝ}
     {p : Patch} (hp : p ∈ (Z.1 H).patches) {x : FieldTheory.Cartan.FieldVacuum.Point}
     (hx : x ∈ p.U) {z : Pair} (hz : unitPoint z) (κ : ℝ) :
@@ -299,11 +286,6 @@ theorem obstruction {Z : AllScales} (geo : GeometryFacts Z) {H : ℝ}
   rw [geo.ricci H p hp x hx,geo.scalar H p hp x hx,energy_fixed hz]
   constructor <;> intro h <;> linarith
 
-/-- Conditions at the event x and time t on a charge q, a frequency ω and a field pair F. The
-current of the profiles `up` and `down` times q equals the projected hypercharge matrix `Y`, F
-solves the radiation problem with source `Y`, and the two profiles at frequency ω satisfy `weyl`
-with charges q and −q. For every solution `fromRun` shows that they hold exactly when q = 1, ω is
-the energy gap of the five modes and F = (0, `hopf`). -/
 def Solution (x : FrameBoost.S) (t : ℝ) (q : ℂ) (ω : ℝ)
     (F : Radiation.Vector × Radiation.Vector) : Prop :=
   q • current x ω t = MaxCurrent.lifted Y (chart x.val) ∧

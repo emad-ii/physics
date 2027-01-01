@@ -5,9 +5,6 @@ public import Derivations.Gravity
 
 @[expose] public section
 
-/-! The static spin lift and the Einstein response. In the orthonormal frame
-at radius r with fibre metric −Re tr(XY)/2, the equation with the Yang–Mills
-stress holds exactly when H²r² = 1/2 and κ = 4r², for r > 0. -/
 namespace Physics.Cylinder
 noncomputable section
 open RoundGauge Gravity FieldTheory.Cartan FieldTheory.Cartan.Contractions
@@ -25,7 +22,6 @@ theorem spin_gram (i j : Fin 3) : gram i j = if i = j then 1/4 else 0 := by
       show spinB.trace = 0 by simp [spinB,Matrix.trace,Matrix.diag,Fin.sum_univ_two],
       show spinC.trace = 0 by simp [spinC,Matrix.trace,Matrix.diag,Fin.sum_univ_two]]
 
-/-- Curvature scales as 1/r², hence a fourth power in the energy. -/
 def density (r : ℝ) := (∑ i, gram i i) / (2*r^4)
 
 def stress (r : ℝ) : Idx → Idx → ℝ :=
@@ -42,8 +38,6 @@ theorem traceless (r : ℝ) : ∑ i, stress r i i = 0 := by
   norm_num [Fin.sum_univ_four, components, div_eq_mul_inv]
   ring
 
-/-- At a point where the curvature has the static FLRW form with k=+1 and radius r > 0, the Einstein
-tensor with cosmological term 3H² equals κ times `stress r` exactly when H²r² = 1/2 and κ = 4r². -/
 theorem cylinder {r : ℝ} (hr : 0 < r) {v : Single.Patch} {x : FieldVacuum.Point}
     (shape : FieldVacuum.curvature v.E v.Γ x = flrw r 0 0 1)
     (H κ : ℝ) :

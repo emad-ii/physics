@@ -6,9 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 
 @[expose] public section
 
-/-! Two rotated CAR modes. The free flow transfers occupation coherently.
-We compare two limits of a specified observation protocol, the nonselective
-projective readout of the symmetric mode after each free step. -/
 namespace Physics.RotatedTransport
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -91,7 +88,6 @@ private theorem rev (ne : i ≠ j) : R i j * hop i j * R i j = hop j i := by
   rw [hop,hop,← mul_assoc,c,neg_mul,mul_assoc,b,mul_neg,neg_neg,
     mul_assoc,mul_assoc,inv ne,mul_one]
 
-/-- Read the symmetric occupation and forget the outcome. -/
 def erase (i j : Mode) (X : A) := P i j * X * P i j + (1-P i j) * X * (1-P i j)
 
 private theorem erase_eq (i j : Mode) (X : A) :
@@ -150,8 +146,6 @@ private theorem sinc_identity (x : ℝ) :
   rw [u]
   ring
 
-/-- For n repeated nonselective measurements with step sₙ
-tending to zero, the diffusion time is the limit of n·sₙ²/2. -/
 theorem diffusion (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j)
     {s : ℕ → ℝ} {t : ℝ} (small : Tendsto s atTop (𝓝 0))
     (scale : Tendsto (fun n : ℕ => (n:ℝ) * s n ^ 2 / 2) atTop (𝓝 t)) :
@@ -216,8 +210,6 @@ theorem distinct (ne : i ≠ j) : contrast i j ≠ 0 := by
   rw [map_zero,(spec 0).1] at m
   exact zero_ne_one m
 
-/-- When the two gaps differ, the free flow at the half beat π / `delta i j` exchanges the
-occupation projectors `P i j` and `Q i j`. -/
 theorem half_beat (r : Entailment.run S y) (h : ℝ) (nd : delta i j ≠ 0) :
     (y.2.2 h).flow (Real.pi / delta i j) (P i j) = Q i j ∧
     (y.2.2 h).flow (Real.pi / delta i j) (Q i j) = P i j := by
@@ -252,10 +244,6 @@ theorem half_beat (r : Entailment.run S y) (h : ℝ) (nd : delta i j ≠ 0) :
 open ResolvedTransport (thermal_vortex exponent measuredOdds vortex pressure)
 open FieldTheory.Scalar.RoundClosed (coeff)
 
-/-- Three ways to obtain the same multiplier. The lowest excited scalar heat mode, the odds ratio
-and the repeated nonselective readout of a pair two gaps apart coincide. The last clause inserts the
-rate 4 into a Taylor–Green field on flat space, whose viscosity must then be 2. The field is an
-added example. By `any_viscosity` the same spatial profile accepts every other rate. -/
 theorem matched_limit (r : Entailment.run S y) (h : ℝ) :
     ∃ i j k : Mode, ∃ m : FieldTheory.Scalar.RoundBasis.Mode 5,
       gap i = 3/2 ∧ gap j = 7/2 ∧ gap k = 5/2 ∧ contrast i j ≠ 0 ∧
@@ -300,8 +288,6 @@ private theorem expand_detector (i j : Mode) (a b : ℝ) :
     add_mul,mul_add,smul_mul_assoc,mul_smul_comm,Equilibrium.Heat.number,contrast,hop]
   module
 
-/-- For distinct gaps, the thermal state rules out exact exchange at any time in an unbalanced
-basis. An orthonormal real pair admits exchange exactly at equal weights. A half beat realizes it. -/
 theorem swap_iff (r : Entailment.run S y) (h : ℝ) (nd : delta i j ≠ 0) (a b : ℝ) :
     (∃ t, (y.2.2 h).flow t (detector i j a b) = detector i j b (-a)) ↔ a^2 = b^2 := by
   have diff : gap i ≠ gap j := by

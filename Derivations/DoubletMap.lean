@@ -4,10 +4,6 @@ public import Derivations.MassivePair
 
 @[expose] public section
 
-/-! `insert A z` is the Kronecker product of a column map `A` with the event chart of the doublet
-`z`. When `Aᴴ * A = 2`, the relative product `(insert A EightPulse.origin)ᴴ * insert A z` recovers
-`z` (`recover`), while the diagonal Gram matrix `(insert A z)ᴴ * insert A z` depends only on
-`Higgs.size z` (`forget`). -/
 namespace Physics.DoubletMap
 noncomputable section
 open Gauge (Pair Two unitPoint)
@@ -51,9 +47,6 @@ theorem gram (z : Pair) : (Q z)ᴴ * Q z = (Higgs.size z:ℂ) • (1:Two) := by
   fin_cases i <;> fin_cases j <;>
     simp [Q,EightEvent.chart,Matrix.mul_apply,Fin.sum_univ_two] <;> ring
 
-/-- A real homogeneous extension takes the value A
-⊗ I at the pole and intertwines the spin rotations
-with their action on the second tensor factor. -/
 def Extends (A : V) (Y : Pair → Map) : Prop :=
   Y EightPulse.origin = A ⊗ₖ (1:Two) ∧
   (∀ c : ℝ, ∀ z, Y (c • z) = (c:ℂ) • Y z) ∧

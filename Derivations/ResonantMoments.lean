@@ -4,9 +4,6 @@ public import Physics.Cascade.Spectrum
 
 @[expose] public section
 
-/-! A relation between three modes and a fourth at their total energy propagates
-agreement on pairs to agreement on every finite moment. The spectator modes are arbitrary.
-The proof first treats an abstract spectrum and then uses the realized Weyl levels. -/
 namespace Physics.ResonantMoments
 noncomputable section
 open Filter
@@ -19,7 +16,6 @@ private theorem weighted (a b c x y z : ℝ) :
   dsimp
   ring
 
-/-- With the gap product as weight the recurrence is a convex average. -/
 private theorem climb {a b c x y z : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     let d := a+b+c
     let m := |a*b*c * (x+y+z)|
@@ -59,7 +55,6 @@ private theorem escape {I : Type*} (M D : I → ℝ) {ε : ℝ} (pos : 0 < ε)
   have hj : T ≤ M j := by have := (div_lt_iff₀ pos).mp hn; linarith
   exact (not_lt_of_ge (v.trans (b j))) (hT (M j) hj)
 
-/-- The largest of three scaled gaps. -/
 def radius (a b c : ℝ) := max a (max b c)
 
 private theorem rise {a b c r : ℝ} (p : 0 < r) (ha : r ≤ a) (hb : r ≤ b) (hc : r ≤ c) :
@@ -67,8 +62,6 @@ private theorem rise {a b c r : ℝ} (p : 0 < r) (ha : r ≤ a) (hb : r ≤ b) (
   rw [←le_sub_iff_add_le]
   exact max_le (by linarith) (max_le (by linarith) (by linarith))
 
-/-- A nonzero discrepancy times the product of the three gaps would persist along a
-sequence of increasing maximum gaps. Exponential decay excludes that sequence. -/
 theorem rigidity {I : Type*} (g : I → ℝ) (D : I → I → I → ℝ) (V : I → I → I → Prop)
     {r : ℝ} (pos : 0 < r) (lo : ∀ i, r ≤ g i)
     (tail : ∀ a b c, V a b c → |D a b c| ≤ Real.exp (-(radius (g a) (g b) (g c))))
@@ -109,15 +102,12 @@ theorem rigidity {I : Type*} (g : I → ℝ) (D : I → I → I → ℝ) (V : I 
   exact (mul_eq_zero.mp z).resolve_left ((mul_pos (mul_pos (hp a) (hp b)) (hp c)).ne')
 variable {I : Type} [DecidableEq I]
 
-/-- Three distinct modes outside the finite spectator set. -/
 def free (S : Finset I) (a b c : I) : Prop :=
   a ∉ S ∧ b ∉ S ∧ c ∉ S ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
 
-/-- Include a highest gap among the three selected modes so the new mode is fresh. -/
 private def top (g : I → ℝ) (S : Finset I) (a b c : I) : Prop :=
   free S a b c ∧ ∀ i ∈ S, g i ≤ radius (g a) (g b) (g c)
 
-/-- Extend the spectator set by the three selected modes. -/
 def add3 (S : Finset I) (a b c : I) := insert a (insert b (insert c S))
 
 private theorem split_three (g : I → ℝ) (s : Finset I) (h : 2 < s.card) :
@@ -143,8 +133,6 @@ private theorem split_three (g : I → ℝ) (s : Finset I) (h : 2 < s.card) :
   · unfold add3 S; rw [Finset.insert_erase hc,Finset.insert_erase hb,Finset.insert_erase ha]
   · unfold S; omega
 
-/-- Equality of the probabilities of 1110 and 0001 with all spectator modes occupied,
-expanded in moments. The two terms of order |S| + 4 cancel. -/
 def swapRule (g : I → ℝ) (p : Finset I → ℝ) : Prop :=
   ∀ (S : Finset I) (a b c d : I), free S a b c → d ∉ add3 S a b c →
     g d = g a+g b+g c →
@@ -153,7 +141,6 @@ def swapRule (g : I → ℝ) (p : Finset I → ℝ) : Prop :=
       p (insert c (insert d S)) + p (add3 S d b c) + p (add3 S a d c) + p (add3 S a b d) -
       p (insert d (add3 S a b c))
 
-/-- An occupied set has probability at most the exponential bound for each of its members. -/
 def decay (g : I → ℝ) (p : Finset I → ℝ) : Prop :=
   ∀ (s : Finset I) (i : I), i ∈ s → 0 ≤ p s ∧ p s ≤ Real.exp (-(g i))
 
@@ -188,8 +175,6 @@ private theorem grow {g : I → ℝ} {r : ℝ} (pos : 0 < r) (lo : ∀ i, r ≤ 
     ⟨⟨a0,ns,c0,na.symm,ac,nc⟩,fun i h => (t i h).trans ((le_max_left _ _).trans (le_max_right _ _))⟩,
     ⟨⟨a0,b0,ns,ab,na.symm,nb.symm⟩,fun i h => (t i h).trans ((le_max_right _ _).trans (le_max_right _ _))⟩⟩
 
-/-- On a spectrum bounded away from zero and closed under sums of three gaps, the
-resonance identity and decay extend equality on the empty set, singletons and pairs to all sets. -/
 theorem sameMoments {g : I → ℝ} {r : ℝ} (pos : 0 < r) (lo : ∀ i, r ≤ g i)
     (full : ∀ a b c : I, ∃ d, g d = g a + g b + g c)
     (p q : Finset I → ℝ) (dp : decay g p) (dq : decay g q)
@@ -231,19 +216,15 @@ theorem sameMoments {g : I → ℝ} {r : ℝ} (pos : 0 < r) (lo : ∀ i, r ≤ g
 
 open FieldTheory.Vacuum.WeylBasis Equilibrium.Heat
 
-/-- A gap in units of temperature. -/
 def scaled (β : ℝ) (i : Mode) := β * gap i
 
-/-- The product of the individual Fermi–Dirac occupations. -/
 def joint (β : ℝ) (S : Finset Mode) : ℝ := ∏ i ∈ S, fermi β i
 
-/-- The Weyl gaps give a common positive lower bound at positive inverse temperature. -/
 theorem scaledLower (β : ℝ) (hb : 0 < β) (i : Mode) : β ≤ scaled β i := by
   obtain ⟨n,h,_⟩ := Physics.Frequency.levels i
   have h1 : 1 ≤ gap i := by unfold gap; rw [h]; linarith [(Nat.cast_nonneg (α:=ℝ) n)]
   exact le_mul_of_one_le_right hb.le h1
 
-/-- The sum of three gaps is realized on layer i + j + k + 3. -/
 theorem realized (β : ℝ) (a b c : Mode) :
     ∃ d, scaled β d = scaled β a + scaled β b + scaled β c := by
   obtain ⟨i,hi,_⟩ := Physics.Frequency.levels a
@@ -255,7 +236,6 @@ theorem realized (β : ℝ) (a b c : Mode) :
   push_cast
   ring
 
-/-- A single Fermi–Dirac occupation is bounded by its Boltzmann weight. -/
 theorem fermi_bound (β : ℝ) (i : Mode) : fermi β i ≤ Real.exp (-scaled β i) := by
   rw [odds_eq]
   change odds β i / (1+odds β i) ≤ odds β i
@@ -295,8 +275,6 @@ private theorem product_swap (β : ℝ) : swapRule (scaled β) (joint β) := by
   simp [joint, add3, Finset.prod_insert, as',bs,cs,ds,ab,ac,bc,da,db,dc,Ne.symm da,Ne.symm db,Ne.symm dc]
   linear_combination (∏ i ∈ S, fermi β i) * attachment t
 
-/-- The product moments are forced by the resonance identity, the elementary monotonicity
-for intersections and the moments of at most two modes. -/
 theorem pair_to_all {β : ℝ} (hb : 0 < β) (p : Finset Mode → ℝ)
     (m : ∀ S : Finset Mode, ∀ i ∈ S, 0 ≤ p S ∧ p S ≤ p {i})
     (r : swapRule (scaled β) p)

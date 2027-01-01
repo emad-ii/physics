@@ -4,10 +4,6 @@ public import Derivations.FluidProjection
 
 @[expose] public section
 
-/-! A single finite field observable evolves coherently throughout
-the observation interval. Its autocorrelation in the unique hot
-trace is a binomial sum of mode phases. The scaling limit gives a
-spatial profile with no intermediate measurement of the observable. -/
 namespace Physics.AdvectedFlow
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -56,8 +52,6 @@ theorem carrier (r : Entailment.run S y) (tr : TraceLaw τ) (h s : ℝ) (i : Mod
   rw [one_mul,tr.1] at a
   rw [corr,spectral r,mul_smul_comm,map_smul,smul_eq_mul,mul_left_comm,a,mul_one]
 
-/-- The tracial autocorrelation of the whole evolved observable. Orthogonal blocks separate the
-branches and the solution itself fixes all their weights. -/
 theorem autocorrelation (r : Entailment.run S y) (tr : TraceLaw τ) (h s : ℝ)
     (e : Fin n ↪ Mode) (k : (Fin n → Bool) → Mode) (sep : ∀ σ j, k σ ≠ e j) :
     corr y.2 h τ (field e k) s =
@@ -194,7 +188,6 @@ theorem diffusion (r : Entailment.run S y) (tr : TraceLaw τ) (h : ℝ) (p : Lad
   rw [funext (multiplier_eq r tr h t p w)]
   exact (BeatSpectrum.ratio_limit r h ht w).2
 
-/-- All scalar data at once, in squared coefficient error. -/
 theorem all_modes (r : Entailment.run S y) (tr : TraceLaw τ) (h : ℝ) (p : Ladder f)
     {t : ℝ} (ht : 0 ≤ t) (g : Single.Field) :
     (∀ᶠ n in atTop, Summable (fun m => ‖(multiplier y.2 h τ p m t n : ℂ) * coeff g m -
@@ -224,9 +217,6 @@ theorem speed_eq (r : Entailment.run S y) (tr : TraceLaw τ) (h : ℝ) (i j : Mo
 
 open Transport (Space NavierStokes)
 
-/-- The unit wave-number factor `exp (x * I)` times `drift`, read at the unscaled time `t`. The
-amplitude is not part of this definition: `velocity` and `pressure` take it from `multiplier`, which
-is read in diffusive time. -/
 def wave (z : AllScales) (h : ℝ) (τ : St) (i j : Mode) (t x : ℝ) :=
   Complex.exp (x * Complex.I) * drift z h τ i j t
 
@@ -250,10 +240,6 @@ private theorem wave_eq (r : Entailment.run S y) (tr : TraceLaw τ) (h : ℝ)
   push_cast
   ring
 
-/-- The velocity and pressure are limits of unforced two-time measurements. The unit wave-number
-spatial profile is chosen explicitly. At the inserted decay rate the viscosity is half that rate,
-and by `FluidProjection.solution` every other rate also works. The drift is the measured angular
-velocity. -/
 theorem moving_vortex (r : Entailment.run S y) (tr : TraceLaw τ) (h : ℝ) (p : Ladder f)
     (m : ScalarMode) (i j : Mode) :
     let V := speed y.2 h τ i j
@@ -284,8 +270,6 @@ theorem moving_vortex (r : Entailment.run S y) (tr : TraceLaw τ) (h : ℝ) (p :
     simp only [FluidProjection.pressure,speed_eq r tr,re]
     exact ((c.pow 2).div_const _).mul_const _
 
-/-- One trace and one ladder work for every shell. Adjacent modes already
-supply unit nonzero drift, with no velocity parameter in the readout. -/
 theorem fromRun (r : Entailment.run S y) (h : ℝ) :
     ∃ τ : St, TraceLaw τ ∧ ∃ f : ℕ → Mode, ∃ p : Ladder f,
     speed y.2 h τ (f 1) (f 0) = 1 ∧

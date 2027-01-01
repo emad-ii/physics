@@ -7,9 +7,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 @[expose] public section
 
-/-! A nonstationary homogeneous Yang–Mills connection with the exact same stress as the static spin
-lift. Time is cylinder time up to `same_stress`. From `clock` on it is the proper time of the chart
-`ExpandingCylinder.patch`. The solution tests how much information the quadratic stress retains. -/
 namespace Physics.GaugePulse
 noncomputable section
 open scoped Matrix.Norms.Elementwise
@@ -124,8 +121,6 @@ theorem spatial (t : ℝ) : magnetic (A t) = frame (b t) := by
   push_cast
   ring
 
-/-- At time 0 the magnetic part of the curvature of this connection differs from that of the static
-spin lift. The two have equal stress by `same_stress`. -/
 theorem distinct : magnetic (A 0) ≠ magnetic spin := by
   rw [spatial,actual,curvature]
   intro eq
@@ -191,7 +186,6 @@ theorem same_stress (r t : ℝ) : stress r t = Cylinder.stress r := by
 open ExpandingCylinder (u h radius)
 open FieldTheory.Cartan.FieldVacuum (Point)
 
-/-- The cylinder clock expressed in proper time on the nonconstant chart. -/
 def clock (m t : ℝ) := (Real.log (1-u m t) - Real.log (1+u m t))/m
 
 theorem dclock {m : ℝ} (hm : m ≠ 0) (t : ℝ) :
@@ -240,7 +234,6 @@ theorem properTime {m : ℝ} (hm : m ≠ 0) (t : ℝ) :
     rw [z]
     exact g
 
-/-- The electric curvature has one spatial leg, the magnetic two. -/
 def electric (m t : ℝ) (i : Fin 3) := u m t • speed m t i
 def spatialField (m t : ℝ) (i : Fin 3) := u m t ^ 2 • magnetic (potential m t) i
 
@@ -272,9 +265,6 @@ theorem source (m : ℝ) (p : Point) (s : ℝ) (i j : Idx) :
   unfold ExpandingCylinder.weight u
   split_ifs <;> ring
 
-/-- At any point of the chart `ExpandingCylinder.patch` with rate m, the mixed Einstein tensor at
-scale √(1/2), cosmological term included, equals four times the stress of the pulse in every
-component exactly when m² = 2. The factor four is the triad normalization. -/
 theorem coupled (m : ℝ) (p : Point) :
     (∀ i j, Gravity.einsteinTensor (ExpandingCylinder.patch m) (Real.sqrt (1/2)) p i j =
       4 * stress (radius m (p 0)) (clock m (p 0)) i j) ↔ m^2 = 2 := by

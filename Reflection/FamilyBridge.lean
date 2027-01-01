@@ -5,12 +5,6 @@ public import Physics.Cascade.Occupation
 
 @[expose] public section
 
-/-!
-# Matching the 81 coordinates
-The three moving slots have a common digit minus twice one family indicator.
-The first five digits are exactly the balanced digits in Physics.Family.code.
-The linear map below reads both parts of Physics.Family.key with the tag doubled.
--/
 namespace SignedWords.Packets
 open Physics.TwoClocks Physics.Family
 set_option maxHeartbeats 2100000
@@ -67,7 +61,6 @@ theorem bijection : Function.Bijective point := by
   have a : Fintype.card V = 81 := by decide +kernel
   rw [a,Fintype.card_coe,List.toFinset_card_of_nodup independent,← source_keys,List.length_map,size.1]
 
-/-- A zero sum of three weights gives a zero sum of their keys. -/
 theorem packed {i j k : V} (h : wordOf i + wordOf j + wordOf k = 0) :
     key i + key j + key k = 0 := by
   have e := congrArg read h
@@ -113,7 +106,6 @@ theorem same_size (i j k : V) : ‖signed i j k‖ = ‖incidence i j k‖ := by
     (m j (Finset.mem_univ _)) k (Finset.mem_univ _)
   nlinarith [norm_nonneg (signed i j k),norm_nonneg (incidence i j k)]
 
-/-- Equal response holds for arbitrary complex superpositions. -/
 theorem contraction (x : V → ℂ) :
     (∑ j, ∑ k, ‖∑ i, x i * signed i j k‖ ^ 2) = 20 * ∑ i, ‖x i‖ ^ 2 :=
   Physics.Family.uniform signed same_size x

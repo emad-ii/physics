@@ -4,10 +4,7 @@ public import Reflection.Neutral
 
 @[expose] public section
 
-/-! # Separating the comparison with the empty state
 
-In the given basis, changing the sign of the purely quadratic part preserves
-every entry norm and distinguishes the two fixed coefficient tables. -/
 namespace SignedWords
 open Physics.TwoClocks
 set_option maxHeartbeats 1300000
@@ -81,8 +78,6 @@ theorem not_multiple : ¬ ∃ s : ℂ, agrees alternateSign s := by
   rintro ⟨s,e⟩
   exact separates (compatible_of_agrees e _ (includes 7 (by decide)))
 
-/-- The 46 signed quadratic turns, full alternation, exact entry norms and
-equal response still permit another table in these coordinates. -/
 theorem counterexample : ∃ T : Cochain,
     (∀ r ∈ operators, compatible T r) ∧ Alternating T ∧
     (∀ x y z, ‖T x y z‖ = ‖Cartan x y z‖) ∧

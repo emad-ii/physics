@@ -11,10 +11,6 @@ import all Derivations.StaticCylinder
 
 @[expose] public section
 
-/-! The transition from the positive part of a two-mode contrast to
-its quadrature is computed in the CAR algebra. Use this transition
-weight as squared spatial frame scale. No evolution equation for the
-metric or for that weight is prescribed in the construction. -/
 open private Physics.ExpandingCylinder.axis_eq from Derivations.ExpandingCylinder
 open private Physics.StaticCylinder.axis_eq from Derivations.StaticCylinder
 
@@ -30,7 +26,6 @@ universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} {i j : Mode}
 
-/-- Quadrature of the hopping contrast. -/
 def turn (i j : Mode) : 𝒜 := I • (hop i j - hop j i)
 def support (i j : Mode) := contrast i j * contrast i j
 def positive (x : 𝒜) := (1/2:ℂ) • (x*x+x)
@@ -147,8 +142,6 @@ theorem fixed (r : Entailment.run S y) (h t : ℝ) (ne : i ≠ j) :
   conv => rhs; rw [← one_smul ℂ (support i j),← e]
   module
 
-/-- The weight is defined entirely by the two operators and the given
-automorphism, independently of the clock, geometry and any state. -/
 def read (z : AllScales) (h : ℝ) (i j : Mode) (B : 𝒜) (θ : ℝ) :=
   ‖probe i j * (z.2 h).flow θ B * probe i j‖ / ‖probe i j‖
 
@@ -172,7 +165,6 @@ theorem static (r : Entailment.run S y) (h θ : ℝ) (ne : i ≠ j) :
     read y.2 h i j (support i j) θ = 1 := by
   rw [read,fixed r h θ ne,(compress ne).2.2,div_self (norm_ne_zero_iff.mpr (detected ne))]
 
-/-- At a unit beat the quadrature is the initial velocity up to orientation. -/
 theorem velocity (r : Entailment.run S y) (h : ℝ) (i j : Mode) :
     HasDerivAt (fun t => (y.2.2 h).flow t (contrast i j))
       ((-delta i j) • turn i j) 0 := by
@@ -224,8 +216,6 @@ theorem opposite (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H t : ℝ) :
   rw [probability,probability,weight r h _ ne,weight r h _ ne.symm,e,neg_mul,Real.sin_neg]
   ring
 
-/-- The norm definition agrees with conditioning against every linear
-state for which the denominator is nonzero. -/
 theorem conditional (r : Entailment.run S y) (h θ : ℝ) (ne : i ≠ j)
     (f : 𝒜 →ₗ[ℂ] ℂ) (n : f (probe i j) ≠ 0) :
     f (probe i j * (y.2.2 h).flow θ (signal i j) * probe i j) / f (probe i j) =
@@ -240,8 +230,6 @@ theorem intrinsic (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) :
 
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.FieldVacuum
 
-/-- The conditional weight is the spatial cometric ratio. The temporal
-axis remains the proper-time axis and each spatial direction is preserved. -/
 def Projects (q : ℝ → ℝ) (v : Single.Patch) : Prop :=
   v.U = Set.univ ∧ v.Γ = levi v.E ∧ ∀ p k,
     axis v.E k p = (if k = 0 then (1:ℝ) else Real.sqrt (q (p 0))) •
@@ -280,8 +268,6 @@ theorem source (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H : ℝ) :
   funext p a b
   rw [stress,measured r h d,ExpandingCylinder.scale_stress,← pow_mul]
 
-/-- Vary the proper-clock parameter, cosmological coefficient and source
-normalization independently, starting from the projected frame alone. -/
 theorem compatible (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch} (lift : Projects (probability y.2 h i j H) v)
     (Λ κ : ℝ) :
@@ -307,8 +293,6 @@ private theorem base (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- At each time the coefficient is hidden from the currents. It is a scaled sum of the same two
-complementary embeddings of the five modes. -/
 def hidden (q : ℝ → ℝ) (p : Point) :=
   EightCurrent.K ((-(q (p 0):ℂ)^2/4) • (1:EightCurrent.Three))
 
@@ -354,9 +338,6 @@ theorem invisible (r : Entailment.run S y) (q : ℝ → ℝ) (p : Point) (θ : �
 open scoped Matrix
 abbrev Spatial := Matrix (Fin 3) (Fin 3) ℝ
 
-/-- The columns are the three magnetic two-forms, written in the dual
-basis of oriented spatial planes. A frame with columns F acts on each
-of those columns by adj(F), the transpose of its cofactor matrix. -/
 def triad (p : Point) : Spatial := (SpinOrbit.B (StaticCylinder.spinor p) : Spatial)ᵀ
 
 theorem recover {q : ℝ} (pos : 0 < q) (p : Point) (F : Spatial) :
@@ -388,8 +369,6 @@ theorem recover {q : ℝ} (pos : 0 < q) (p : Point) (F : Spatial) :
   norm_num [Real.sq_sqrt pos.le]
   positivity
 
-/-- Time is held fixed. The spatial lift is initially an arbitrary
-oriented frame at each event. Only its effect on two-forms is specified. -/
 def Carries (q : ℝ → ℝ) (v : Single.Patch) : Prop :=
   v.U = Set.univ ∧ v.Γ = levi v.E ∧ ∀ p, axis v.E 0 p = axis StaticCylinder.E 0 p ∧
     ∃ F : Spatial, 0 < F.det ∧ F.adjugate * triad p = q (p 0) • triad p ∧
@@ -438,7 +417,6 @@ private theorem large (r : Entailment.run S y) (n : delta i j ≠ 0) (d : ¬ Adj
   · left; linarith [show (a:ℝ)+1 < b by exact_mod_cast h]
   right; linarith [show (b:ℝ)+1 < a by exact_mod_cast h]
 
-/-- A larger beat reaches a zero of the transition at a finite proper time. -/
 theorem selects (r : Entailment.run S y) (h : ℝ) {H : ℝ} (hn : H ≠ 0)
     (n : delta i j ≠ 0) : (∀ t, 0 < probability y.2 h i j H t) ↔ Adjacent i j := by
   refine ⟨fun ok => ?_,fun d t => (logistic r h d H t).1⟩
@@ -459,8 +437,6 @@ theorem selects (r : Entailment.run S y) (h : ℝ) {H : ℝ} (hn : H ≠ 0)
     Real.sin_pi_div_two] at k
   norm_num at k
 
-/-- The same lifted fields whose numerical components compress the
-CAR operators generate the full stress. -/
 def field (q : ℝ → ℝ) (p : Point) (a : Fin 3) := q (p 0) • SpinOrbit.B (StaticCylinder.spinor p) a
 
 theorem reading (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H : ℝ) (p : Point) (a k : Fin 3) :
@@ -492,8 +468,6 @@ theorem Carries.positive {z : AllScales} {h H : ℝ} {v : Single.Patch}
     exact False.elim ((pow_ne_zero _ o.ne') z)
   exact a
 
-/-- Among nonstationary beats, having a global oriented spatial lift
-forces adjacency. For those beats the lift exists and is unique. -/
 theorem lifts_iff (r : Entailment.run S y) (h : ℝ) {H : ℝ} (hn : H ≠ 0)
     (n : delta i j ≠ 0) :
     (∃! v, Carries (probability y.2 h i j H) v) ↔ Adjacent i j := by
@@ -513,8 +487,6 @@ def calibration := Real.sqrt (1/2)
 
 theorem calibrated : calibration ^ 2 = 1/2 := Real.sq_sqrt (by norm_num)
 
-/-- The fields in the mixed Einstein equation, the same stress recovered from first moments of
-coefficients hidden from the currents, and the original response before contraction. -/
 def Response (q : ℝ → ℝ) : Prop :=
   (∃! v, Carries q v) ∧ ∀ v, Carries q v →
     Single.regular v ∧
@@ -544,7 +516,6 @@ theorem response (r : Entailment.run S y) {q : ℝ → ℝ} (pos : ∀ t, 0 < q 
   exact ⟨n,fun p => k.mpr ⟨fun _ _ => congrFun lift.2.1 _,fun x _ => matchG x⟩ p
     (by rw [lift.1]; trivial)⟩
 
-/-- Exact classification of the nonzero hopping channels. -/
 theorem response_iff (r : Entailment.run S y) (h : ℝ) {H : ℝ} (hn : H ≠ 0)
     (n : delta i j ≠ 0) :
     Response (probability y.2 h i j H) ↔ Adjacent i j ∧ H^2 = 1/2 := by
@@ -599,8 +570,6 @@ theorem classification (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H : �
       (fun z => by have k := a.1; simp [Adjacent,z] at k))
   exact response_iff r h (not_or.mp n).1 (not_or.mp n).2
 
-/-- Both signs and the stationary event occur inside one determination.
-The same two reference modes simultaneously record every scalar shell. -/
 theorem fromRun (r : Entailment.run S y) (h : ℝ) :
     ∃ C : Single.Cov, C ∈ (y.2.1 h).scalars ∧ VacuumScalar.adjacent C ∧
       ∃ i j : Mode, delta i j = BeatMass.visible ∧
@@ -637,8 +606,6 @@ theorem fromRun (r : Entailment.run S y) (h : ℝ) :
   rw [BeatMass.read,g.limUnder_eq,f]
   norm_num
 
-/-- Direct lift of the three operator-valued two-forms. There is no scalar
-weight in this definition. The columns of F are the spatial axes. -/
 def Lift (z : AllScales) (h : ℝ) (i j : Mode) (η : ℝ → ℝ) (v : Single.Patch) :=
   v.U = Set.univ ∧ v.Γ = levi v.E ∧ ∀ p, axis v.E 0 p = axis StaticCylinder.E 0 p ∧
     ∃ F : Spatial, 0 < F.det ∧
@@ -658,8 +625,6 @@ theorem lift_iff (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H : ℝ) (v 
     exact ⟨fun f => Matrix.ext (fun k a => f a k),fun f a k => congrArg (fun M => M k a) f⟩
   simp only [Lift,Carries,e]
 
-/-- The same classification directly on the operator lift, for every
-clock obeying the central free-fall identity. -/
 theorem operators (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H : ℝ) (η : ℝ → ℝ)
     (start : η 0 = 0) (clock : ∀ t, HasDerivAt η (H * Real.cos (η t)) t) :
     ((∃! v, Lift y.2 h i j η v) ∧

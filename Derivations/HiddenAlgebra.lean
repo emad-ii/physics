@@ -8,8 +8,6 @@ import all Derivations.EventMoments
 
 @[expose] public section
 
-/-! The nine directions hidden from the currents in the full CAR algebra, before evaluating on a
-diagonal or forming a metric. The flow acts on both factors, independently of the choice of state. -/
 open private Physics.Affine.exchange8 from Physics.Cascade.Affine
 open private Physics.EventMoments.phase_commute Physics.EventMoments.phase_unit from Derivations.EventMoments
 

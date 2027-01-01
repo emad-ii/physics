@@ -45,7 +45,6 @@ theorem commutes (n : ℕ) (A : Algebra n) :
   change _ * (∑ i, ∑ j, A i j • E n i j) = (∑ i, ∑ j, A i j • E n i j) * _
   simp only [Finset.mul_sum,Finset.sum_mul,Matrix.mul_smul,Matrix.smul_mul,h]
 
-/-- No matrix element between different number sectors survives. -/
 theorem no_leakage {n : ℕ} (A : Algebra n) (v w : Bits n)
     (ne : gamma n 1 v v ≠ gamma n 1 w w) : gamma n A v w = 0 := by
   have d : gamma n 1 = Matrix.diagonal (fun i => gamma n 1 i i) := by
@@ -61,9 +60,6 @@ theorem no_leakage {n : ℕ} (A : Algebra n) (v w : Bits n)
   exact (mul_eq_zero.mp (show (gamma n 1 v v - gamma n 1 w w)*gamma n A v w = 0 by
     rw [sub_mul,e,mul_comm,sub_self])).resolve_left (sub_ne_zero.mpr ne)
 
-/-- Let 0 < n and k ≤ n. Then n = 4k exactly when every matrix A has a scalar c for which `gamma n A
-- c • 1` infinitesimally preserves the signed complement form and agrees with `gamma n (reflect A)`
-on the columns of sector k. By `unique_shift` this c is half the trace of A. -/
 theorem simultaneous (n k : ℕ) (hn : 0 < n) (hk : k ≤ n) :
     (∀ A : Algebra n, ∃ c : ℂ,
       (gamma n A - c • (1 : Mat n))ᵀ * form n + form n * (gamma n A - c • (1 : Mat n)) = 0 ∧

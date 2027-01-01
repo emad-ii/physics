@@ -6,9 +6,6 @@ public import Derivations.Pairing
 
 @[expose] public section
 
-/-! A homogeneous doublet evolves on the spin background with `BeforeProjection.energy` as its
-potential. Its nonzero static solutions have `Higgs.size` 1/4, while the event points have
-`Higgs.size` 1. -/
 namespace Physics.DoubletFlow
 noncomputable section
 open Gauge (Pair unitPoint)
@@ -76,9 +73,6 @@ theorem solves {z : Pair} (h : unitPoint z) (t : ℝ) :
   exact ⟨(motion t).1.smul_const z,(motion t).2.smul_const z,by
     rw [balance,field,size h,acceleration,force,smul_smul,neg_smul,neg_add_cancel]⟩
 
-/-- The index is 1 if the last slot of the occupation pattern is set, and 0 otherwise. By `channel`
-it is the only index `k` for which `weight k` cancels the total hypercharge of the pattern and its
-partner. -/
 def column (x : Family.EvenFive) : Fin 2 := if x.val 4 then 1 else 0
 def weight : Fin 2 → ℤ := ![Gauge.hypercharge 4,-Gauge.hypercharge 4]
 

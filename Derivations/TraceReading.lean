@@ -8,9 +8,6 @@ import all Physics.Cascade.Equations
 
 @[expose] public section
 
-/-! Recover the trace using the timelike comparison in Meeting.sample. All pointwise identities
-precede restriction to the local solutions in the table. The energy of the recovered block and the
-trace of the geometric response are distinct real numbers. -/
 open private Physics.TraceResponse.shift Physics.TraceResponse.sym from Derivations.TraceResponse
 open private Physics.MatterDuality.symm Physics.MatterDuality.sub from Derivations.MatterDuality
 open private Physics.brackets_iff Physics.scalar_live from Physics.Cascade.Equations
@@ -23,7 +20,6 @@ open FieldTheory.Cartan.FieldVacuum (curvature Point)
 open Foundation.Root Single
 set_option maxHeartbeats 1800000
 
-/-- Only the first three antipodal pairs contribute to the energy. -/
 def energy (u : NullData.Data) : ℝ :=
   ((u 0 + u 1 + u 2 + u 3 + u 4 + u 5).re) / 8
 
@@ -34,7 +30,6 @@ theorem block (R : Curvature) :
     Complex.div_re,Complex.normSq_apply]
   ring
 
-/-- No curvature symmetries or equations of motion are required. -/
 theorem scalar (R : Curvature) :
     tr (curvatureRicci R) = 4 * (energy (data R) - curvatureRicci R 0 0) := by
   generalize h : curvatureRicci R = T
@@ -53,16 +48,12 @@ theorem response_trace (H : ℝ) (R : Curvature) :
   rw [shape,Physics.TraceResponse.shift]
   ring
 
-/-- The trace of the oriented coframe volume gives an independent
-check of the sign and the factor of two. -/
 theorem volume {R : Curvature} (l : SkewLeft R) (r : SkewRight R) :
     (∑ a, qVolume R a a) = -2 * tr (curvatureRicci R) := by
   simp only [q_is_trace_reversal R l r,traceReverse,ite_true,mixedRicci,tr,
     Fin.sum_univ_four]
   ring
 
-/-- Before restricting to local solutions, the nine entries and the timelike measurement determine
-the entire response, even for nonzero trace. -/
 theorem complete (H : ℝ) {R K : Curvature} (r : Algebraic R) (k : Algebraic K) :
     response H R = response H K ↔
       recover R = recover K ∧ curvatureRicci R 0 0 = curvatureRicci K 0 0 := by
@@ -82,8 +73,6 @@ theorem complete (H : ℝ) {R K : Curvature} (r : Algebraic R) (k : Algebraic K)
     (Physics.MatterDuality.symm k)).mp h i j
   simpa [s,sub_eq_zero] using p
 
-/-- At fixed H, every real response trace occurs among algebraic
-curvatures with the given recovered block. -/
 theorem arbitrary (H : ℝ) {R : Curvature} (r : Algebraic R) (τ : ℝ) :
     ∃ K : Curvature, Algebraic K ∧ recover K = recover R ∧ tr (response H K) = τ := by
   let c := (τ - tr (response H R))/4
@@ -112,9 +101,6 @@ theorem arbitrary (H : ℝ) {R : Curvature} (r : Algebraic R) (τ : ℝ) :
   rw [response_trace]
   ring
 
-/-- The comparison itself, before any vacuum equation or regularity. The coefficient a of the
-displacement commutator fixes Ricci₀₀ = 3a. The diagonal of the reconstructed block hidden from the
-currents supplies the rest. -/
 theorem sample {p : Patch} {x : Point} {C : Cov} {k : ℝ} {q : ℝ × Planes}
     (hc : C ∈ Observables.massiveCovariances 5) (s : Meeting.sample p x C k q) :
     let R := curvature p.E p.Γ x
@@ -133,8 +119,6 @@ private theorem base (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- One comparison with each scalar field correlation recovers the scalar curvature directly,
-without an independent trace or Einstein equation. -/
 theorem fromRun (r : Entailment.run S y) (H : ℝ)
     {p : Patch} (hp : p ∈ (y.2.1 H).patches) {x : Point} (hx : x ∈ p.U)
     {C : Cov} (hc : C ∈ (y.2.1 H).scalars) :
@@ -159,9 +143,6 @@ theorem fromRun (r : Entailment.run S y) (H : ℝ)
   exact ((Physics.bracket_iff H C ok a).mp ha.1).trans
     ((Physics.bracket_iff H C ok q.1).mp s.2.1).symm
 
-/-- One scalar field correlation suffices to replace the scalar curvature condition in the local
-vacuum equations by the original comparison with a scalar representation. Fixing k to H also works
-at scale zero. -/
 theorem retained (r : Entailment.run S y) (H : ℝ) (p : Patch) :
     p ∈ (y.2.1 H).patches ↔ regular p ∧ Set.EqOn p.Γ (FieldVacuum.levi p.E) p.U ∧
       ∃ C ∈ (y.2.1 H).scalars, ∀ x ∈ p.U, data (curvature p.E p.Γ x) = 0 ∧
@@ -186,9 +167,6 @@ theorem retained (r : Entailment.run S y) (H : ℝ) (p : Patch) :
 
 open FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 
-/-- On a regular local geometry with its Levi-Civita connection, the vector row
-of any admissible response determines the response trace. Its normalization comes
-from the response itself. The formula holds both on and off the vacuum set. -/
 theorem original {H : ℝ} {B : RawBiv} {V : RawVec} (ad : Admissible H B V)
     {p : Patch} (reg : regular p) (conn : Set.EqOn p.Γ (FieldVacuum.levi p.E) p.U)
     {x : Point} (hx : x ∈ p.U) :
@@ -202,14 +180,10 @@ theorem original {H : ℝ} {B : RawBiv} {V : RawVec} (ad : Admissible H B V)
   simp only [Gravity.einsteinTensor,ite_true,Fin.sum_univ_four,scalarCurvature,mixedRicci,tr]
   ring
 
-/-- Data held fixed across scales, even when sampled at a spacetime point. -/
 def narrow (z : AllScales) (H : ℝ) (R : Curvature) :=
   ((z.1 H).labels,(z.1 H).pair,(z.1 H).planes,(z.1 H).scalars,
     (z.1 H).report,z.2 H,recover R)
 
-/-- As the scale varies, and the displacement coefficient with it, the scalar curvature takes every
-nonnegative value while these data stay fixed at the sampled points: the block hidden from the
-currents, the CAR flow, thermal family, scalar field correlations, plane table and report. -/
 theorem range (r : Entailment.run S y) (s : ℝ) :
     0 ≤ s ↔ ∃ H : ℝ, ∃ p ∈ (y.2.1 H).patches, ∃ x ∈ p.U,
       narrow y.2 H (curvature p.E p.Γ x) = narrow y.2 0 0 ∧ scalarCurvature p x = s := by

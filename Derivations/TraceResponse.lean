@@ -6,9 +6,6 @@ import all Physics.Cartan.Restrictions
 
 @[expose] public section
 
-/-! A pointwise section of the Einstein contraction. The construction adds algebraic
-curvature tensors before taking the final trace. It concerns curvature at one
-point, independently of the problem of integrating it to a connection or metric. -/
 
 namespace Physics.TraceResponse
 noncomputable section
@@ -25,7 +22,6 @@ def Algebraic (K : Curvature) : Prop :=
   SkewLeft K ∧ SkewRight K ∧ (∀ a b i j, K a b i j = K i j a b) ∧
   ∀ a i j k, bianchiRow K a i j k = 0
 
-/-- Half the Kulkarni–Nomizu product of the determined metric with S. -/
 def lift (S : Tensor) : Curvature := fun a b i j =>
   (lorentzMetric a i * S b j - lorentzMetric a j * S b i +
    lorentzMetric b j * S a i - lorentzMetric b i * S a j) / 2
@@ -33,7 +29,6 @@ def lift (S : Tensor) : Curvature := fun a b i j =>
 def reverseTrace (S : Tensor) : Tensor :=
   fun i j => S i j - tr S / 2 * lorentzMetric i j
 
-/-- Both indices down, with the same cosmological term as the local geometry. -/
 def response (H : ℝ) (R : Curvature) : Tensor := fun i j =>
   reverseTrace (curvatureRicci R) i j + 3 * H^2 * lorentzMetric i j
 
@@ -95,7 +90,6 @@ private theorem plus (K L : Curvature) :
   funext i j
   simp only [curvatureRicci,Pi.add_apply,mul_add,Finset.sum_add_distrib]
 
-/-- The correction has the given linear response about any background. -/
 theorem increment (H : ℝ) (R K : Curvature) :
     response H (R+K) = response H R + reverseTrace (curvatureRicci K) := by
   have add (S T : Tensor) : tr (S+T) = tr S + tr T := by
@@ -128,8 +122,6 @@ theorem onPatch {z : AllScales} (geo : GeometryFacts z) {H : ℝ}
   exact (iff_of_eq (congrArg (response H (curvature v.E v.Γ x + K) = ·) e.symm)).trans
     (by rw [same,add_sub_add_left_eq_sub])
 
-/-- For a symmetric trace-free S, the coframe volume `qVolume` of the lift of S is twice S with its
-first index raised. -/
 theorem coframe {S : Tensor} (h : Stress S) (i j : Idx) :
     qVolume (lift S) i j = 2 * sign i * S i j := by
   obtain ⟨l,r,_⟩ := algebraic h.1
@@ -138,8 +130,6 @@ theorem coframe {S : Tensor} (h : Stress S) (i j : Idx) :
   rw [show ∑ b, sign b * S b b = 0 from h.2,ite_self]
   ring
 
-/-- A nonzero trace changes the tensor to be lifted. In four dimensions
-the correction is one third of the trace times the metric. -/
 def adjust (T : Tensor) : Tensor :=
   fun i j => T i j - tr T / 3 * lorentzMetric i j
 
@@ -171,8 +161,6 @@ private theorem exchange {K : Curvature} (l : SkewLeft K) (r : SkewRight K)
 
 open private FieldTheory.Cartan.RawVacuum.shifted_skew_left FieldTheory.Cartan.RawVacuum.shifted_skew_right from Physics.Cartan.Restrictions
 
-/-- The lost component occurs at a point of a local solution in the table at every scale, even after
-imposing the connection and Bianchi conditions. -/
 theorem nonzero_kernel {z : AllScales} (geo : GeometryFacts z) (H : ℝ) :
     ∃ v ∈ (z.1 H).patches, ∃ x ∈ v.U,
       let W := FieldVacuum.shifted v.E v.Γ x H

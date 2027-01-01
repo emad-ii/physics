@@ -8,8 +8,6 @@ import all Derivations.VacuumWave
 
 @[expose] public section
 
-/-! Exact nonlinear solutions realize the entire null symbol on the chosen axis.
-The two profiles and both of their derivatives may be chosen independently. -/
 
 open private Physics.VacuumWave.connection Physics.VacuumWave.phase_axis Physics.VacuumWave.dA
   Physics.VacuumWave.dB from Derivations.VacuumWave
@@ -44,7 +42,6 @@ private theorem mode_free (r s : ℝ) : Mode cov (polar cov (amplitudes r s)) :=
 
 variable (w : Pulse)
 
-/-- The full curvature in the orthonormal frame is exactly a null mode. -/
 theorem value (p : Point) :
     curvature (patch w).E (patch w).Γ p =
       polar cov (amplitudes (-w.A (phase p)) (-w.B (phase p))) := by
@@ -108,15 +105,12 @@ private theorem correction (p : Point) (e a b i j : Idx) :
 def rate (p : Point) : Curvature :=
   polar cov (amplitudes (-deriv w.A (phase p)) (-deriv w.B (phase p)))
 
-/-- All components of the curvature are differentiable. -/
 theorem smooth (p : Point) (a b i j : Idx) :
     DifferentiableAt ℝ (fun q => curvature (patch w).E (patch w).Γ q a b i j) p := by
   simp only [tidal]
   exact (((Physics.VacuumWave.dA w p).differentiableAt.neg.mul_const _).sub
     ((Physics.VacuumWave.dB w p).differentiableAt.mul_const _))
 
-/-- The exact covariant curvature derivative factors through the null
-covector, even away from the central line where the connection is nonzero. -/
 theorem derivative (p : Point) :
     Mode cov (rate w p) ∧ ∀ e, CurvatureJet.jet (patch w).E (patch w).Γ p e = cov e • rate w p := by
   refine ⟨mode_free _ _,fun e => ?_⟩
@@ -124,7 +118,6 @@ theorem derivative (p : Point) :
   rw [CurvatureJet.jet,dvalue,correction,sub_zero]
   rfl
 
-/-- The curvature jet satisfies the differential Bianchi identity. -/
 theorem bianchi (p : Point) (e i j a b : Idx) :
     CurvatureTransport.defect (CurvatureJet.jet (patch w).E (patch w).Γ p) e i j a b = 0 := by
   obtain ⟨m,d⟩ := derivative w p
@@ -141,8 +134,6 @@ private theorem coeff {K : Curvature} (h : Mode cov K) :
     K = polar cov (amplitudes (K 0 1 0 1) (K 0 1 0 2)) :=
   (CurvatureTransport.two (v := -1) (by norm_num) K).mp h
 
-/-- Two independently specified modes give a single exact solution with
-affine profiles. It realizes their value and derivative at every phase. -/
 theorem realize (r : Entailment.run S y) {K N : Curvature} (hk : Mode cov K) (hn : Mode cov N) :
     ∃ f : Pulse, patch f ∈ (y.2.1 0).patches ∧
       ∀ p, curvature (patch f).E (patch f).Γ p = K + phase p • N ∧
@@ -165,8 +156,6 @@ theorem realize (r : Entailment.run S y) {K N : Curvature} (hk : Mode cov K) (hn
     rw [(derivative f p).2,e]
 
 
-/-- The value and covariant time derivative on the clock line have exactly
-the range of a pair of axial modes, including a flat value and nonzero rate. -/
 theorem range (r : Entailment.run S y) (K N : Curvature) :
     Mode cov K ∧ Mode cov N ↔
       ∃ f : Pulse, patch f ∈ (y.2.1 0).patches ∧

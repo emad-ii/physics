@@ -7,8 +7,6 @@ import all Derivations.PatchConnection
 
 @[expose] public section
 
-/-! Transport the nine coordinates hidden from the currents along a frame axis using the given
-connection. Field times and observer rapidity are separate variables. -/
 open private Physics.CurvatureJet.algebraic_adjust Physics.CurvatureJet.ricci_adjust
   Physics.CurvatureJet.stationary from Derivations.CurvatureJet
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
@@ -20,7 +18,6 @@ open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.Field
 open scoped Matrix
 set_option maxHeartbeats 3400000
 
-/-- Rotations and boosts in the original three complex coordinates. -/
 def W (G : Tensor) : Three := fun i j =>
   (Stress.spatial G i j : ℂ) - Complex.I * Stress.cross (Stress.flow G) i j
 
@@ -98,7 +95,6 @@ def linear (i j : Fin 3) : Curvature →ₗ[ℝ] ℂ where
     exact Complex.real_smul.symm
 
 
-/-- Differentiate the same matrix-valued measurement at neighbouring events. -/
 def rate (E : Frame) (Γ : Connection) (x : Point) (e : Idx) : Three :=
   Matrix.of fun i j =>
     fderiv ℝ (fun y => block (curvature E Γ y) i j) x (axis E e x)

@@ -6,8 +6,6 @@ import all Physics.Cascade.Equations
 
 @[expose] public section
 
-/-! Step 6 on the moving frame, including all ordered
-planes. The comparison scale and clock vary independently. -/
 open private Physics.brackets_iff Physics.scalar_live from Physics.Cascade.Equations
 
 namespace Physics.FrameMeeting
@@ -58,7 +56,6 @@ theorem pointwise (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H k : �
     exact (Physics.brackets_iff k _).mpr rfl
   exact ⟨e.trans (by rw [hk]), ((b.meeting k v hv x hx C hc k q).mpr ⟨rfl,w⟩).2⟩
 
-/-- A single scale must work over the whole chart. -/
 theorem global (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H k : ℝ) :
     (∀ p, testAt y.2 i j H k p) ↔ H = 0 ∧ k = 0 := by
   simp only [pointwise r h d]
@@ -82,8 +79,6 @@ theorem global (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H k : ℝ)
   rintro ⟨rfl,rfl⟩
   simp
 
-/-- At zero clock the response trace is −3. The original comparison holds on the frame, which
-does not solve Einstein’s vacuum equations at scale zero. -/
 theorem nonvacuum (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (p : Point) :
     let v := ExpandingCylinder.patch (rate i j 0)
     let R := curvature v.E v.Γ p
@@ -124,8 +119,6 @@ private theorem light (m : ℝ) (p : Point) (a : Fin 9) :
   norm_num [NullData.flux,NullData.ray,Fin.sum_univ_succ,c]
   linear_combination (ExpandingCylinder.acceleration m (p 0)+2*ExpandingCylinder.sectional m (p 0))*h
 
-/-- The singlet amplitude comes from the transition probability. It is
-computed for arbitrary clocks, before any compatibility is used. -/
 theorem coefficient (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     (H k : ℝ) (p : Point) :
     let v := ExpandingCylinder.patch (rate i j H)

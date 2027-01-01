@@ -6,9 +6,6 @@ public import Derivations.Horizons
 
 @[expose] public section
 
-/-! Compare two independently defined currents *before* restricting to the event manifold. The
-trace-free signed pair and the hypercharge of the five-mode Hamiltonian agree exactly on that
-manifold. -/
 namespace Physics.Joint
 noncomputable section
 open SpinProjection EightCurrent BeforeProjection
@@ -56,8 +53,6 @@ theorem mismatch (g : Gauge.Facts) (z : Pair) :
   · intro k
     rw [off_event g,Matrix.smul_mulVec,BeforeProjection.response,compression]
 
-/-- The full discrepancy sums contributions from the three complementary modes. Each contributes
-energy −2 and radial eigenvalue 2, giving totals of −6 and 6. -/
 theorem total (g : Gauge.Facts) {z : Pair} (hz : unitPoint z) :
     Moments.energy (K 1) = -6 ∧
     HasDerivAt (fun t : ℝ => difference (z + t • z) *ᵥ (z + t • z)) ((6:ℝ) • z) 0 := by
@@ -73,12 +68,6 @@ theorem total (g : Gauge.Facts) {z : Pair} (hz : unitPoint z) :
 
 universe u v
 
-/-- For matching (0,1), the component among the three complementary modes that carries the extra
-contraction strength is −4 times the matrix D encoding the magnetic stress T at the reference event,
-and `K` D gives T. The law at scale H has exactly one adjacent scalar field correlation with the
-listed properties. Its squared mass is minus the energy of this component. The full discrepancy
-between the signed pair and the projected hypercharge has energy −6 and radial eigenvalue 6 on unit
-spinors. -/
 def Alignment (law : AllScales) (H : ℝ) : Prop :=
     let T := Stress.magneticForm (magnetic Moments.pole)
     let D := Stress.encode T

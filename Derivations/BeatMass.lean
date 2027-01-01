@@ -6,8 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 @[expose] public section
 
-/-! The energy gap of the five modes gives the second reference frequency. First take the limit of
-the contrast ratio, then integrate the limiting profile. -/
 namespace Physics.BeatMass
 noncomputable section
 open BeatSpectrum RotatedTransport Foundation.Root Filter Topology
@@ -50,9 +48,6 @@ theorem rate (r : Entailment.run S y) (h : ℝ)
     ring
   rwa [e] at u
 
-/-- For a numerator matching a scalar shell, one measurement at time 1 decides whether the positive
-reference difference equals the energy gap of the five modes (`visible`). The comparison uses the
-energy of any normalized matrix `EightCurrent.K D` hidden from the currents. -/
 theorem reference (r : Entailment.run S y) (h : ℝ)
     (num : delta i j = 2*(m.1:ℝ)+3) (pos : 0 < delta i l)
     {D : EightCurrent.Three} (n : AmbientOrbit.Normalized (EightCurrent.K D)) :

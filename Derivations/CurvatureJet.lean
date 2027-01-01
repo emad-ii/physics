@@ -6,8 +6,6 @@ import all Derivations.PatchConnection
 
 @[expose] public section
 
-/-! Take the covariant derivative of curvature at an event where it is differentiable.
-Differentiating the Ricci identity on the open domain gives its contraction. -/
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 
 namespace Physics.CurvatureJet
@@ -171,8 +169,6 @@ private theorem stationary (k : ℝ) {G : Tensor} (sk : ∀ i j, G i j = -G j i)
   simp only [sym,mul_add,Finset.sum_add_distrib,aux,mul_ite,mul_one,mul_zero]
   simp [sk a b]
 
-/-- For a local solution of Einstein’s vacuum equations, each covariant derivative of curvature has
-the algebraic curvature symmetries and zero Ricci contraction wherever the derivative exists. -/
 theorem fromRun {z : AllScales} (geo : GeometryFacts z) {H : ℝ} {v : Patch}
     (hv : v ∈ (z.1 H).patches) {x : Point} (hx : x ∈ v.U)
     (d : ∀ a b i j, DifferentiableAt ℝ (fun y => curvature v.E v.Γ y a b i j) x)

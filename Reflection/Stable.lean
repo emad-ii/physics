@@ -9,7 +9,6 @@ open Physics.TwoClocks Physics.Rotation
 set_option maxHeartbeats 1800000
 set_option maxRecDepth 4000
 
-/-- Reflection in a neutral root preserves the list of weights. -/
 theorem stable {r x : Weight} (hr : r ∈ neutral) (hx : x ∈ wordList) :
     mirror r x ∈ wordList := by
   obtain ⟨ar,pr⟩ := rdata hr

@@ -29,8 +29,6 @@ def read : Eight →ₗ[ℂ] Data where
     funext a
     simp [sample,Matrix.mul_smul,Matrix.smul_mul,Matrix.trace_smul]
 
-/-- Polarize along the three coordinate axes and the three rational
-directions. The trace relation supplies the missing diagonal equation. -/
 def decode (u : Data) : Three :=
   let x := (u 0 + u 1)/2
   let y := (u 2 + u 3)/2

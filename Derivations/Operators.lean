@@ -4,14 +4,7 @@ public import Determination
 
 @[expose] public section
 
-/-!
-# Operators in a solution
 
-The local Hamiltonian acts with opposite signs on observables
-and densities. Pairing the density at reversed time with a fixed
-observable in the unique hot trace gives the forward expectation.
-Only the operand being differentiated needs finite mode support.
--/
 
 namespace Physics.Operators
 noncomputable section
@@ -24,15 +17,11 @@ local notation "St" => State FieldAlgebra
 set_option maxHeartbeats 1500000
 set_option synthInstance.maxHeartbeats 150000
 
-/-- The fluctuation about the measured mean of a self-adjoint observable.
-For a normalized state, `spread` below is the usual standard deviation. -/
 def centered (φ : St) (X : A) : A := X - ((φ X).re : ℂ) • (1 : A)
 
 def spread (φ : St) (X : A) : ℝ :=
   Real.sqrt ‖φ (star (centered φ X) * centered φ X)‖
 
-/-- Robertson's inequality works on the whole field algebra. It even holds for
-unnormalized positive functionals with the indicated choice of center. -/
 theorem robertson (φ : St) {X Y : A} (hx : star X = X) (hy : star Y = Y) :
     ‖φ (X * Y - Y * X)‖ ≤ 2 * spread φ X * spread φ Y := by
   have sa (x : A) (h : star x = x) : star (centered φ x) = centered φ x := by
@@ -59,7 +48,6 @@ private theorem consequences (r : Entailment.run S y) : Consequences y.2 := by
   exact Physics.determination.{0,0}.direct.physics _
     ((Physics.determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- Ehrenfest's equation for an explicitly time-independent observable. -/
 theorem ehrenfest (r : Entailment.run S y) (h : ℝ) (φ : St) {X : A}
     (hx : X ∈ observables s) (t : ℝ) :
     HasDerivAt (fun u => φ ((y.2.2 h).flow u X))
@@ -73,8 +61,6 @@ theorem ehrenfest (r : Entailment.run S y) (h : ℝ) (φ : St) {X : A}
       (y.2.2 h).flow t X * localH s))) t at d
   rwa [map_smul, smul_eq_mul] at d
 
-/-- The observable may have an explicit time dependence. Isometry controls
-the moving difference quotient, so only its value at t needs finite support. -/
 theorem ehrenfestMoving (r : Entailment.run S y) (h : ℝ) (φ : St) {X : ℝ → A}
     {t : ℝ} {V : A} (hx : X t ∈ observables s) (dx : HasDerivAt X V t) :
     let α := (y.2.2 h).flow
@@ -105,8 +91,6 @@ theorem ehrenfestMoving (r : Entailment.run S y) (h : ℝ) (φ : St) {X : ℝ �
     (φ (α t V + Complex.I • (localH s * α t (X t) - α t (X t) * localH s))) t at e
   rwa [map_add, map_smul, smul_eq_mul] at e
 
-/-- Schrödinger-picture density evolution on any finite set of modes.
-The operator equation holds for any initial element, including densities. -/
 theorem vonNeumann (r : Entailment.run S y) (h : ℝ) {ρ : A}
     (hρ : ρ ∈ observables s) (t : ℝ) :
     HasDerivAt (fun u : ℝ => (y.2.2 h).flow (-u) ρ)
@@ -116,7 +100,6 @@ theorem vonNeumann (r : Entailment.run S y) (h : ℝ) {ρ : A}
     (show HasDerivAt (fun u : ℝ => -u) (-1) t from (hasDerivAt_id' t).neg)
   simpa only [Function.comp_def, one_smul, neg_smul] using d
 
-/-- Trace duality identifies the reversed orbit without a choice of basis. -/
 theorem traceDual (r : Entailment.run S y) (h : ℝ) (τ : St) (tr : TraceLaw τ)
     (ρ X : A) (t : ℝ) :
     τ ((y.2.2 h).flow (-t) ρ * X) = τ (ρ * (y.2.2 h).flow t X) := by

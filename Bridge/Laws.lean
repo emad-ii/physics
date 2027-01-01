@@ -4,7 +4,6 @@ public import Bridge.Equations
 
 @[expose] public section
 
-/-! The spinor equation, every thermal profile and the complete quantified law statement. -/
 
 noncomputable section
 namespace Palomar
@@ -57,8 +56,6 @@ variable {L : Type u} {G : Type v}
 set_option maxHeartbeats 2000000
 set_option synthInstance.maxHeartbeats 180000
 
-/-- The two types of law correspond one to one. The correspondence between local geometries
-transports the entire power set, regardless of the field equations or whether the set is empty. -/
 def lawEquiv : LawFor stockAlgebra ≃ Equilibrium.Law where
   toFun s := ⟨s.labels, s.pair, s.scalars, s.coefficient, s.planes,
     patchEquiv.symm ⁻¹' s.patches, s.report⟩
@@ -77,8 +74,6 @@ theorem covers_iff (s : LawFor stockAlgebra) (n : ℕ) (p : Mat × Mat)
     (C : Cov) (g : Geometry) (r : ReportFor stockAlgebra) :
     s.covers n p C g r ↔ (lawEquiv s).covers n p C (geometryEquiv g) r := Iff.rfl
 
-/-- The two joint relations agree at every real scale and for all data. The proof uses neither
-the determined law nor the existence of a configuration. -/
 theorem geometric_iff (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat)
     (C : Cov) (g : Geometry) (r : ReportFor stockAlgebra) (a : ProfileFor stockAlgebra) :
     geometricFor stockAlgebra stockField S H n p C g r a ↔
@@ -86,7 +81,6 @@ theorem geometric_iff (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat)
   exact and_congr (relations_stock S H n p C g)
     (and_congr (fits_iff H r.1) (and_congr (extends_iff r.1 r.2.1 a) Iff.rfl))
 
-/-- Both attainment and the exact configurations of a law are preserved. -/
 theorem models_iff (S : Consequence L G) (z : CandidateFor stockAlgebra) :
     z ∈ physicalModelsFor stockAlgebra stockField S ↔
       candidateEquiv z ∈ Physics.physicalModels S.stock := by
@@ -103,17 +97,11 @@ theorem models_iff (S : Consequence L G) (z : CandidateFor stockAlgebra) :
     exact iff_congr (geometric_iff S h.val n p C g r a)
       (and_congr (covers_iff (z.1 h) n p C g r) (profileEquiv.injective.eq_iff).symm)
 
-/-- Pairing the algebra with its field map lets
-`field_pair_eq` rewrite both in one step. In
-`Physics.oneLaw` the algebra and the map are fixed. -/
 def common (d : Σ A : Algebra, FullSpinor → ↥A) : Prop :=
   ∃! law : CandidateFor d.1, ∀ (L : Type u) (G : Type v) (S : Consequence L G)
     (z : CandidateFor d.1), z ∈ physicalModelsFor d.1 d.2 S ↔
       (∃ context sentence, S.consistent context ∧ S.valid context sentence) ∧ z = law
 
-/-- The standalone statement of `Physics.oneLaw` is equivalent to the statement of
-the field `Physics.Result.oneLaw`. The proof uses the pointwise comparison
-`models_iff` and neither of these two results. -/
 theorem oneLaw_iff :
     (∃! law : Candidate, ∀ (L : Type u) (G : Type v) (S : Consequence L G) (z : Candidate),
       z ∈ physicalModels S ↔

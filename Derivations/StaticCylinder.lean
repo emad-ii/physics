@@ -4,9 +4,6 @@ public import Derivations.SpinOrbit
 
 @[expose] public section
 
-/-! The round cylinder in stereographic coordinates on the spatial
-sphere. The frame and coframe are inverses throughout the chart.
-Differentiating the frame gives the Koszul connection and curvature. -/
 
 namespace Physics.StaticCylinder
 noncomputable section
@@ -139,8 +136,6 @@ theorem shape (p : Point) : curvature patch.E patch.Γ p = Gravity.flrw 1 0 0 1 
       Gravity.flrw,Gravity.radial,lorentzMetric,FieldTheory.Cartan.lorentzSign] <;>
     (try unfold f) <;> ring
 
-/-- Inverse stereographic projection into the two complex coordinates
-of the affine chart. The temporal coordinate drops out. -/
 def spinor (p : Point) : Gauge.Pair :=
   ![((1-f p:ℝ) - Complex.I*p 1)/f p,((p 2:ℂ) - Complex.I*p 3)/f p]
 
@@ -154,8 +149,6 @@ theorem unit (p : Point) : Gauge.unitPoint (spinor p) := by
   push_cast
   ring
 
-/-- The pointwise sum is independent of the orientation of the
-orthonormal frame, since the three stresses sum to an isotropic tensor. -/
 def total (p : Point) (i j : Idx) :=
   ∑ a, SpinOrbit.stress (SpinOrbit.B (spinor p) a) i j
 
@@ -176,8 +169,6 @@ theorem realized (p : Point) (i j : Idx) :
 open FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 open FieldTheory.Cartan.ProperEquivariance
 
-/-- Evaluate every admissible original response at this same coframe.
-The result is the magnetic sum with the response's own nonzero gain. -/
 theorem volumes {B : RawBiv} {V : RawVec} (ad : Admissible (Real.sqrt (1/2)) B V) :
     Gravity.gain V ≠ 0 ∧
     ∀ x, originalVolumes B V (torsion E (levi E) x) (curvature E (levi E) x) =

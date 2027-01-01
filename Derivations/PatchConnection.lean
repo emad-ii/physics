@@ -7,12 +7,6 @@ import all Physics.Cartan.Restrictions
 
 @[expose] public section
 
-/-! The curvature of a regular local geometry with its own metric connection carries an internal
-plane and a spacetime plane, and rotating either one into its complement gives the same result
-exactly when the trace-free Ricci tensor vanishes. Among these geometries, the duality together with
-the scalar curvature 12 H² selects the ones retained at H. When the covariant derivative of the
-curvature has zero Ricci tensor, the second Bianchi identity gives the source-free Yang–Mills
-equation. -/
 open private Physics.TraceResponse.exchange from Derivations.TraceResponse
 open private FieldTheory.Cartan.RawVacuum.shifted_skew_left FieldTheory.Cartan.RawVacuum.shifted_skew_right from Physics.Cartan.Restrictions
 
@@ -24,10 +18,8 @@ open TraceResponse (Algebraic)
 universe u v
 set_option maxHeartbeats 1600000
 
-/-- Complement of the internal plane, with indices raised by the metric. -/
 def internal (K : Curvature) : Curvature := fun a b i j =>
   (1/2) * ∑ c, ∑ d, epsilon a b c d * sign c * sign d * K c d i j
-/-- Complement of the spacetime plane. This is the Hodge dual. -/
 def dual (K : Curvature) : Curvature := fun a b i j =>
   (1/2) * ∑ k, ∑ l, epsilon i j k l * sign k * sign l * K a b k l
 
@@ -75,7 +67,6 @@ private theorem columns (K : Curvature) (r : SkewRight K) (a b : Idx) :
     norm_num [dual,Fin.sum_univ_four,epsilon,FieldTheory.Cartan.Contractions.inversion,sign] <;>
     linarith [r a b 2 3,r a b 1 3,r a b 1 2,r a b 0 3,r a b 0 2,r a b 0 1]
 
-/-- Einstein's equation without its trace is a duality of the connection. -/
 theorem dual_iff {K : Curvature} (h : Algebraic K) :
     internal K = dual K ↔ tracePart K := by
   obtain ⟨l,r,p,_⟩ := h
@@ -144,8 +135,6 @@ private theorem ofPatch {v : Patch} (g : regular v) (e : Set.EqOn v.Γ (levi v.E
     simp [shifted,constantCurvature]
   rwa [e] at h
 
-/-- On every local solution of Einstein’s vacuum equations in the table, the curvature of its own
-connection is self-dual in this sense at every point. It uses two derivatives of the frame. -/
 theorem fromRun {z : AllScales} (geo : GeometryFacts z) {H : ℝ} {v : Patch}
     (hv : v ∈ (z.1 H).patches) {x : Point} (hx : x ∈ v.U) :
     internal (curvature v.E v.Γ x) = dual (curvature v.E v.Γ x) := by
@@ -155,9 +144,6 @@ theorem fromRun {z : AllScales} (geo : GeometryFacts z) {H : ℝ} {v : Patch}
   rw [s,geo.ricci H v hv x hx a b]
   ring
 
-/-- The converse. A regular local geometry with its own metric connection belongs to the solution
-table at H exactly when that connection has the duality and the scalar curvature is 12 H². The nine
-trace-free Einstein equations are the duality. -/
 theorem retained_iff {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (H : ℝ) (v : Patch) :
     v ∈ (y.2.1 H).patches ↔ regular v ∧ Set.EqOn v.Γ (levi v.E) v.U ∧
@@ -178,9 +164,6 @@ theorem retained_iff {L : Type u} {G : Type v} {S : Consequence L G}
     rw [← curvature_congr v.E g.1 e hx,t,s,tangent_metric,neg_mul_neg]
     ring
 
-/-- Differentiate once more. N e stands for the covariant derivative of the
-curvature along e, and `cyclic` is the second Bianchi identity. When the Ricci
-tensor stays constant the connection has no Yang–Mills source. -/
 theorem no_source (N : Idx → Curvature) (right : ∀ e, SkewRight (N e))
     (pair : ∀ e a b i j, N e a b i j = N e i j a b)
     (cyclic : ∀ e i j a b, N e a b i j + N i a b j e + N j a b e i = 0)

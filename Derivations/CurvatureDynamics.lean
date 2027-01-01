@@ -12,9 +12,6 @@ import all Derivations.HiddenConnection
 
 @[expose] public section
 
-/-! Reconstruct curvature and its evolution in the same frame at the same event. First establish
-the identities for a regular geometry, then specialize to the local solutions of Einstein’s vacuum
-equations. -/
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 open private Physics.CurvatureJet.algebraic_sub Physics.CurvatureJet.algebraic_raw
   Physics.CurvatureJet.algebraic_adjust Physics.CurvatureJet.ricci_raw Physics.CurvatureJet.ricci_adjust
@@ -60,8 +57,6 @@ private theorem trace {v : Patch} (g : regular v) {x : Point} (hx : x ∈ v.U)
   rw [fderiv_const_mul (diff a),Physics.CurvatureJet.ricci_raw V d]
   rfl
 
-/-- The time derivatives of the matrix and the scalar on a regular geometry with its Levi-Civita
-connection, before imposing a field equation. -/
 def Equations (v : Patch) (x : Point) : Prop :=
   let N := jet v.E v.Γ x
   let D := HiddenConnection.covariant v.E v.Γ x 0
@@ -86,7 +81,6 @@ theorem before {v : Patch} (g : regular v) (l : Set.EqOn v.Γ (levi v.E) v.U)
   rw [HiddenConnection.derivative g l hx d,trace g hx d]
   exact ⟨fun i j => (components r b i j).2,tides r b,(scalar r b).1⟩
 
-/-- Project the vacuum result to the same hidden coordinates. -/
 theorem after {z : AllScales} (geo : GeometryFacts z) {H : ℝ} {v : Patch}
     (hv : v ∈ (z.1 H).patches) {x : Point} (hx : x ∈ v.U) (t : Limit v x) :
     BianchiEvolution.Vacuum (jet v.E v.Γ x) ∧
@@ -102,9 +96,6 @@ theorem after {z : AllScales} (geo : GeometryFacts z) {H : ℝ} {v : Patch}
     simp [tr,b.ricci]
 
 
-/-- Only the three spatial rows are scanned. Their ten scalar entries
-each suffice to recover the whole first covariant derivative, time included.
-The thirty entries can be redundant. -/
 theorem spatial_scan {N M : Jet} (a : BianchiEvolution.Vacuum N)
     (b : BianchiEvolution.Vacuum M) {s : ℝ} (hs : s ≠ 0) :
     (∀ i : Idx, i ≠ 0 → TidalObservers.finite (N i) s = TidalObservers.finite (M i) s) ↔

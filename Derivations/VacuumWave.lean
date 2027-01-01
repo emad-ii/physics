@@ -5,9 +5,6 @@ public import Derivations.ObserverMetric
 
 @[expose] public section
 
-/-! Nonlinear plane waves in the exact zero-scale vacuum.
-The frame is a shear by a null vector. Its two independent transverse
-profiles may be any twice continuously differentiable functions. -/
 
 
 namespace Physics.VacuumWave
@@ -194,8 +191,6 @@ private theorem quadratic (p : Point) (a b i j : Idx) :
 
 def blade (U : Idx → ℝ) (i j : Idx) := l i * U j - l j * U i
 
-/-- Curvature of the Levi-Civita connection. The profile derivatives cancel,
-as do all quadratic connection and bracket terms. -/
 theorem tidal (p : Point) (a b i j : Idx) :
     curvature (patch w).E (patch w).Γ p a b i j =
       -w.A (phase p) * (blade X a b * blade X i j - blade Y a b * blade Y i j) -
@@ -205,7 +200,6 @@ theorem tidal (p : Point) (a b i j : Idx) :
   simp only [blade,hessian]
   ring
 
-/-- Both profiles disappear in the Ricci contraction everywhere. -/
 theorem ricci (p : Point) (a b : Idx) :
     curvatureRicci (curvature (patch w).E (patch w).Γ p) a b = 0 := by
   simp only [curvatureRicci,tidal,Fin.sum_univ_four]
@@ -215,15 +209,12 @@ theorem ricci (p : Point) (a b : Idx) :
 
 variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
 
-/-- The observer metric of this frame has just one null-square term. -/
 theorem metric (p v z : Point) : ObserverMetric.metric (patch w).E p v z =
     ObserverMetric.η v z + 2 * height w p * phase v * phase z := by
   change ObserverMetric.η (shear (-height w p) v) (shear (-height w p) z) = _
   norm_num [ObserverMetric.η,Fin.sum_univ_four,sign,shear,ray,phase]
   ring
 
-/-- Translation along the same null direction preserves all the data.
-In particular the profiles move one unit in z per unit of chart time. -/
 theorem propagation (p : Point) (s : ℝ) :
     ObserverMetric.metric (patch w).E p ray ray = 0 ∧
     (patch w).E (p + s • ray) = (patch w).E p ∧
@@ -245,7 +236,6 @@ theorem propagation (p : Point) (s : ℝ) :
   · funext a b i j
     rw [tidal,tidal,h]
 
-/-- The full equations of the cascade retain every member of this family. -/
 theorem retained (r : Entailment.run S y) : patch w ∈ (y.2.1 0).patches := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   change Single.einstein Single.ground (-((0:ℝ)^2)) (patch w)
@@ -258,8 +248,6 @@ def line (t : ℝ) : Point := t • unit 0
 private theorem phase_line (t : ℝ) : phase (line t) = t := by
   simp [phase,line,unit]
 
-/-- On this clock line, even the full frame and connection are independent
-of the two profiles. The time tangent is the unit time axis of that frame. -/
 theorem clock (t : ℝ) :
     (patch w).E (line t) = ContinuousLinearEquiv.refl ℝ Point ∧
     (patch w).Γ (line t) = 0 ∧
@@ -279,7 +267,6 @@ theorem clock (t : ℝ) :
   · rw [ObserverMetric.metric,h]
     norm_num [ObserverMetric.η,sign,Fin.sum_univ_four,unit,Pi.single_apply]
 
-/-- The two independent measured polarizations of a vacuum wave. -/
 theorem read (t : ℝ) :
     curvature (patch w).E (patch w).Γ (line t) 0 1 0 1 = -w.A t ∧
     curvature (patch w).E (patch w).Γ (line t) 0 1 0 2 = -w.B t := by
@@ -287,8 +274,6 @@ theorem read (t : ℝ) :
   norm_num [blade,l,X,Y,phase,unit,Pi.single_apply]
 
 
-/-- Vanishing profiles at a single phase suffice for complete agreement
-with flat data there, independent of both profile derivatives. -/
 private theorem zero_event (p : Point) (ha : w.A (phase p) = 0) (hb : w.B (phase p) = 0) :
     (patch w).E p = ContinuousLinearEquiv.refl ℝ Point ∧
     (patch w).Γ p = 0 ∧ curvature (patch w).E (patch w).Γ p = 0 := by
@@ -306,8 +291,6 @@ private theorem zero_event (p : Point) (ha : w.A (phase p) = 0) (hb : w.B (phase
 def ramp (a b : ℝ) : Pulse :=
   ⟨fun t => -a*t, fun t => -b*t, by fun_prop, by fun_prop⟩
 
-/-- Every pair of curvature slopes is realized with *the same* frame,
-connection and full curvature at the origin. -/
 theorem slopes (r : Entailment.run S y) (a b : ℝ) :
     ∃ v ∈ (y.2.1 0).patches, v.U = Set.univ ∧
       v.E 0 = ContinuousLinearEquiv.refl ℝ Point ∧ v.Γ 0 = 0 ∧ curvature v.E v.Γ 0 = 0 ∧
@@ -326,8 +309,6 @@ theorem slopes (r : Entailment.run S y) (a b : ℝ) :
 def rest : Pulse := ⟨fun _ => 0, fun _ => 0, contDiff_const, contDiff_const⟩
 def arrival : Pulse := ⟨expNegInvGlue, fun _ => 0, expNegInvGlue.contDiff, contDiff_const⟩
 
-/-- A flat solution and a smooth incoming wave agree on a closed null half-space bounded by a
-characteristic surface. They differ at every positive clock time on the central line. -/
 theorem branching (r : Entailment.run S y) :
     ∃ v ∈ (y.2.1 0).patches, ∃ q ∈ (y.2.1 0).patches,
       v.U = Set.univ ∧ q.U = Set.univ ∧

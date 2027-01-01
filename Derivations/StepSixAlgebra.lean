@@ -9,29 +9,19 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-/-!
-The observer comparison as a functional equation. StepSixMatter supplies
-the measured geometry and the field observations from the existing law.
-The inputs here are the two real functions in `Fits` and the constants H, k and b.
--/
 namespace Physics.StepSix
 noncomputable section
 set_option maxHeartbeats 1600000
 
-/-- z is the measured probability and u is the squared hyperbolic sine of rapidity. -/
 def gap (H k z u : ℝ) : ℝ :=
   3*(k^2-H^2*(1-z^2)) + 2*(z^2+(1-2*H^2)*z*(1-z))*u
 
-/-- An arbitrary positive rest density D and constant pressure ratio b−1.
-The same single-valued correction f must work for all events and all boosts. -/
 def Fits (H k b : ℝ) (D f : ℝ → ℝ) : Prop :=
   ∀ z : ℝ, 0 < z → z < 1 → ∀ u : ℝ, 0 ≤ u →
     f (D z * (1 + b*u)) = gap H k z u
 
-/-- The independently measured magnetic density at rest. -/
 def density (z : ℝ) := 3*z^2/2
 
-/-- Two observers measure the same energy, 3/8. -/
 theorem collision (H k : ℝ) :
     density (1/2) * (1 + 4/3*0) = 3/8 ∧
     density (1/4) * (1 + 4/3*(9/4)) = 3/8 ∧
@@ -42,8 +32,6 @@ theorem collision (H k : ℝ) :
 
 variable {H k b : ℝ} {D f : ℝ → ℝ}
 
-/-- At one event the accessible energies form a half-line.
-The observations fix an affine function there. -/
 private theorem ray (hb : 0 < b) (fit : Fits H k b D f)
     {z : ℝ} (lo : 0 < z) (hi : z < 1) (pos : 0 < D z) :
     ∃ a c : ℝ, (∀ x, D z ≤ x → f x = a*x+c) ∧
@@ -64,7 +52,6 @@ private theorem ray (hb : 0 < b) (fit : Fits H k b D f)
   rw [← e,fit z lo hi u hu,gap,← slope]
   ring
 
-/-- Any two half-lines share two distinct points. -/
 private theorem overlap {d e a c a' c' : ℝ}
     (r : ∀ x, d ≤ x → f x = a*x+c) (s : ∀ x, e ≤ x → f x = a'*x+c') :
     a = a' ∧ c = c' := by
@@ -77,7 +64,6 @@ private theorem overlap {d e a c a' c' : ℝ}
   rw [h] at p
   exact ⟨h,by linarith only [p]⟩
 
-/-- A positive quadratic density can be made smaller than any positive threshold. -/
 private theorem small {y : ℝ} (hy : 0 < y) :
     ∃ z : ℝ, 0 < z ∧ z < 1 ∧ density z ≤ y := by
   let z := min (y/2) (1/2)
@@ -88,9 +74,6 @@ private theorem small {y : ℝ} (hy : 0 < y) :
   unfold density
   nlinarith [mul_nonneg hz.le (sub_nonneg.mpr h₂)]
 
-/-- For arbitrary f and positive D, the identity fixes the pressure ratio,
-clock magnitude and density profile up to a gain. The response on positive
-energies is affine with offset 3(k² − H²). -/
 theorem classify (hb : 0 < b) (pos : ∀ z, 0 < z → z < 1 → 0 < D z) :
     Fits H k b D f ↔ H^2 = 1/2 ∧ b = 4/3 ∧
       ∃ a : ℝ, 0 < a ∧ (∀ z, 0 < z → z < 1 → a*D z = density z) ∧
@@ -140,7 +123,6 @@ theorem classify (hb : 0 < b) (pos : ∀ z, 0 < z → z < 1 → 0 < D z) :
   rw [line _ (by positivity),← mul_assoc,profile z lo hi,density,gap,cal]
   ring
 
-/-- For the measured density the gain is fixed by even one event. -/
 theorem measured (H k : ℝ) (f : ℝ → ℝ) :
     Fits H k (4/3) density f ↔
     H^2 = 1/2 ∧ ∀ x, 0 < x → f x = x + 3*(k^2-H^2) := by
@@ -154,13 +136,11 @@ theorem measured (H k : ℝ) (f : ℝ → ℝ) :
   rintro ⟨cal,l⟩
   exact ⟨cal,rfl,1,one_pos,fun _ _ _ => one_mul _,fun x hx => by rw [one_mul,l x hx]⟩
 
-/-- A discontinuous correction can take zero to zero for every k. -/
 theorem discontinuous_choice (cal : H^2 = 1/2) (k : ℝ) :
     ∃ f : ℝ → ℝ, f 0 = 0 ∧ Fits H k (4/3) density f := by
   refine ⟨fun x => if x = 0 then 0 else x + 3*(k^2-H^2),by simp,?_⟩
   exact (measured H k _).mpr ⟨cal,fun _ hx => ite_eq_right hx.ne'⟩
 
-/-- Only continuity at the vacuum boundary is needed. -/
 theorem vacuum (cont : ContinuousAt f 0) (silent : f 0 = 0) :
     Fits H k (4/3) density f ↔
     H^2 = 1/2 ∧ k^2 = H^2 ∧ ∀ x, 0 ≤ x → f x = x := by
@@ -186,15 +166,11 @@ theorem vacuum (cont : ContinuousAt f 0) (silent : f 0 = 0) :
 
 open Filter Topology
 
-/-- Small measured energies require small subtractions, uniformly
-over observers. The quantifiers compare the two values directly. -/
 def Small (H k : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
     ∀ z : ℝ, 0 < z → z < 1 → ∀ u : ℝ, 0 ≤ u →
     density z * (1 + 4/3*u) < δ → |gap H k z u| < ε
 
-/-- For each fixed rapidity the limit holds for every H when k = H.
-`Small` requires a single bound valid at all rapidities. -/
 theorem fixed_boost (H u : ℝ) :
     Tendsto (fun z => gap H H z u) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   have c : Continuous (fun z => gap H H z u) := by unfold gap; fun_prop
@@ -236,8 +212,6 @@ private theorem path (small : Small H k) (a : ℝ) (ha : 0 ≤ a) :
   unfold R at zero
   linarith only [zero]
 
-/-- The paths u = 0 and u = 1/z force both scales. Conversely the
-subtraction equals the observed energy everywhere, giving δ = ε. -/
 theorem small_iff (H k : ℝ) : Small H k ↔ H^2 = 1/2 ∧ k^2 = H^2 := by
   constructor
   · intro h

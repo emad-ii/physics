@@ -4,18 +4,12 @@ public import Derivations.CurvatureTransport
 
 @[expose] public section
 
-/-!
-An explicit two-parameter inverse for every nonzero null covector. A spatial
-reflection takes its spatial part to a coordinate axis. This choice is local
-to the calculation. Both reflection charts are allowed, including at the poles.
--/
 namespace Physics.Polarization
 noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions CurvatureTransport
 open scoped Matrix
 abbrev Mat := Matrix Idx Idx ℝ
 
-/-- Choose a pole different from the given direction. -/
 def pole (w : Idx → ℝ) : ℝ := if w 3 = w 0 then -w 0 else w 0
 def u (w : Idx → ℝ) : Idx → ℝ := ![0,w 1,w 2,w 3 - pole w]
 def d (w : Idx → ℝ) := pole w * (pole w - w 3)
@@ -164,19 +158,13 @@ private theorem scale {w : Idx → ℝ} {K : Curvature} (h : Mode w K) (c : ℝ)
     simp only [Pi.smul_apply,smul_eq_mul]
     linear_combination c * h.2.2 e i j a b
 
-/-- The coordinate pair is the two independent entries of the electric
-part after alignment with the third spatial direction. -/
 def read (w : Idx → ℝ) (K : Curvature) : ℝ × ℝ :=
   let B := turn w (fun i j => K 0 i 0 j)
   (B 1 1, B 1 2)
 
-/-- Reconstruction in the original frame. The time component normalizes
-the electric part, so the two numbers have no frequency scaling. -/
 def encode (w : Idx → ℝ) (z : ℝ × ℝ) : Curvature :=
   ((w 0)^2)⁻¹ • polar w (turn w (amplitudes z.1 z.2))
 
-/-- Existence for every pair and every nonzero null covector, with an
-explicit left inverse. -/
 theorem free {w : Idx → ℝ} (h : normSq w = 0) (nz : w ≠ 0) (z : ℝ × ℝ) :
     Mode w (encode w z) ∧ read w (encode w z) = z := by
   let A := turn w (amplitudes z.1 z.2)
@@ -201,8 +189,6 @@ theorem free {w : Idx → ℝ} (h : normSq w = 0) (nz : w ≠ 0) (z : ℝ × ℝ
   rw [involution h nz (amplitudes z.1 z.2)]
   rfl
 
-/-- Exhaustion. Every vacuum mode is recovered, and reconstruction
-produces a mode for arbitrary input. -/
 theorem complete {w : Idx → ℝ} (h : normSq w = 0) (nz : w ≠ 0) (K : Curvature) :
     Mode w K ↔ encode w (read w K) = K := by
   constructor
@@ -219,8 +205,6 @@ theorem complete {w : Idx → ℝ} (h : normSq w = 0) (nz : w ≠ 0) (K : Curvat
 
 def block (z : ℝ × ℝ) : Mat := amplitudes z.1 z.2
 
-/-- Linear reconstruction, so the number of free coordinates is a real
-vector-space dimension. -/
 def synthesis (w : Idx → ℝ) : (ℝ × ℝ) →ₗ[ℝ] Curvature where
   toFun := encode w
   map_add' z t := by
@@ -246,7 +230,6 @@ def synthesis (w : Idx → ℝ) : (ℝ × ℝ) →ₗ[ℝ] Curvature where
     simp only [Pi.smul_apply,smul_eq_mul,polar,Matrix.smul_apply]
     ring
 
-/-- Exactly two independent polarizations for every nonzero null covector. -/
 theorem dimension {w : Idx → ℝ} (h : normSq w = 0) (nz : w ≠ 0) :
     (∀ K, Mode w K ↔ K ∈ LinearMap.range (synthesis w)) ∧
     Module.finrank ℝ (LinearMap.range (synthesis w)) = 2 := by
@@ -260,7 +243,6 @@ theorem dimension {w : Idx → ℝ} (h : normSq w = 0) (nz : w ≠ 0) :
     norm_num
 
 
-/-- Characterize the nonzero characteristic covectors in both directions. -/
 theorem characteristic {w : Idx → ℝ} (nz : w ≠ 0) :
     (∃ K, Mode w K ∧ K ≠ 0) ↔ normSq w = 0 := by
   constructor

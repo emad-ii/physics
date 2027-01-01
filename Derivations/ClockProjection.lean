@@ -4,10 +4,6 @@ public import Derivations.Coherence
 
 @[expose] public section
 
-/-! Among the nonconstant real affine observations of a single oriented unit beat in the free-fall
-chart, `classify` determines those that satisfy the cubic equation `Residual = 0` at all times, for
-`H ≠ 0` and `0 < B`. Neither an envelope nor its two scales is assumed. The forward direction of the
-proof uses the equation at seven times only. -/
 namespace Physics.ClockProjection
 noncomputable section
 open Foundation.Root Coherence FieldTheory.Vacuum.WeylBasis RotatedTransport
@@ -152,8 +148,6 @@ theorem observed (r : Entailment.run S y) (d : delta i j = 1) (q : Reads y.2 h i
 
 open RoundGauge
 
-/-- Center the coefficient at the balanced spin lift. Test the
-matrix Gauss and curl equations on every real affine quadrature. -/
 theorem yangMills (r : Entailment.run S y) (d : delta i j = 1) (q : Reads y.2 h i j p)
     (n : H ≠ 0) (motion : a ≠ 0 ∨ b ≠ 0) :
     (∀ t, vacuum (frame ((1+(reading p H c a b t : ℂ))/2))
@@ -173,7 +167,6 @@ theorem yangMills (r : Entailment.run S y) (d : delta i j = 1) (q : Reads y.2 h 
   rw [classify n (by norm_num) motion]
   simp
 
-/-- Test the ambient energy on every fixed spin direction. -/
 theorem higgs (r : Entailment.run S y) (d : delta i j = 1) (q : Reads y.2 h i j p)
     (n : H ≠ 0) (motion : a ≠ 0 ∨ b ≠ 0) {z : Gauge.Pair} (hz : Gauge.unitPoint z) :
     (∀ t, Higgs.balance BeforeProjection.energy (reading p H c a b t • z)

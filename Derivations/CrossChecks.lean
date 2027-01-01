@@ -7,8 +7,6 @@ public import Derivations.MatterDuality
 
 @[expose] public section
 
-/-! Compare measurements from one solution. The profile identities use separate time variables for
-the free-fall chart, conformal gauge evolution and FLRW proper time. -/
 namespace Physics.CrossChecks
 noncomputable section
 open Foundation.Root Single
@@ -25,8 +23,6 @@ private theorem base (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- A single nonselective readout at the unique free-fall angle. No
-sequence of measurements and no large-time limit enters this result. -/
 theorem clock (r : Entailment.run S y) (h : ℝ) :
     ∃ i j : Mode, delta i j = BeatMass.visible ∧ contrast i j ≠ 0 ∧
       (∀ H η, η 0 = 0 → (∀ t, HasDerivAt η (H * Real.cos (η t)) t) →
@@ -51,9 +47,6 @@ theorem clock (r : Entailment.run S y) (h : ℝ) :
   · intro t
     simp only [act,smul_smul,GaugePulse.φ,GaugePulse.sech,DoubletFlow.radial,div_eq_mul_inv,and_self]
 
-/-- Coupling of the massive pair written entirely in terms of
-the observed embedded current. The balanced plane generates the spin
-connection used in that term. -/
 theorem term (r : Entailment.run S y) {v : Gauge.Pair} (hv : Gauge.unitPoint v)
     (x : FrameBoost.S) {u : ℂ} (hu : u * star u = 1) :
     let z := RotatedPair.point v x
@@ -68,8 +61,6 @@ theorem term (r : Entailment.run S y) {v : Gauge.Pair} (hv : Gauge.unitPoint v)
     SpinOrbit.lifted determination.{u,v}.events c.gauge hv (c.affine.unit x) hu]
   rfl
 
-/-- One scalar field correlation, a dynamical response, a two-charge orbit and the input Gram matrix
-of every signed matching give the same condition on the mass. -/
 def Joint (law : AllScales) (H : ℝ) : Prop :=
   ∃! C : Cov, C ∈ (law.1 H).scalars ∧ BeatMass.Records law H C ∧
     ∀ k m, (SignedMass.Match C k m ↔ m^2 = 2) ∧

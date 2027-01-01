@@ -10,9 +10,6 @@ namespace Foundation.Root
 
 universe u v
 
-/-- An inference system specifies which contexts are consistent and which sentences each context
-entails. Both predicates are arbitrary. `Physics.Consequences` collects the physical properties of
-the law. -/
 structure Consequence (L : Type u) (Ctx : Type v) where
   consistent : Ctx → Prop
   valid : Ctx → L → Prop
@@ -21,11 +18,9 @@ namespace Consequence
 
 variable {L : Type u} {Ctx : Type v} (S : Consequence L Ctx)
 
-/-- A consistent inference pairs a consistent context with a sentence it entails. -/
 def CI (instance_ : Ctx × L) : Prop :=
   S.consistent instance_.1 ∧ S.valid instance_.1 instance_.2
 
-/-- A system has a consistent inference when some consistent context entails some sentence. -/
 def MU : Prop := ∃ instance_, S.CI instance_
 
 end Consequence
@@ -48,7 +43,6 @@ theorem all_of_mu (m : S.MU) {n} (f : Fin n → Bool) : Attainable S f := by
   exact ⟨g,c,fun i a b => f i = true ∧ S.CI (a,b),fun _ _ _ t => t.2,
     fun _ => ⟨fun e => ⟨e,h⟩,fun t => t.1⟩⟩
 
-/-- Encoding on pairs is total even if one sort is empty. -/
 def premise (x : G × L) : Prop := S.consistent x.1
 def step (x y : G × L) : Prop := S.valid x.1 y.2
 
@@ -56,8 +50,6 @@ end Equilibrium.Context
 end
 
 section
-/-! Equality of pattern sets, including empty carriers, before any scoring.
-The public comparison itself uses contextual tests. -/
 namespace Equilibrium.Context
 noncomputable section
 open Foundation.Root Single Single.Dimension Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
@@ -126,8 +118,6 @@ end Equilibrium.Context
 end
 
 section
-/-! For any family with `Coverage` at every scale the relation equals the reference one. The
-coordinates and the thermal relation are the same in both. -/
 namespace Equilibrium.Wide
 noncomputable section
 open Foundation.Root Single Single.Dimension Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat

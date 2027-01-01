@@ -4,10 +4,6 @@ public import Derivations.ThermalReconstruction
 
 @[expose] public section
 
-/-! A resonant transition gives a family of stationary states on the completed algebra.
-Every finite occupation table and every observable commuting with even one of the switched
-occupations has its thermal expectation. The transition itself distinguishes the states.
-The final example uses two disjoint four-particle patterns of energy 28. -/
 namespace Physics.StationaryCoherence
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -24,12 +20,10 @@ variable {ι : Type} (e : ι ↪ Mode) (n : ι → Bool)
 def switchBit (j : ι) : A :=
   if n j then lower (e j) else star (lower (e j))
 
-/-- Move one occupation pattern to its complement on a list of distinct modes. -/
 def transfer : List ι → A
   | [] => 1
   | j :: js => switchBit e n j * transfer js
 
-/-- Total energy removed minus total energy added. -/
 def difference : List ι → ℝ
   | [] => 0
   | j :: js => (if n j then gap (e j) else -gap (e j)) + difference js
@@ -142,8 +136,6 @@ private theorem squareZero (nd : l.Nodup) {i : ι} (hi : i ∈ l) :
     _ = transfer e n l * click (e i) (n i) * transfer e n l := by rw [b]
     _ = 0 := by rw [mul_assoc,a,mul_zero]
 
-/-- A single compression creates maximal coherence in the two resonant sectors.
-The identity outside the two sectors retains the original weight there. -/
 def prepare (V : A) : A := 1 + V - V * star V
 
 private theorem prepare_mul {V : A} (z : V * V = 0) (p : V * (star V * V) = V) :
@@ -205,7 +197,6 @@ private theorem prepared {β : ℝ} (hb : 0 < β) (nd : l.Nodup) {i : ι} (hi : 
   rw [k,← mul_assoc,show Z * star Z = _ from
     prepare_mul (squareZero e n nd hi) (partialIso e n nd),add_mul,add_mul,one_mul,map_add,map_add]
 
-/-- A continuous mixing weight, strictly positive for β > 0, vanishing at both ends. -/
 def weight (β : ℝ) := (1 - (1+β^2)⁻¹) * (1+β^2)⁻¹
 
 private theorem weight_bounds (β : ℝ) : 0 ≤ weight β ∧ weight β ≤ 1 := by
@@ -217,7 +208,6 @@ private theorem weight_bounds (β : ℝ) : 0 ≤ weight β ∧ weight β ≤ 1 :
 private theorem weight_pos {β : ℝ} (hb : 0 < β) : 0 < weight β :=
   mul_pos (sub_pos.mpr (inv_lt_one_of_one_lt₀ (by nlinarith))) (by positivity)
 
-/-- Mix the normalized compression with the original thermal state. -/
 def alternative (V : A) (β : ℝ) : St where
   toLinearMap :=
     { toFun := fun X => ((1-weight β : ℝ) : ℂ) * state β X +
@@ -239,7 +229,6 @@ private theorem value (V : A) (β : ℝ) (X : A) :
     alternative V β X = ((1-weight β : ℝ) : ℂ) * state β X +
       (weight β : ℂ) * state β (star (prepare V) * X * prepare V) := rfl
 
-/-- Pointwise continuity, the hot trace and the cold vacuum hold on all observables. -/
 theorem endpoints (V X : A) :
     Continuous (fun β => alternative V β X) ∧
     Tendsto (fun β => alternative V β X) (𝓝[>] 0) (𝓝 (state 0 X)) ∧
@@ -305,8 +294,6 @@ private theorem commutes (i : Mode) {J : Type} (g : J ↪ Mode) (m : J → Bool)
       · exact (Commute.one_left _).sub_left (Commute.refl _)
     exact (event_comm (number_proj i) _ (show Commute (lower (g j)) (N i) from other h true)).symm
 
-/-- The thermal measurements retained by a stationary competitor and a specific observable
-that distinguishes it. -/
 structure Contrast (l : List ι) (β : ℝ) (φ : St) : Prop where
   normalized : φ 1 = 1
   stationary : ∀ t X, φ (fieldEvolution t X) = φ X
@@ -317,8 +304,6 @@ structure Contrast (l : List ι) (β : ℝ) (φ : St) : Prop where
   asymmetric : ¬ FlowSymmetry.Symmetric φ
   failsKMS : ¬ KMS fieldEvolution β φ
 
-/-- Every nonempty resonant switch has a stationary competitor at each positive temperature.
-Its full occupation tables agree, including measurements on arbitrary spectator modes. -/
 theorem contrast (nd : l.Nodup) (ne : l ≠ []) (h : difference e n l = 0)
     {β : ℝ} (hb : 0 < β) :
     Contrast e n l β (alternative (transfer e n l) β) := by
@@ -349,8 +334,6 @@ theorem contrast (nd : l.Nodup) (ne : l ≠ []) (h : difference e n l = 0)
     unfold table block
     rw [same e n hb nd hi h (commutes (e i) g m _)]
 
-/-- Four occupied layers 2, 5, 7, 8 and their complement 3, 4, 6, 9 each have energy 28.
-Every observable on a proper subset commutes with the occupation of an omitted mode. -/
 theorem eight :
     ∃ g : ℕ ↪ Mode, (∀ i, gap (g i) = (i:ℝ) + 3/2) ∧
       let p := fun i : ℕ => decide (i ∈ [2,5,7,8])
@@ -373,8 +356,6 @@ theorem eight :
 
 open Equilibrium.ThermalTable
 
-/-- Stationarity can hold together with both endpoints, every finite Gibbs table and the heat
-identity on every finite subsystem, while equilibrium fails at every positive temperature. -/
 theorem stationaryFamily :
     ∃ f : ℝ → St, (∀ X, Continuous (fun β => f β X) ∧
       Tendsto (fun β => f β X) (𝓝[>] 0) (𝓝 (state 0 X)) ∧

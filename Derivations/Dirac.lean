@@ -4,14 +4,7 @@ public import Determination
 
 @[expose] public section
 
-/-!
-# Massive Dirac evolution on the doubled Weyl modes
 
-The square of the doubled operator gives a formula for the
-free evolution with both spectral signs. The formula solves the
-equation and satisfies the composition law. It is independent of
-any choice of eigenbasis or branch of the complex square root.
--/
 
 namespace Physics.Dirac
 noncomputable section
@@ -46,8 +39,6 @@ private theorem phase_deriv (e t : ℝ) :
     HasDerivAt (phase e) ((-(e:ℂ) * Complex.I) * phase e t) t := by
   simpa only [mul_one] using mode_derivative e t 1
 
-/-- Initial value, strong first-order equation and time composition on a
-single eigenspace of the squared generator. -/
 theorem evolution {B : V →ₗ[ℂ] V} {e : ℝ} {x : V} (he : e ≠ 0)
     (sq : B (B x) = (e : ℂ)^2 • x) :
     evolve B e 0 x = x ∧
@@ -83,7 +74,6 @@ theorem evolution {B : V →ₗ[ℂ] V} {e : ℝ} {x : V} (he : e ≠ 0)
 
 end Spectral
 
-/-- Doubled Weyl initial data on one spatial mode. -/
 def data (k : Mode) (a b : ℂ) : Spinor × Spinor :=
   (a • coreMode k, b • coreMode k)
 
@@ -104,7 +94,6 @@ theorem free (mass : Mass.Facts) (m : ℝ) : Dynamics m := by
   rw [← Complex.ofReal_pow, Real.sq_sqrt pos.le]
   exact mass.modes k m a b
 
-/-- No spectral restriction on a competing strong solution. -/
 def Solves (m : ℝ) (u : ℝ → Spinor × Spinor) : Prop :=
   ∀ t, HasDerivAt u ((-Complex.I) • Mass.block m (u t)) t
 
@@ -123,7 +112,6 @@ private theorem skew (m : ℝ) (x : Spinor × Spinor) :
     dirac_symmetric a a, dirac_symmetric b b]
   ring
 
-/-- Conservation of the norm squared of the two chiral components together. -/
 theorem conserved {m : ℝ} {u : ℝ → Spinor × Spinor} (hu : Solves m u) (t : ℝ) :
     ‖(u t).1‖^2 + ‖(u t).2‖^2 = ‖(u 0).1‖^2 + ‖(u 0).2‖^2 := by
   let f (s : ℝ) := inner ℂ (u s).1 (u s).1 + inner ℂ (u s).2 (u s).2
@@ -153,7 +141,6 @@ theorem uniqueness {m : ℝ} {u v : ℝ → Spinor × Spinor}
   apply sub_eq_zero.mp
   exact Prod.ext (norm_eq_zero.mp (by nlinarith)) (norm_eq_zero.mp (by nlinarith))
 
-/-- The initial data of strong solutions are a linear subspace. -/
 def admissible (m : ℝ) : Submodule ℂ (Spinor × Spinor) where
   carrier := {x | ∃ u, u 0 = x ∧ Solves m u}
   zero_mem' := by
@@ -171,8 +158,6 @@ def admissible (m : ℝ) : Submodule ℂ (Spinor × Spinor) where
     rw [map_smul, smul_comm (-Complex.I) c]
     exact (du t).const_smul c
 
-/-- Existence and uniqueness on the entire doubled polynomial core. The
-competing solution need not come with a mode expansion or a fixed cutoff. -/
 theorem wellPosed {m : ℝ} (h : Dynamics m) (x : Spinor × Spinor) :
     ∃! u, u 0 = x ∧ Solves m u := by
   have mode (k : Mode) (a b : ℂ) : data k a b ∈ admissible m :=
@@ -200,8 +185,6 @@ theorem wellPosed {m : ℝ} (h : Dynamics m) (x : Spinor × Spinor) :
 open Single
 universe u v
 
-/-- On a completed cascade each retained scalar field correlation fixes the positive mass parameter
-used here by its two spectral measurements. -/
 theorem fromRun {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (h : ℝ) (C : Cov)
     (hc : C ∈ (y.2.1 h).scalars) :

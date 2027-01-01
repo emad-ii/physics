@@ -7,9 +7,6 @@ import all Derivations.StaticCylinder
 
 @[expose] public section
 
-/-! The time-dependent Einstein response of three magnetic stresses.
-In the scaled orthonormal frame each two-form carries two inverse scale
-factors. The equations determine the square of the rate for this family. -/
 open private Physics.StaticCylinder.df from Derivations.StaticCylinder
 
 namespace Physics.ExpandingCylinder
@@ -19,7 +16,6 @@ open FieldTheory.Projections
 open Physics.StaticCylinder (f)
 set_option maxHeartbeats 2800000
 
-/-- Squared radius minus one is an exponential in proper time. -/
 def radius (m t : ℝ) := Real.sqrt (1+Real.exp (m*t))
 def u (m t : ℝ) := (radius m t)⁻¹
 def h (m t : ℝ) := m/2 * (1-u m t^2)
@@ -205,8 +201,6 @@ def acceleration (m t : ℝ) := rate m t + h m t^2
 def sectional (m t : ℝ) := h m t^2 + u m t^2
 
 set_option maxHeartbeats 9500000 in
-/-- The contractions are evaluated directly on the differentiated
-connection, with neither a curvature shape nor a Friedmann law as input. -/
 theorem ricci (m : ℝ) (p : Point) (a b : Idx) :
     mixedRicci (curvature (E m) (levi (E m)) p) a b =
       if a = b then (if a = 0 then 3*acceleration m (p 0)
@@ -222,7 +216,6 @@ theorem scalar (m : ℝ) (p : Point) :
   norm_num [scalarCurvature,patch,ricci,Fin.sum_univ_four]
   ring
 
-/-- Take the same three spatial two-forms in the scaled orthonormal frame. -/
 def field (m : ℝ) (p : Point) (a : Fin 3) :=
   u m (p 0)^2 • SpinOrbit.B (StaticCylinder.spinor p) a
 
@@ -264,8 +257,6 @@ theorem redshift (m t : ℝ) :
     convert ((du m t).pow 4).const_mul (3/2) using 1
     ring
 
-/-- Covariant divergence of a mixed tensor in the moving frame.
-The last index of the connection coefficients is lowered. -/
 def divergence (v : Single.Patch) (T : Point → Idx → Idx → ℝ) (p : Point) (j : Idx) :=
   ∑ i, (along v.E i (fun x => T x i j) p +
     ∑ k, (sign i * v.Γ p i k i * T p k j - sign k * v.Γ p i j k * T p i k))
@@ -292,7 +283,6 @@ theorem conserved (m : ℝ) (p : Point) (j : Idx) :
     norm_num [Fin.sum_univ_four,weight,sign,Γ,q,δ]
   ring
 
-/-- Spatial and temporal equations of the calibrated mixed response. -/
 def matchesGeometry (m : ℝ) (p : Point) :=
   ∀ i j, Gravity.einsteinTensor (patch m) (Real.sqrt (1/2)) p i j = total m p i j
 
@@ -325,8 +315,6 @@ theorem realized (p : Point) : matchesGeometry (Real.sqrt 2) p ∧
     StrictMono (radius (Real.sqrt 2)) :=
   ⟨(rate_iff _ _).mpr (Real.sq_sqrt (by norm_num)),expanding (by positivity)⟩
 
-/-- In the nonconstant family, varying the cosmological coefficient and
-source strength independently gives exactly the same normalizations. -/
 theorem rigidity (m H κ : ℝ) (hm : m ≠ 0) :
     (∀ p i j, Gravity.einsteinTensor (patch m) H p i j = κ * total m p i j) ↔
       m^2 = 2 ∧ H^2 = 1/2 ∧ κ = 1 := by
@@ -363,7 +351,6 @@ theorem rigidity (m H κ : ℝ) (hm : m ≠ 0) :
 open FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 open FieldTheory.Cartan.ProperEquivariance
 
-/-- The same criterion holds for every admissible response. -/
 theorem volumes {B : RawBiv} {V : RawVec} (ad : Admissible (Real.sqrt (1/2)) B V) (m : ℝ) :
     Gravity.gain V ≠ 0 ∧
     ((∀ x, originalVolumes B V (torsion (E m) (levi (E m)) x) (curvature (E m) (levi (E m)) x) =
@@ -379,8 +366,6 @@ theorem volumes {B : RawBiv} {V : RawVec} (ad : Admissible (Real.sqrt (1/2)) B V
 open Foundation.Root FieldTheory.Vacuum.ConcreteWeyl Single
 universe u v
 
-/-- The mass match and the geometry give the same rates. Neither direction
-requires a choice of oscillator data or of an initial velocity. -/
 theorem fromRun {L₀ : Type u} {G : Type v} {S : Consequence L₀ G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (H : ℝ) :
     ∃! C : Cov, C ∈ (y.2.1 H).scalars ∧ VacuumScalar.adjacent C ∧

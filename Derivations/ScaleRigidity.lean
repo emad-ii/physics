@@ -4,10 +4,6 @@ public import Derivations.ExpandingCylinder
 
 @[expose] public section
 
-/-! Integrate the entire positive closed FLRW sector at the unit triad
-normalization. The time dependence of the scale is unrestricted at input.
-The constraint fixes the branch at a single point. The spatial equation
-prevents branch changes, including at zero velocity. -/
 
 namespace Physics.ScaleRigidity
 noncomputable section
@@ -18,7 +14,6 @@ set_option maxHeartbeats 1800000
 def triad (a : ℝ) (p : Point) (i j : Idx) :=
   StaticCylinder.total p i j / a^4
 
-/-- Both directions hold for arbitrary jets of the radius. -/
 theorem jets {v : Single.Patch} {p : Point} {a u w H : ℝ}
     (ha : 0 < a) (cal : H^2 = 1/2) (shape : curvature v.E v.Γ p = flrw a u w 1) :
     (∀ i j, einsteinTensor v H p i j = triad a p i j) ↔
@@ -95,7 +90,6 @@ private theorem nonnegative {a : ℝ → ℝ} {m C : ℝ} (ha : ∀ t, 0 < a t)
   rw [ht,Real.exp_log (div_pos_of_neg_of_neg (by norm_num) neg),mul_div_cancel₀ _ neg.ne] at y
   nlinarith [ha t]
 
-/-- No initial data are prescribed. The static branch is included with C = 0. -/
 theorem classify {v : Single.Patch} {H : ℝ} (cal : H^2 = 1/2)
     (p : ℝ → Point) (a u w : ℝ → ℝ) (ha : ∀ t, 0 < a t)
     (da : ∀ t, HasDerivAt a (u t) t) (du : ∀ t, HasDerivAt u (w t) t)
@@ -135,9 +129,6 @@ theorem classify {v : Single.Patch} {H : ℝ} (cal : H^2 = 1/2)
 open FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 open FieldTheory.Cartan.ProperEquivariance
 
-/-- Re-express the classification before reduction of the admissible
-response. The chart needs to cover all proper times, but it need not
-cover the whole spatial section. -/
 theorem volumes {v : Single.Patch} {H : ℝ} {B : RawBiv} {V : RawVec}
     (ad : Admissible H B V) (reg : Single.regular v) (cal : H^2 = 1/2)
     (time : Point → ℝ) (onto : ∀ t : ℝ, ∃ p ∈ v.U, time p = t)
@@ -164,7 +155,6 @@ theorem volumes {v : Single.Patch} {H : ℝ} {B : RawBiv} {V : RawVec}
   apply (jets (ha _) cal (shape x hx)).mpr
   exact (jets (ha (time x)) cal (chart (time x))).mp (eq.mpr law (time x))
 
-/-- Positive coefficients are exactly changes of time origin. -/
 theorem normal_form {a : ℝ → ℝ} (ha : ∀ t, 0 < a t) :
     Profile a ↔ (∀ t, a t = 1) ∨
       ∃ m s : ℝ, m^2 = 2 ∧ ∀ t, a t = ExpandingCylinder.radius m (t+s) := by

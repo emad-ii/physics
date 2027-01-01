@@ -4,9 +4,6 @@ public import Derivations.ResolvedTransport
 
 @[expose] public section
 
-/-! Two clocks for the same flow. The flow returns after 4π, so any fixed function of the flow that
-approaches a limit was constant all along. The proper time of an observer in free fall covers less
-than one turn. Decay on that clock comes from measuring the periodic flow through the scale factor. -/
 namespace Physics.Settling
 noncomputable section
 open Foundation.Root
@@ -14,8 +11,6 @@ open Filter Topology
 universe u v
 variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
 
-/-- A fixed function of the entire flow that converges as flow time grows equals its limit at every
-time. Its values may lie in any Hausdorff space, with no monotonicity assumption. -/
 theorem settles (r : Entailment.run S y) (h : ℝ) {V : Type} [TopologicalSpace V] [T2Space V]
     (F : (FieldTheory.Vacuum.WeylOccupation.FieldAlgebra ≃⋆ₐ[ℂ]
       FieldTheory.Vacuum.WeylOccupation.FieldAlgebra) → V) {l : V}
@@ -36,7 +31,6 @@ theorem settles (r : Entailment.run S y) (h : ℝ) {V : Type} [TopologicalSpace 
   rw [same] at a
   exact tendsto_nhds_unique tendsto_const_nhds a
 
-/-- The angle of the flow at proper time τ of the central observer. -/
 def angle (H τ : ℝ) : ℝ := Real.arctan (Real.sinh (H*τ))
 
 theorem clock (H τ : ℝ) : Real.cos (angle H τ) = (Real.cosh (H*τ))⁻¹ ∧
@@ -48,16 +42,12 @@ theorem clock (H τ : ℝ) : Real.cos (angle H τ) = (Real.cosh (H*τ))⁻¹ ∧
   · rw [angle,Real.cos_arctan,r,one_div]
   · rw [angle,Real.sin_arctan,r,div_eq_mul_inv]
 
-/-- Every proper time lands in the strip where the Weyl equation of the solution holds, and the
-scale factor of `conformal` there is cosh Hτ / H. -/
 theorem scale (H τ : ℝ) : ∃ m : angle H τ ∈ FrameBoost.Transport.strip,
     conformal H ⟨angle H τ,m⟩ = Real.cosh (H*τ) / H := by
   refine ⟨Real.arctan_mem_Ioo _,?_⟩
   rw [conformal,(clock H τ).1]
   simp [div_eq_mul_inv,mul_comm]
 
-/-- Proper time adds up the scale factor along the angle, dτ = dη/(H cos η).
-Only one clock starting at the central slice does so. -/
 theorem proper (H : ℝ) (η : ℝ → ℝ) :
     (η 0 = 0 ∧ ∀ τ, HasDerivAt η (H*Real.cos (η τ)) τ) ↔ η = angle H := by
   have zero : angle H 0 = 0 := by simp [angle]
@@ -115,9 +105,6 @@ theorem proper (H : ℝ) (η : ℝ → ℝ) :
   · rintro rfl
     exact ⟨zero,d⟩
 
-/-- One geometric interval in the two clocks. On the left it is periodic in the
-flow angle, on the right it grows with proper time. The scale factors at the
-two ends make up the whole difference. No collision law enters. -/
 theorem interval (H a b : ℝ) :
     Real.sin ((angle H a-angle H b)/2)^2 / (Real.cos (angle H a)*Real.cos (angle H b)) =
       Real.sinh (H*(a-b)/2)^2 := by

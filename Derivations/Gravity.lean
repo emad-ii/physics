@@ -7,13 +7,7 @@ import all Physics.Cartan.Equivariance
 
 @[expose] public section
 
-/-! # Vacuum reductions and sourced equations
 
-All contractions use the Lorentz trace. Each symmetry reduction
-starts with a local formula for the sectional curvatures in
-an orthonormal frame. Its coefficients are arbitrary before
-imposing the field equations. The linearized calculation
-concerns the principal symbol at the flat metric. -/
 
 
 namespace Physics.Gravity
@@ -26,9 +20,6 @@ open scoped Real
 def Vacuum (H : ℝ) (R : Curvature) : Prop :=
   ∀ i j, curvatureRicci R i j = 3*H^2 * lorentzMetric i j
 
-/-- With nonzero coupling, a local solution of Einstein’s vacuum equations satisfies the sourced
-equation at a point exactly when the source vanishes there. No such solution satisfies it at a
-point where the source is nonzero. -/
 theorem source_iff {z : AllScales} (geo : GeometryFacts z) {H κ : ℝ}
     {v : Patch} (hv : v ∈ (z.1 H).patches) {x : Point} (hx : x ∈ v.U)
     (hk : κ ≠ 0) (T : Idx → Idx → ℝ) :
@@ -47,7 +38,6 @@ theorem source_iff {z : AllScales} (geo : GeometryFacts z) {H κ : ℝ}
     rw [zero]
     exact (mul_zero κ).symm
 
-/-- Sectional curvatures of the 01, 0A, 1A and 23 planes, A = 2,3. -/
 def radial (a b c d : ℝ) : Curvature := fun i j k l =>
   let K := if i = 0 ∨ j = 0 then (if i = 1 ∨ j = 1 then a else b)
            else if i = 1 ∨ j = 1 then c else d
@@ -60,7 +50,6 @@ theorem trace_radial (a b c d : ℝ) (i j : Idx) :
   fin_cases i <;> fin_cases j <;>
     norm_num [curvatureRicci, radial, Fin.sum_univ_four, lorentzMetric, FieldTheory.Cartan.lorentzSign] <;> ring
 
-/-- One free tidal component survives at fixed scale. -/
 theorem radial_iff (H a b c d : ℝ) :
     Vacuum H (radial a b c d) ↔ a = d ∧ b = c ∧ 2*c+d = 3*H^2 := by
   constructor
@@ -75,8 +64,6 @@ theorem radial_iff (H a b c d : ℝ) :
     congr 1
     split_ifs <;> linarith
 
-/-- The isotropic specialization with a positive scale factor. The arguments
-a, u, w denote value, first derivative and second derivative in proper time. -/
 def flrw (a u w k : ℝ) : Curvature :=
   radial (w/a) (w/a) ((u^2+k)/a^2) ((u^2+k)/a^2)
 
@@ -98,9 +85,6 @@ theorem friedmann {z : AllScales} (geo : GeometryFacts z) {H : ℝ}
   rw [← shape]
   exact geo.ricci H v hv x hx
 
-/-- In areal radius, write the static metric as
-−exp(2δ) f dt² + dr²/f + r² dΩ². The 01 curvature A is left free.
-The argument u is f' and b is δ'. -/
 def staticShape (A r f u b : ℝ) : Curvature :=
   radial A (-u/(2*r) - f*b/r) (-u/(2*r)) ((1-f)/r^2)
 
@@ -145,8 +129,6 @@ private theorem integrate_static {H q : ℝ} {I : Set ℝ}
   field_simp
   ring
 
-/-- A connected static interval has one mass and a constant lapse offset.
-The function obtained by integration is the ansatz used by Limits.Spherical. -/
 theorem kottler {z : AllScales} (geo : GeometryFacts z) {H : ℝ}
     {v : Patch} (hv : v ∈ (z.1 H).patches)
     {I : Set ℝ} (op : IsOpen I) (conn : IsPreconnected I)
@@ -165,12 +147,7 @@ theorem kottler {z : AllScales} (geo : GeometryFacts z) {H : ℝ}
   simpa using integrate_static (H := H) (q := 0) op conn (fun r hr => (chart r hr).2.1)
     df dδ (by simpa using data)
 
-/-! ## Flat linearization
 
-J i j a b denotes ∂ᵢ∂ⱼhₐᵦ in inertial coordinates. The flat background has
-zero connection, so the first variation contains just the derivative terms
-of curvature. Work at the level of the full second jet, without a plane-wave
-restriction. -/
 
 def connectionJet (J : Curvature) (i a b c : Idx) : ℝ :=
   (J i a b c + J i b a c - J i c a b) / 2
@@ -198,7 +175,6 @@ theorem linearized_ricci (J : Curvature)
   rw [mixed k b a k, mixed k a b k, sym k k b a, sym b k k a, mixed b a k k]
   ring
 
-/-- The derivative of harmonic gauge eliminates the two longitudinal terms. -/
 theorem linearized_wave_iff (J : Curvature)
     (mixed : ∀ i j a b, J i j a b = J j i a b)
     (sym : ∀ i j a b, J i j a b = J i j b a)
@@ -210,10 +186,7 @@ theorem linearized_wave_iff (J : Curvature)
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_mul]
   exact ⟨fun h a b => by linarith [eq a b,h a b], fun h a b => by linarith [eq a b,h a b]⟩
 
-/-! ## Horizon mechanics
 
-Hold H fixed and vary the geometric mass along a simple horizon. The first law
-and the conversion from geometric mass to energy relate the horizon variations. -/
 
 def horizonMass (H r : ℝ) : ℝ := r*(1-H^2*r^2)/2
 def area (r : ℝ) : ℝ := 4*π*r^2
@@ -225,7 +198,6 @@ theorem horizon_iff {r : ℝ} (hr : 0 < r) (H M : ℝ) :
   field_simp
   constructor <;> intro h <;> linarith
 
-/-- f' is taken at fixed mass before evaluating it on the horizon. -/
 theorem surface_gravity {r : ℝ} (hr : 0 < r) (H : ℝ) :
     HasDerivAt (Limits.Spherical.f H (horizonMass H r))
       (4*π*signedTemperature H r) r := by
@@ -237,8 +209,6 @@ theorem surface_gravity {r : ℝ} (hr : 0 < r) (H : ℝ) :
   field_simp
   ring
 
-/-- The cosmological horizon has the opposite sign to the black-hole horizon.
-Its magnitude at M = 0 agrees with the determined free-fall temperature. -/
 theorem deSitter_normalization {H : ℝ} (h : 0 < H) :
     horizonMass H H⁻¹ = 0 ∧ FreeFall.Temperature H (-signedTemperature H H⁻¹) := by
   constructor
@@ -273,7 +243,6 @@ theorem first_law_iff {r G : ℝ} (hr : 0 < r) (hg : 0 < G) (H : ℝ)
     norm_num
   rw [e, mul_right_inj' tn, eq_comm]
 
-/-- The area law up to the entropy zero, on each interval of simple horizons. -/
 theorem area_law {G : ℝ} (hg : 0 < G) (H : ℝ) {I : Set ℝ}
     (op : IsOpen I) (conn : IsPreconnected I)
     (simple : ∀ r ∈ I, 0 < r ∧ 1-3*H^2*r^2 ≠ 0)
@@ -289,10 +258,7 @@ theorem area_law {G : ℝ} (hg : 0 < G) (H : ℝ) {I : Set ℝ}
   exact (first_law_iff (simple r hr).1 hg H (simple r hr).2 _).mp (law r hr)
 
 
-/-! ## Nonzero response before restriction to the vacuum
 
-The normalization comes from the same response used in the six steps.
-The equivalence holds off shell. -/
 
 open FieldTheory.Cartan.RawRestrictions FieldTheory.Cartan.FourDimensions
 open FieldTheory.Cartan.ProperEquivariance
@@ -301,7 +267,6 @@ open private FieldTheory.Cartan.ProperVacuum.parity_biv FieldTheory.Cartan.Prope
 
 def gain (V : RawVec) := VectorContraction.tensor (restrictVec V) 0 1 2 3
 
-/-- Mixed components of G + ΛI. -/
 def einsteinTensor (v : Patch) (H : ℝ) (x : Point) (s a : Idx) :=
   mixedRicci (curvature v.E v.Γ x) s a +
     if s = a then 3*H^2 - scalarCurvature v x / 2 else 0
@@ -331,9 +296,6 @@ private theorem shifted_q (v : Patch) (H : ℝ) (x : Point)
   split <;> ring
 
 set_option maxHeartbeats 1200000 in
-/-- Every admissible coframe response gives *the same* sourced equation after
-division by its own nonzero volume coefficient. The source has one raised
-index and includes any coupling constant. -/
 theorem sourced_iff {H : ℝ} {B : RawBiv} {V : RawVec} (ad : Admissible H B V)
     {v : Patch} (reg : Single.regular v) (T : Point → Idx → Idx → ℝ) :
     gain V ≠ 0 ∧
@@ -387,11 +349,7 @@ theorem sourced_iff {H : ℝ} {B : RawBiv} {V : RawVec} (ad : Admissible H B V)
       exact (value lev x hx s a).trans (congrArg (gain V * ·) (e x hx s a))
 
 
-/-! ## Radial electric flux
 
-In geometrized units the mixed Maxwell stress of a radial electric flux q has
-00 and 11 entries −q²/r⁴. Its other two diagonal entries have the opposite sign.
-The two orbit entries suffice to integrate the radial equations. -/
 
 theorem radial_source {v : Patch} {x : Point} {A b f r u H q : ℝ}
     (hr : 0 < r) (hf : 0 < f)
@@ -419,9 +377,6 @@ theorem radial_source {v : Patch} {x : Point} {A b f r u H q : ℝ}
   · field_simp at l ⊢
     linarith
 
-/-- A prescribed Coulomb source on a connected open interval with r > 0 and
-f > 0 leaves the mass and lapse offset as integration constants. For each
-admissible response, `sourced_iff` gives the two equations used here. -/
 theorem reissner_nordstrom {v : Patch} {H q : ℝ}
     {I : Set ℝ} (op : IsOpen I) (conn : IsPreconnected I)
     (p : ℝ → Point) (A f δ : ℝ → ℝ)
@@ -437,9 +392,6 @@ theorem reissner_nordstrom {v : Patch} {H q : ℝ}
       (orbit r hr).1 (orbit r hr).2
   exact integrate_static op conn (fun r hr => (chart r hr).2.1) df dδ data
 
-/-- With radial Gauss law and Maxwell stress imposed on the normalized
-coframe response, neither the charge nor the mass is specified in advance.
-The vacuum specialization is obtained by setting the field to zero. -/
 theorem electrovac {H : ℝ} {B : RawBiv} {V : RawVec} (ad : Admissible H B V)
     {v : Patch} (reg : Single.regular v) (T : Point → Idx → Idx → ℝ)
     (response : ∀ x ∈ v.U, originalVolumes B V (FieldVacuum.torsion v.E v.Γ x)

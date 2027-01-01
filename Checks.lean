@@ -8,8 +8,6 @@ public import Reflection.Consolidation
 
 @[expose] public section
 
-/- Examples applying the determination, limits, common law and further consequences of the solution.
-The axiom check covers the main theorems. -/
 open Physics Single Equilibrium.Heat Foundation.Root
 universe u v
 
@@ -17,7 +15,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) :
     S.MU ↔ ∃! y, Entailment.run S y ∧ Derived y.2 :=
   Physics.equationsFromInference S
 
--- Distinguish uniqueness of the whole table and law from uniqueness of the law alone.
 example {L : Type u} {G : Type v} (S : Consequence L G) (J : Set Physics.Node) :
     (∃! y, Entries.Holds S J y) ↔ S.MU ∧ J = Set.univ :=
   Entries.whole S J
@@ -27,7 +24,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (J : Set Physics.Node) :
       J = {.words}ᶜ ∨ (S.MU ∧ J = Set.univ) :=
   Entries.law_iff S J
 
--- Count first entries at one scale and recover step 1 on the entire table.
 section
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 
@@ -43,7 +39,6 @@ example (y : Entries.Pair) (hy : Entries.Holds S {Node.words}ᶜ y) :
   Entries.LowWidths.first_iff S ⟨y,hy⟩
 end
 
--- Distinguish changes of observer from evolution in time.
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
     ∃ y, Entailment.run S y ∧ ObserverResponse.Facts y.2 := by
   obtain ⟨y,⟨r,d⟩,_⟩ := (Physics.equationsFromInference S).mp m
@@ -58,7 +53,6 @@ example {L : Type u} {G : Type v} {S : Consequence L G}
           (FieldTheory.Cartan.curvatureRicci (FieldTheory.Cartan.FieldVacuum.curvature p.E p.Γ x)) :=
   (Physics.derivedFromRun r).observers.vacuum H p s hs
 
--- Direct inverse from three slopes and six second derivatives.
 section
 open Physics.ObserverData Physics.NullData
 open scoped Matrix
@@ -84,8 +78,6 @@ example (T : TraceResponse.Tensor) :
       Fin.sum_univ_succ] <;> ring
 end
 
--- A consequence of one consistent inference. The incoming wave
--- agrees with flat data at every event of the observed past.
 section
 open FieldTheory.Cartan.Contractions FieldTheory.Cartan.FieldVacuum
 
@@ -99,7 +91,6 @@ example {L : Type u} {G : Type v} {S : Consequence L G} (m : S.MU) :
   obtain ⟨p,hp,q,hq,_,_,past,_,future⟩ := d.curvature.incoming
   exact ⟨y,r,p,hp,q,hq,fun x hx => (past x hx).2.2,future⟩
 
--- Scan only the spatial derivatives. Recover the entire time derivative.
 example {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y)
     {H H' : ℝ} {p q : Patch} (hp : p ∈ (y.2.1 H).patches) (hq : q ∈ (y.2.1 H').patches)
@@ -115,7 +106,6 @@ example {L : Type u} {G : Type v} {S : Consequence L G}
     (c.retained hq hz dq).1 hs).mp same) 0
 end
 
--- The solution fixes the ordered probes, spatial jet and trace comparison.
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
     ∃ y, Entailment.run S y ∧ FibreDynamics.Determined y.2 := by
   obtain ⟨y,⟨r,d⟩,_⟩ := (Physics.equationsFromInference S).mp m
@@ -127,7 +117,6 @@ example {L : Type u} {G : Type v} {S : Consequence L G}
     (SecondTrace.spatial M s x).trace.re = -4 * ThermalTrace.reading y.2 h t b M :=
   ((Physics.derivedFromRun r).fibre.localData h t b M m s x).2.2
 
--- The complete flow and the same coherence across the projected comparisons.
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (h : ℝ) :
     ∃ y, Entailment.run S y ∧ BeforeReading.Together y.2 h ∧
       ∀ b : Temp, ∃! σ, HorizonFlow.FromTables ((y.2.2 h).family b) σ := by
@@ -135,7 +124,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (h : ℝ) :
   exact ⟨y,r,d.dynamics h,fun b =>
     ⟨_,(d.thermalClock h b _).mpr rfl,fun σ k => (d.thermalClock h b σ).mp k⟩⟩
 
--- The same scalar field correlation, the two-charge solution and the expanding source.
 example {L : Type u} {G : Type v} (S : Consequence L G) (h : S.MU) (H : ℝ) :
     ∃ y, Entailment.run S y ∧ ∃ C : Cov, C ∈ (y.2.1 H).scalars ∧ BeatMass.Records y.2 H C ∧
       ∀ k m, (SignedMass.Match C k m ↔ Chiral.Orbit m (Real.sqrt 3)) ∧
@@ -146,7 +134,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (h : S.MU) (H : ℝ) :
   obtain ⟨_,b,e,_⟩ := g k m
   exact ⟨b,fun p => b.symm.trans (e p)⟩
 
--- The solution gives the mass, the moments of coefficients hidden from the currents and the field.
 open scoped Matrix in
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
     ∃ y, Entailment.run S y ∧ (∀ H, Joint.Alignment y.2 H) ∧
@@ -156,8 +143,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
   refine ⟨y,r,d.alignment,d.moments,fun x t => (d.projection x t 1 1 _).mpr ?_⟩
   norm_num [Gauge.energy,Matrix.diagonal]
 
--- Both the magnetic orbit and the integrated contrasts give the same scalar field correlation.
--- The packet order in this example differs from the reference order.
 open scoped Matrix in
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (H : ℝ) :
     ∃ y, Entailment.run S y ∧ ∃ C : Cov, C ∈ (y.2.1 H).scalars ∧ BeatMass.Records y.2 H C ∧
@@ -172,9 +157,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (H : ℝ) :
   have h := (all z hz).2 1 2 (by decide)
   exact ⟨h.2.2.1,h.2.2.2.2.1⟩
 
--- For a regular local geometry with its Levi-Civita connection, curvature duality and scalar
--- curvature 12 H² throughout its domain put it in the solution table at H. Its Ricci tensor is
--- then 3 H² times the Lorentz metric.
 open FieldTheory.Cartan.FieldVacuum (curvature levi) in
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (H : ℝ) :
     ∃ y, Entailment.run S y ∧ ∀ v : Patch, regular v → Set.EqOn v.Γ (levi v.E) v.U →
@@ -185,8 +167,6 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (H : ℝ) :
   obtain ⟨y,⟨r,d⟩,_⟩ := (Physics.equationsFromInference S).mp m
   exact ⟨y,r,fun v g e all => d.base.geometry.ricci H v ((d.duality H v).mpr ⟨g,e,all⟩)⟩
 
--- A connected local geometry whose Ricci tensor is a positive function times the metric belongs to
--- the table at exactly one positive scale H. The function is 3 H² throughout.
 open FieldTheory.Cartan.FieldVacuum (curvature) in
 example {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
     (r : Entailment.run S y) {v : Patch} (s : FixedLambda.Smooth v)
@@ -204,17 +184,12 @@ example {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × 
   rintro K ⟨kp,k,_⟩
   rw [show c/3 = K^2 by linarith [(mem K).mp k],Real.sqrt_sq kp.le]
 
--- The same rule in each dimension D = n + 1 singles out four. There the responses coincide
--- with the ones used in the determination.
 example (H : ℝ) (n : ℕ) : Single.Dimension.Pass (Uniform.uniform n H) ↔ n + 1 = 4 :=
   Uniform.uniform_only_four H n
 example (H : ℝ) (r) : (Uniform.uniform 3 H).admissible r ↔
     (Physics.RealContinuation.fourDimensional H).admissible r :=
   (Uniform.atFour H r.1 r.2).trans (Physics.Axes.matched H _ _).symm
 
--- Above four at h ≠ 0 two equations are allowed, and they disagree. The one linear in curvature,
--- taken alone, has exactly one vacuum set. The field at 1 belongs to it and the field at 1/√2
--- does not.
 open Single.Dimension RealContinuation FieldTheory.Cartan.HigherTorsionDetection
   FieldTheory.Cartan.HigherDimensionWitness FieldTheory.Cartan.HigherDeSitter in
 example (m : ℕ) {h : ℝ} (hh : h ≠ 0) :
@@ -230,11 +205,8 @@ example (m : ℕ) {h : ℝ} (hh : h ≠ 0) :
   rw [eq]
   exact ((candidates_in_class m false).calibration (testRows h 1 p probe axes) 0).2
 
--- “True, therefore True” supplies the consistent inference for Lean’s implication.
 example : ∃! y, Entailment.run Corollaries.implication y ∧ Derived y.2 := Physics.fromTrue
 
--- A fixed finite set of modes cannot carry quarter-area at all radii, however
--- the temperature is chosen at each radius.
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (n : ℕ)
     (e : Fin n ↪ FieldTheory.Vacuum.WeylBasis.Mode) (b : ℝ → Temp) (c : ℝ) :
     ∃ y, Entailment.run S y ∧ ¬ ∀ r, 0 < r →
@@ -243,22 +215,17 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) (n : ℕ)
   obtain ⟨y,⟨r,d⟩,_⟩ := (Physics.equationsFromInference S).mp m
   exact ⟨y,r,d.horizon e b (by norm_num) c⟩
 
--- The fluid comparison leaves the viscosity free.
 example {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
     (r : Entailment.run S y) (ν : ℝ) : ∃ a, Transport.NavierStokes ν (ResolvedTransport.vortex a)
       (ResolvedTransport.pressure a) :=
   ⟨2*ν,((Physics.conditional r).vortex _ _).mpr (by ring)⟩
 
--- Let the angle η satisfy η(0) = 0 and dη/dτ = H cos η at every proper time τ. Then
--- sin²((η(a) − η(b))/2) divided by cos η(a) cos η(b) equals sinh²(H(a − b)/2) for all a and b.
 example (H : ℝ) (η : ℝ → ℝ) (start : η 0 = 0) (h : ∀ τ, HasDerivAt η (H*Real.cos (η τ)) τ)
     (a b : ℝ) : Real.sin ((η a-η b)/2)^2 / (Real.cos (η a)*Real.cos (η b)) =
       Real.sinh (H*(a-b)/2)^2 := by
   rw [(Settling.proper H η).mp ⟨start,h⟩]
   exact Settling.interval H a b
 
-/- The common law, first for the standalone definitions in namespace `Palomar`, then for the
-definitions of the library. -/
 example : ∃! law : Palomar.Candidate, ∀ (L : Type u) (G : Type v)
     (S : Palomar.Consequence L G) (z : Palomar.Candidate),
     z ∈ Palomar.physicalModels S ↔
@@ -291,7 +258,6 @@ example {L G : Type} (S : Consequence L G) (T x y : ℝ) :
     (∃! u : ℝ × Cov, readings S T x y u) ↔ S.MU ∧ 7/3 < T ∧ 0 < x ∧ x < y :=
   Physics.determination.{0,0}.threeReadings S T x y
 
--- One consistent inference determines the table and the law.
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
     ∃! y, Physics.Entailment.run S y :=
   (Physics.determination.{u,v}.entailment S).determined.mp m
@@ -436,8 +402,6 @@ open Matrix in
 example (U : Matrix (Fin 3) (Fin 3) ℂ) (u : Uᴴ * U = 1) : (Transfer.movingProjector U).rank = 5 :=
   (Physics.determination.{0,0}.transfer.2 U u).2.2.2.2.1
 
-/-- A law has exactly the configurations of S at every positive scale, at least one at each, exactly
-when it is the restriction of one and only one law with this property at all real scales. -/
 example {L : Type u} {G : Type v} (S : Consequence L G) (z : Candidate) :
     z ∈ physicalModels S ↔ ∃! w, w ∈ models (rows S) ∧
       ((fun h : Cal => w.1 h.val), fun h : Cal => w.2 h.val) = z := by
@@ -483,8 +447,6 @@ private theorem lift_unique {C : Cov} {i : J} {X Y : Alg 5} (a : Meeting.lift C 
   rw [a.1.2 k l hk hl,b.1.2 k l hk hl]
 
 set_option maxHeartbeats 1200000 in
-/-- For any E and A, step 6 has exactly one value precisely when it has a value and A contains a
-scalar field correlation from the positive resolvent family. -/
 example (E : Set Patch) (A : Set Cov) :
     (∃! q, samples E A q) ↔ (∃ q, samples E A q) ∧ ∃ C ∈ A, C ∈ Observables.massiveCovariances 5 := by
   constructor
@@ -520,8 +482,6 @@ section
 open Dynamics.Opening
 open scoped BigOperators
 
-/-- Full support, unit total, bit permutation and global reversal symmetry
-allow correlation. Independent reversals are an additional symmetry. -/
 example {L G : Type} (S : Foundation.Root.Consequence L G) (m : S.MU) :
     ∃ w : (Fin 3 → Bool) → ℝ,
       (∀ f, 0 < w f ∧ Equilibrium.Context.Attainable S f) ∧
@@ -603,7 +563,6 @@ run_cmd do
       throwError "Unexpected axioms for {n} {deps}"
     IO.println s!"{n} axioms {deps}"
 
--- The first comparison fixes every occupation. The second permits all symmetries of time.
 section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.FieldEvolution
 open scoped ComplexOrder

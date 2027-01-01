@@ -29,7 +29,6 @@ local notation "V" => (I → ℝ)
 local notation "M" => Matrix I I ℝ
 
 def contrast (x : V) (i j : I) := x i - x j
-/-- The second moment of the signed probes over all patterns of yes/no answers. -/
 def power (x : V) := ∑ i, ∑ j, x i * x j * Dynamics.Opening.reading i j
 
 theorem power_eq (x : V) : power x = euclidean x x := by
@@ -37,7 +36,6 @@ theorem power_eq (x : V) : power x = euclidean x x := by
 
 def observe (x : V) := (contrast x, power x)
 
-/-- The record of x has exactly the completions x and theta x. -/
 theorem record_iff (x y : V) :
     observe y = observe x ↔ y = x ∨ y = theta x := by
   constructor
@@ -86,17 +84,11 @@ theorem completeTheta : Complete observe (theta (m:=d)) := by
     exact (congrArg observe h.symm).trans hz
   · exact fun h => ⟨y,h,rfl⟩
 
-/-- F ranges over all maps from V to V, with no linearity or continuity assumed. The reflection
-theta is the only one for which, at every x, the points with the same value of observe as x are
-exactly x and F x. -/
 theorem unique_companion (F : V → V) :
     Complete observe F ↔ F = theta := by
   exact ⟨fun hf => funext (agree hf completeTheta),fun h => h.symm ▸ completeTheta⟩
 
 
-/-- The first matrix has entries `reading i j`. Multiplication by the second sends x to its partner.
-The points with the same `observe` value as x are exactly x and that partner. The theorem
-`same_start` identifies `first` with the predicate `readings` in Configuration.lean. -/
 def first (p : M × M) : Prop :=
   (∀ i j, p.1 i j = Dynamics.Opening.reading i j) ∧
   Complete observe (fun x => p.2 *ᵥ x)
@@ -127,7 +119,6 @@ theorem same_start (h : Single.Cal) (p : M × M) :
 open Single hiding Report
 open Single.Dimension Dynamics.OneStructure Dynamics.SignedExtension
 
-/-- All data live in their own dimension before transport. -/
 def beginAt (h : Cal) (k : ℕ) (x : Start h k) : Prop :=
   first x.1 ∧ x.2.1 ∈ Observables.acceptedCovariances (0 : Index k) ∧
     ∃ b : (reference h k).Response,
@@ -137,8 +128,6 @@ theorem same_beginning (h : Cal) (k : ℕ) (x : Start h k) :
     beginAt h k x ↔ begins h k x := by
   rw [beginAt, begins, same_start h x.1]
 
-/-- Preserve the paired matrices, scalar field correlation and local geometry simultaneously. No
-label count or calibrating value is fixed here. -/
 def fromRecords (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (v : Patch) : Prop :=
   ∃ (k : ℕ) (x : Start h k) (hd : Pass (reference h k)),
     n = k+3 ∧ beginAt h k x ∧
@@ -163,7 +152,6 @@ theorem fromRecords_iff (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (v : Patc
     exact ⟨2,x,fourPass h,(label_iff h n).mp hn,
       (same_beginning h 2 x).mpr ((starts_iff h x).mpr ⟨hp,hC,hv⟩),rfl,rfl,rfl⟩
 
-/-- The record and configuration comparisons hold for the same tuples. -/
 theorem same_question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry) :
     (fromRecords h n p C g.patch ∧ readCoefficient h C g.coefficient ∧
        readPlanes p C g.planes) ↔ kinematics h n p C g := by
@@ -188,21 +176,16 @@ local notation "M" => Matrix I I ℝ
 
 def label (i : I) : V := fun j => if j = i then 1 else 0
 
-/-- The table. Only addition, multiplication and normalized counting. -/
 def score (z : V) (i : I) : ℝ :=
   (∑ f : I → Bool, ((∑ j, z j * Dynamics.Opening.sign f j) - Dynamics.Opening.sign f i)^2) /
     (Fintype.card (I → Bool) : ℝ)
 
-/-- Center the argument at the average label. -/
 def profile (x : V) : V :=
   score (fun j => x j + 1 / ((d + 3 : ℕ) : ℝ))
 
-/-- R ranges over all functions on coordinate displacements. -/
 def Fits (R : V → ℝ) : Prop :=
   ∀ z i, R (z - label i) = score z i
 
-/-- B is symmetric, additive in its first argument, and its diagonal fits the score table.
-Positivity, scalar linearity and continuity are not assumed. -/
 def Represents (B : V → V → ℝ) : Prop :=
   (∀ x y, B x y = B y x) ∧ (∀ x y z, B (x + y) z = B x z + B y z) ∧
     Fits (fun x => B x x)
@@ -376,9 +359,6 @@ open Compatibility Dynamics.SolutionLaw
 open FieldTheory.Vacuum.ModeReadings
 open scoped ComplexOrder
 
-/-- First come the relations on the label count, matrices, scalar field correlation, bracket
-coefficient, planes and local geometry, then the relations on velocity and state. In the last
-line the weight of u equals the state’s value on `field u * star (field u)`. -/
 def question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
     (g : Geometry) (r : Report) : Prop :=
   (fromRecords h n p C g.patch ∧
@@ -386,16 +366,11 @@ def question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
   (fits (solution h) r.1 ∧ reads Set.univ r.2.1 ∧
     ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
 
-/-- For any relation Q, the laws that describe exactly its full set of completions, with at
-least one completion at every scale. -/
 def answersTo (Q : Cal → ℕ → (Mat × Mat) → Cov → Geometry → Report → Prop) :
     Set (Cal → Law) :=
   {L | (∀ h, ∃ n p C g r, Q h n p C g r) ∧
        (∀ h n p C g r, Q h n p C g r ↔ (L h).covers n p C g r)}
 
-/-- There is exactly one law. Its entries are the label count, pairing and reflection, all
-scalar field correlations, bracket coefficient, rotation planes, all local solutions of Einstein’s
-vacuum equations, and the free chiral triple. -/
 theorem lawOfPhysics :
     answersTo question =
       {fun h : Cal => (⟨5, ground, Observables.massiveCovariances 5, -(h.val ^ 2),
@@ -424,15 +399,11 @@ open scoped Matrix BigOperators
 
 variable {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
 
-/-- Vary all sound yes/no questions and all input pairs. A yes certifies a consistent inference. A
-no says only that this particular question does not hold at the pair. -/
 def attainable {n : ℕ} (f : Fin n → Bool) : Prop :=
   ∃ (a b : S) (T : Fin n → S → S → Prop),
     (∀ i x y, T i x y → valid x ∧ entails x y) ∧
     (∀ i, f i = true ↔ T i a b)
 
-/-- One consistent inference suffices for every finite pattern of yes/no answers, even on a
-singleton carrier. Conversely any yes answer to a sound question gives a consistent inference. -/
 private theorem support :
     (∀ n (f : Fin n → Bool), attainable valid entails f) ↔ MU valid entails :=
   ⟨fun all =>
@@ -445,7 +416,6 @@ private theorem support :
       ⟨a,b,fun i x y => f i = true ∧ valid x ∧ entails x y,
         fun _ _ _ t => t.2, fun _ => ⟨fun eq => ⟨eq,h⟩,fun t => t.1⟩⟩⟩
 
-/-- Every pattern of yes and no that can occur, counted once. No measure on the questions. -/
 def patterns (n : ℕ) : Finset (Fin n → Bool) := by
   classical
   exact Finset.univ.filter (attainable valid entails)
@@ -475,8 +445,6 @@ def matchesScores (A : Finset (I → Bool)) (p : Mtx × Mtx) : Prop :=
     ∀ i j, p.1 i j = B (label i) (label j)) ∧
   Complete (profile A) (fun x => p.2 *ᵥ x)
 
-/-- Without a consistent inference every answer is no. At least three distinct points then give the
-same profile, even for an empty system. -/
 private theorem collapsed (none : ¬ MU valid entails) (i j : I) :
     profile (patterns valid entails (d+3)) (label i) =
       profile (patterns valid entails (d+3)) (label j) := by
@@ -511,7 +479,6 @@ private theorem impossible (none : ¬ MU valid entails) (p : Mtx × Mtx) :
   have bc : b ≠ c := fun h => Nat.noConfusion (Nat.succ.inj (congrArg Fin.val h : 1 = 2))
   exact distinct bc ((eq b ba).trans (eq c ca).symm)
 
-/-- Comparison before the dimension is determined, for every matrix pair. -/
 private theorem entry (p : Mtx × Mtx) :
     matchesScores (patterns valid entails (d+3)) p ↔
       MU valid entails ∧ Compatibility.first p := by
@@ -542,7 +509,6 @@ def question (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
   (fits (solution h) r.1 ∧ Equilibrium.reads Set.univ r.2.1 ∧
     ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
 
-/-- The complete comparison is pointwise exact, also when MU fails. -/
 private theorem same (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
     (g : Geometry) (r : Report) :
     question valid entails h n p C g r ↔
@@ -572,8 +538,6 @@ private theorem exact_answer (L : Cal → Equilibrium.Law) :
     rw [eq mu]
     exact baseReport.mpr e
 
-/-- Whenever the system admits a consistent inference,
-`Equilibrium.selectedLaw` is the unique answer. -/
 theorem determination (mu : MU valid entails) :
     Equilibrium.answersTo (question valid entails) = {Equilibrium.selectedLaw} := by
   ext L

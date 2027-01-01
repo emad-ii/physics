@@ -6,16 +6,12 @@ public import Derivations.CurvatureTransport
 
 @[expose] public section
 
-/-! For a twice differentiable connection on a moving vacuum frame, the differential
-Bianchi identity and the derivative of the Ricci equation determine curvature evolution. -/
 namespace Physics.BianchiEvolution
 noncomputable section
 open Single ConnectionIdentity CurvatureJet CurvatureTransport
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.FieldVacuum
 set_option maxHeartbeats 1200000
 
-/-- Passing from exterior to tensor covariant derivatives. Torsion vanishes
-because the connection is the one computed from the frame. -/
 theorem bianchi {v : Patch} (g : regular v) (e : Set.EqOn v.Γ (levi v.E) v.U)
     {x : Point} (hx : x ∈ v.U) (t : Twice v.Γ x) (i j k a b : Idx) :
     defect (jet v.E v.Γ x) i j k a b = 0 := by

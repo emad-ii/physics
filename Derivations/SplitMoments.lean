@@ -8,10 +8,6 @@ import all Physics.Cascade.Maxwell
 
 @[expose] public section
 
-/-! An explicit signed two-point representation of pointwise stress. We average
-the two endpoint coefficients to enforce Hermitian symmetry. The coefficient
-derivative drops out on the diagonal. This constructs a kernel with the
-specified first moments, without imposing a wave equation in both arguments. -/
 open private Physics.Stress.hermitian from Derivations.Stress
 open private Physics.EventMoments.rotate_waves Physics.EventMoments.rotate_space Physics.EventMoments.rotate_value Physics.EventMoments.rotate_frame from Derivations.EventMoments
 
@@ -37,8 +33,6 @@ private theorem vanish {f g : ℝ → ℂ} {t : ℝ} {u : ℂ}
   refine Filter.Eventually.of_forall fun s => ?_
   simp [slope_def_module,Complex.real_smul,mul_assoc]
 
-/-- A moving coefficient hidden from the currents need only be continuous. Its variation is
-multiplied by a vanishing difference of columns. -/
 theorem derivative {A : ℝ → Columns} {B : ℝ → Eight} {U : Columns} {t : ℝ}
     (dA : ∀ a j, HasDerivAt (fun s => A s a j) (U a j) t)
     (c : ∀ j k, ContinuousAt (fun s => B s j k) t)
@@ -176,8 +170,6 @@ theorem hopf_continuous (i j : Fin 8) :
     exact ((Complex.continuous_ofReal.comp (c u)).mul (Complex.continuous_ofReal.comp (c v))).neg.div_const _
   exact (invisibleMap.continuous_of_finiteDimensional.comp m).matrix_elem i j
 
-/-- For the Hopf field the symmetric endpoint prescription has zero
-diagonal and realizes the desired spatial and time derivatives everywhere. -/
 theorem hopf (a : Affine.Facts) (d : EightCurrent.Facts) :
     (∀ s y t x, (kernel field s y t x)ᴴ = kernel field t x s y) ∧
     ∀ t x, kernel field t x t x = 0 ∧
@@ -194,8 +186,6 @@ theorem hopf (a : Affine.Facts) (d : EightCurrent.Facts) :
         fun k => spatial a d field hopf_continuous t x k i j⟩⟩⟩
 
 
-/-- A signed kernel, even though Hermitian. It violates the two-point Cauchy–Schwarz bound necessary
-for a positive covariance kernel. -/
 theorem signed (a : Affine.Facts) (d : EightCurrent.Facts) (x : FrameBoost.S) (t : ℝ) :
     ¬ ∀ s i, ‖kernel field s x t x i i‖^2 ≤
       (kernel field s x s x i i).re * (kernel field t x t x i i).re := by

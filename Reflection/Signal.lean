@@ -5,13 +5,6 @@ public import Determination
 
 @[expose] public section
 
-/-!
-# Recovering the power from two finite observables
-The time derivative `dt` on the histories `Hist` determines the square of the nonzero frequency.
-The second observable is the trace of transfer from the null projector into
-the strength-two projector, divided by the rank of the moving projector.
-The transfer law is the one proved for the pairing `neutral U` with U unitary.
--/
 
 namespace Return.Signal
 noncomputable section
@@ -79,8 +72,6 @@ theorem curvature {U : M} (h : Uᴴ * U = 1) (r : Fin 21 → ℝ) :
   rw [trace_readout h,(acceleration _).deriv]
   norm_num
 
-/-- The result holds for every choice of unused frequencies and
-every unitary U in the transfer law. -/
 theorem recovery {U : M} (h : Uᴴ * U = 1) (r : Fin 21 → ℝ)
     {b : ℝ} (w : frequencySq b) :
     power (d:=5) (-EightCurrent.frequency) = 3/2*b + deriv (deriv (signal U r)) 0 ∧
@@ -102,8 +93,6 @@ theorem integral : ¬negativeReturn 2 := by
   rw [show (↑(2:ℝ):ℂ) = (↑(2:ℤ):ℂ) by norm_num,Complex.exp_int_mul_two_pi_mul_I]
   norm_num
 
-/-- Knowing the sign of just one high-frequency mode after 2π suffices
-to resolve the two positive assignments compatible with both squares. -/
 theorem resolve {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     ((u-v)^2 = 1 ∧ (3*u+v)^2 = 81) ∧ negativeReturn u ↔
       u = 5/2 ∧ v = 3/2 := by

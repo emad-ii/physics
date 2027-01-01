@@ -4,24 +4,15 @@ public import Derivations.PatchConnection
 
 @[expose] public section
 
-/-!
-First derivatives of curvature in a Lorentz frame. All identities in the
-first part keep the differential Bianchi residual explicit. The second part
-computes the principal symbol of the homogeneous identities. No assertion
-of existence of derivatives, integrability of a jet or finite wave ansatz
-is needed for a symbol calculation.
--/
 
 namespace Physics.CurvatureTransport
 noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions
 open TraceResponse (Algebraic Tensor)
 
-/-- Differential Bianchi residual, in the order used by PatchConnection.no_source. -/
 def defect (N : Idx → Curvature) (e i j a b : Idx) :=
   N e a b i j + N i a b j e + N j a b e i
 
-/-- The two spatial derivative terms when i and j are both spatial. -/
 def curl (N : Idx → Curvature) (a b i j : Idx) :=
   -N i a b j 0 - N j a b 0 i
 
@@ -30,16 +21,12 @@ theorem spatial (N : Idx → Curvature) (a b i j : Idx) :
   unfold curl defect
   ring
 
-/-- After pair exchange the only missing rates have a time index on each
-pair. The six spatial Ricci rates recover them. -/
 theorem electric (N : Idx → Curvature) (i j : Idx) :
     N 0 0 i 0 j = (∑ s : Fin 3, (curl N s.succ i s.succ j +
       defect N 0 s.succ j s.succ i)) - curvatureRicci (N 0) i j := by
   simp only [← spatial,curvatureRicci,Fin.sum_univ_succ]
   norm_num [FieldTheory.Cartan.lorentzSign]
 
-/-- A vacuum jet with vanishing Bianchi residual needs only the spatial
-derivatives. Both right sides are explicit for i,j ≠ 0. -/
 theorem vacuum (N : Idx → Curvature) (cyclic : ∀ e i j a b, defect N e i j a b = 0)
     (rates : ∀ i j : Idx, i ≠ 0 → j ≠ 0 → curvatureRicci (N 0) i j = 0)
     (i j : Idx) (hi : i ≠ 0) (hj : j ≠ 0) :
@@ -49,9 +36,6 @@ theorem vacuum (N : Idx → Curvature) (cyclic : ∀ e i j a b, defect N e i j a
     rw [electric N,rates i j hi hj]
     simp only [cyclic,add_zero,sub_zero]⟩
 
-/-- Given the three spatial derivatives, only the temporal cyclic residual
-and the spatial components of the Ricci rate enter. Pair exchange plus the
-two skews suffice for uniqueness. -/
 theorem unique {N M : Idx → Curvature} (hn : Algebraic (N 0)) (hm : Algebraic (M 0))
     (space : ∀ i : Idx, i ≠ 0 → N i = M i)
     (cyc : ∀ i j : Idx, i ≠ 0 → j ≠ 0 → ∀ a b, defect N 0 i j a b = defect M 0 i j a b)
@@ -87,8 +71,6 @@ theorem unique {N M : Idx → Curvature} (hn : Algebraic (N 0)) (hm : Algebraic 
   · subst j; rw [hn.2.1,hm.2.1,eq a b i hi]
   exact sp i j hi hj a b
 
-/-- Principal symbol of constant Ricci and differential Bianchi.
-Replace ∇_e R by w_e K, retaining all algebraic symmetries. -/
 def Mode (w : Idx → ℝ) (K : Curvature) : Prop :=
   Algebraic K ∧ (∀ i j, curvatureRicci K i j = 0) ∧
   ∀ e i j a b, w e * K a b i j + w i * K a b j e + w j * K a b e i = 0
@@ -107,8 +89,6 @@ theorem transverse {w : Idx → ℝ} {K : Curvature} (h : Mode w K) (a b j : Idx
     unfold curvatureRicci at *
     simp only [mul_left_comm (FieldTheory.Cartan.lorentzSign _) (w e),← Finset.mul_sum,s,mul_zero]
 
-/-- The characteristic covector is null, derived from the two contractions.
-This concerns the principal symbol, with no postulated wave equation. -/
 theorem cone {w : Idx → ℝ} {K : Curvature} (h : Mode w K) (hk : K ≠ 0) :
     normSq w = 0 := by
   by_contra hn
@@ -127,12 +107,9 @@ theorem cone {w : Idx → ℝ} {K : Curvature} (h : Mode w K) (hk : K ≠ 0) :
       linear_combination (sign e * w e) * d
     _ = 0 := by rw [transverse h,transverse h]; ring
 
-/-- Construct the curvature symbol from a symmetric amplitude. -/
 def polar (w : Idx → ℝ) (A : Tensor) : Curvature := fun a b i j =>
   w i * (w a * A b j - w b * A a j) - w j * (w a * A b i - w b * A a i)
 
-/-- Every characteristic curvature is reconstructed by its electric part.
-The identity is homogeneous, so no choice of normalization is necessary. -/
 theorem recover {w : Idx → ℝ} {K : Curvature} (h : Mode w K) (a b i j : Idx) :
     (w 0)^2 * K a b i j = polar w (fun i j => K 0 i 0 j) a b i j := by
   have g (a b i j : Idx) : w 0 * K a b i j = w i * K a b 0 j - w j * K a b 0 i := by
@@ -144,7 +121,6 @@ theorem recover {w : Idx → ℝ} {K : Curvature} (h : Mode w K) (a b i j : Idx)
   unfold polar
   linear_combination w 0 * g a b i j + w i * t j - w j * t i
 
-/-- The four-dimensional notation includes the zero temporal row. -/
 def Screen (w : Idx → ℝ) (A : Tensor) : Prop :=
   (∀ i j, A i j = A j i) ∧ (∀ j, A 0 j = 0) ∧
   TraceResponse.tr A = 0 ∧ ∀ j, (∑ e, sign e * (w e * A e j)) = 0
@@ -202,7 +178,6 @@ theorem realize {w : Idx → ℝ} {A : Tensor} (hw : normSq w = 0) (ha : Screen 
     unfold polar
     ring
 
-/-- On the null cone with w₀=1 the two constructions are inverses. -/
 theorem inverse {w : Idx → ℝ} {A : Tensor} (hw : w 0 = 1) (ha : Screen w A) (i j : Idx) :
     polar w A 0 i 0 j = A i j := by
   simp only [polar,hw,ha.2.1,ha.1 i 0]
@@ -231,8 +206,6 @@ private theorem axisScreen (v p q : ℝ) : Screen (axis v) (amplitudes p q) := b
   · intro j
     fin_cases j <;> norm_num [Fin.sum_univ_four,sign,amplitudes,axis]
 
-/-- For the two null signs along a spatial axis, every mode and only such
-a mode is accounted for by two freely specified real numbers. -/
 theorem two {v : ℝ} (hv : v^2 = 1) (K : Curvature) :
     Mode (axis v) K ↔ K = polar (axis v) (amplitudes (K 0 1 0 1) (K 0 1 0 2)) := by
   have h : normSq (axis v) = 0 := by

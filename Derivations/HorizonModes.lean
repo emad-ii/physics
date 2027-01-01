@@ -4,17 +4,8 @@ public import Derivations.Horizons
 
 @[expose] public section
 
-/-! # Uniform thermal entropy and information at a de Sitter horizon
 
-Count the polynomial Weyl labels before selecting modes. A summable bound
-controls all finite occupation tables, even for sets that vary arbitrarily
-with the radius. The likelihoods of the same measurements recover the area.
 
-The gaps are counted per unit of flow angle. The proper-time inverse temperature
-of a free fall is 2πr. At the symmetric slice its conversion to flow time gives
-2π at every radius (`Horizons.onFlow`). The radius recovered from the likelihoods
-is the one encoded by the temperature. The bounds `bounded` and `fixed_clock`
-apply at every fixed positive inverse temperature. -/
 
 namespace Physics.HorizonModes
 noncomputable section
@@ -52,7 +43,6 @@ private theorem scalar_count (n : ℕ) : finrank ℂ (roundCorePiece μ n) ≤ (
   exact (LinearMap.finrank_le_finrank_of_injective inj).trans
     ((Submodule.finrank_map_le _ _).trans (monomials n))
 
-/-- A conservative count. Restricting to the sphere can only reduce rank. -/
 theorem multiplicity (n : ℕ) : finrank ℂ (layer piece n) ≤ 2*(n+1)^4 := by
   apply (Submodule.finrank_mono (layer_le piece n)).trans
   let P := roundCorePiece μ n
@@ -185,8 +175,6 @@ private theorem half {z : AllScales} (c : Consequences z) (h : ℝ) (b : Temp) (
     simpa [Equilibrium.ThermalTable.Z,levels] using h
   linarith
 
-/-- At any fixed temperature one constant bounds the entropy of every finite
-selection of modes, at every scale. -/
 theorem bounded {z : AllScales} (c : Consequences z) (b : Temp) :
     ∃ C : ℝ, ∀ h {J : Type} [Fintype J] [DecidableEq J] (e : J ↪ Mode),
       entropy (table ((z.2 h).family b) e) ≤ C := by
@@ -221,8 +209,6 @@ theorem bounded {z : AllScales} (c : Consequences z) (b : Temp) :
   have card : (F.card:ℝ) ≤ 2*((n+1:ℕ):ℝ)^4 := by exact_mod_cast count e n
   exact q.trans ((mul_le_mul_of_nonneg_right card (by positivity)).trans (le_of_eq (by ring)))
 
-/-- No finite selection has an area law at a fixed temperature in the time of
-the flow, even if the selection grows arbitrarily with the radius. -/
 theorem fixed_clock {z : AllScales} (c : Consequences z) (b : Temp) {a : ℝ} (ha : 0 < a) (u : ℝ) :
     ∀ᶠ r : ℝ in atTop, ∀ {J : Type} [Fintype J] [DecidableEq J] (e : J ↪ Mode),
       entropy (table ((z.2 r⁻¹).family b) e) < a*Gravity.area r + u := by
@@ -234,10 +220,6 @@ theorem fixed_clock {z : AllScales} (c : Consequences z) (b : Temp) {a : ℝ} (h
   intro J _ _ e
   exact (hC r⁻¹ e).trans_lt (by linarith)
 
-/-- For β ≥ 10 the entropy of every finite occupation table of the thermal state at β, including the
-empty table, lies between 0 and 8 exp(−β/4). The upper bound combines positivity of the KL
-divergence from the table at β to the Gibbs reference at β/2 with the bound `log_partition` on the
-partition function. -/
 theorem entropy_bound {z : AllScales} (c : Consequences z) (h : ℝ)
     (b : Temp) (hb : 10 ≤ b.val) (e : ι ↪ Mode) :
     let p := table ((z.2 h).family b) e
@@ -249,8 +231,6 @@ theorem entropy_bound {z : AllScales} (c : Consequences z) (h : ℝ)
 private theorem large : Tendsto (fun r : ℝ => 2*π*r) atTop atTop :=
   tendsto_id.const_mul_atTop (by positivity : 0 < 2*π)
 
-/-- The entropy tends to zero as r → ∞ uniformly over all
-finite sets of modes. The choice of modes may depend on r. -/
 theorem uniform {z : AllScales} (c : Consequences z) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ r : ℝ in atTop, ∀ (hr : 0 < r) {J : Type} [Fintype J] [DecidableEq J]
       (e : J ↪ Mode), let p := table ((z.2 r⁻¹).family (Horizons.beta r hr)) e
@@ -264,8 +244,6 @@ theorem uniform {z : AllScales} (c : Consequences z) {ε : ℝ} (hε : 0 < ε) :
   have b := entropy_bound c r⁻¹ (Horizons.beta r hr) h.le e
   exact ⟨b.1,b.2.trans_lt t⟩
 
-/-- At sufficiently large de Sitter horizons, every finite thermal entropy
-lies strictly below any fixed positive area coefficient with any offset. -/
 theorem no_count {z : AllScales} (c : Consequences z) {a : ℝ} (ha : 0 < a) (u : ℝ) :
     ∀ᶠ r : ℝ in atTop, ∀ (hr : 0 < r) {J : Type} [Fintype J] [DecidableEq J]
       (e : J ↪ Mode),
@@ -277,10 +255,7 @@ theorem no_count {z : AllScales} (c : Consequences z) {a : ℝ} (ha : 0 < a) (u 
   intro hr J _ _ e
   exact (b hr e).2.trans (by linarith)
 
-/-! ## What the likelihoods determine
 
-The reference is the unique hot trace on the same algebra. No rescaling
-of the gaps or mode counting measure enters the comparison. -/
 def logRatio {J : Type} (p q : J → ℝ) := fun j => Real.log (p j / q j)
 
 private theorem contrast {J : Type} [Fintype J] [Nonempty J] (E : J → ℝ) (b : ℝ) :
@@ -320,9 +295,6 @@ private theorem hot_gap [Nonempty ι] (e : ι ↪ Mode) :
     · exact ⟨fun _ => false,mem_univ _,mul_pos (hp.1 _)
         (sq_pos_of_ne_zero (sub_ne_zero.mpr (zero ▸ Ne.symm h : E _ ≠ energy E p)))⟩
 
-/-- The area in the variance of the log likelihood, normalized by the
-variance of the Hamiltonian in the same hot table. The ratio is the
-square of the inserted inverse temperature 2πr. -/
 theorem information {z : AllScales} (c : Consequences z)
     {r : ℝ} (hr : 0 < r) [Nonempty ι] (e : ι ↪ Mode) :
     let p := table ((z.2 r⁻¹).family (Horizons.beta r hr)) e
@@ -343,8 +315,6 @@ private theorem symmetric {J : Type} [Fintype J] [Nonempty J] (E : J → ℝ) (b
   unfold cost
   ring
 
-/-- At small radius the symmetric relative entropy itself has an area
-coefficient. It depends on which modes are measured. -/
 theorem relative_limit {z : AllScales} (c : Consequences z) (e : ι ↪ Mode) :
     let p := fun r : ℝ => if hr : 0 < r then
       table ((z.2 r⁻¹).family (Horizons.beta r hr)) e else table (state 0) e
@@ -387,7 +357,6 @@ private theorem pressure_deriv (e : ι ↪ Mode) (b : ℝ) :
   exact HasDerivAt.fun_sum (fun i _ =>
     ((odds_deriv (e i) b).const_add 1).log (add_pos one_pos (odds_pos _ _)).ne')
 
-/-- The susceptibility in the unique hot trace counts the squared gaps. -/
 theorem hot_variance (e : ι ↪ Mode) :
     variance (levels e) (gibbs 0 (levels e)) = (∑ i, (gap (e i))^2)/4 := by
   have v := partition_curvature 0 (levels e)
@@ -438,8 +407,6 @@ theorem hot_entropy (e : ι ↪ Mode) :
   rw [table_eq,entropy_gibbs,partition_eq]
   norm_num [odds,Real.log_pow]
 
-/-- Entropy lost relative to the hot trace has a quadratic term in radius
-with an exact spectral coefficient, at fixed finite mode content. -/
 theorem deficit_limit {z : AllScales} (c : Consequences z) (e : ι ↪ Mode) :
     let p := fun r : ℝ => if hr : 0 < r then
       table ((z.2 r⁻¹).family (Horizons.beta r hr)) e else table (state 0) e
@@ -468,8 +435,6 @@ theorem deficit_limit {z : AllScales} (c : Consequences z) (e : ι ↪ Mode) :
   exact h u
 
 omit [DecidableEq ι] in
-/-- For any nonempty finite list of distinct modes, the minimum gap
-3/2 puts the coefficient above one quarter in geometric mass units. -/
 theorem above_quarter {z : AllScales} (c : Consequences z) [Nonempty ι] (e : ι ↪ Mode) :
     1/4 < π/8 * ∑ i, (gap (e i))^2 := by
   obtain ⟨j⟩ := ‹Nonempty ι›
@@ -501,8 +466,6 @@ open Gravity
 
 universe u v
 
-/-- The geometric Smarr identity fixes the proportionality constant
-between the variance ratio and the geometric primitive, by comparing all k. -/
 theorem fromRun {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (run : Entailment.run S y)
     {r : ℝ} (hr : 0 < r) [Nonempty ι] (e : ι ↪ Mode) (k : ℝ) :
@@ -524,11 +487,7 @@ theorem fromRun {L : Type u} {G : Type v} {S : Consequence L G}
   unfold area
   field_simp
 
-/-! ## What if the label count also varies?
 
-At each radius keep the thermal state at the inserted inverse temperature
-2πr. Vary only the finite set of measurements. No one of these selections is
-singled out as a horizon. -/
 
 private theorem area_large : Tendsto area atTop atTop :=
   (tendsto_pow_atTop (by decide : (2:ℕ) ≠ 0)).const_mul_atTop
@@ -541,8 +500,6 @@ def sample (z : AllScales) {N : ℝ → ℕ} (e : ∀ r, Fin (N r) ↪ Mode) (r 
 def deficit (z : AllScales) {N : ℝ → ℕ} (e : ∀ r, Fin (N r) ↪ Mode) (r : ℝ) :=
   entropy (table (state 0) (e r)) - entropy (sample z e r)
 
-/-- A large-area law for the *deficit* is equivalent to exactly the same
-law for the number of labels in nats, independently of the selection. -/
 theorem deficit_iff {z : AllScales} (c : Consequences z) {N : ℝ → ℕ}
     (e : ∀ r, Fin (N r) ↪ Mode) (a : ℝ) :
     Tendsto (fun r => deficit z e r / area r) atTop (𝓝 a) ↔
@@ -561,8 +518,6 @@ theorem deficit_iff {z : AllScales} (c : Consequences z) {N : ℝ → ℕ}
   · intro h
     simpa using! h.sub t
 
-/-- Every nonnegative real number is the large-radius limit of the
-deficit divided by area for some radius-dependent choice of finite mode sets. -/
 theorem all_coefficients {z : AllScales} (c : Consequences z) {a : ℝ} (ha : 0 ≤ a) :
     ∃ (N : ℝ → ℕ) (e : ∀ r, Fin (N r) ↪ Mode),
       Tendsto (fun r => deficit z e r / area r) atTop (𝓝 a) := by

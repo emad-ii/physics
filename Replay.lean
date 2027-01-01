@@ -5,13 +5,6 @@ public import Lean.Replay
 
 @[expose] public section
 
-/-!
-The proof modules compile independently of this executable.
-`lake env lean --run Replay.lean` runs the full kernel replay.
-The option `--inventory` lists local declaration dependencies. The
-options `--quantum-source`, `--step-six` and `--thermal` replay the quantum source,
-observer and thermal reconstruction theorems respectively, each with its dependencies.
--/
 open Lean
 
 namespace Verification
@@ -32,7 +25,6 @@ def reflectionRoots : Array Name := #[
   `Return.Quotient.same_pairing, `Return.Quotient.fixed_clock, `Return.Signal.maxwell,
   `Return.Signal.recovery, `Return.Signal.resolve]
 
-/-- The conditional and thermal sources can also be replayed on their own. -/
 def quantumRoots : Array Name := #[
     `Physics.ThermalProbe.expectation, `Physics.ThermalProbe.nonzero,
     `Physics.ThermalSource.mean, `Physics.ThermalSource.centered_eq,
@@ -52,7 +44,6 @@ def quantumRoots : Array Name := #[
     `Physics.QuantumSource.recoverScale, `Physics.QuantumSource.unitScale,
     `Physics.QuantumSource.fromRun]
 
-/-- Entry subsets, equal weights, frame signs, mass, matter and finite events. -/
 def furtherRoots : Array Name := #[
     `Physics.MassReading.rest_energy, `Physics.MassReading.mode_energy,
     `Physics.fromTrue, `Physics.Corollaries.entry, `Physics.Corollaries.uniformStep_iff,
@@ -79,7 +70,6 @@ def furtherRoots : Array Name := #[
     `Physics.Backreaction.closed, `Physics.Backreaction.self, `Physics.FourteenEvents.fourteen,
     `Physics.FourteenEvents.complete, `Physics.FourteenEvents.least]
 
-/-- The comparison at step 6 and its moving observer consequences. -/
 def stepSixRoots : Array Name := #[
     `Physics.StepSix.collision, `Physics.StepSix.classify, `Physics.StepSix.measured,
     `Physics.StepSix.discontinuous_choice, `Physics.StepSix.vacuum, `Physics.StepSix.fixed_boost,
@@ -91,7 +81,6 @@ def stepSixRoots : Array Name := #[
     `Physics.StepSix.fromRun, `Physics.StepSix.rest, `Physics.StepSix.spectrum,
     `Physics.StepSix.no_rest_rule, `Physics.StepSix.rest_rate]
 
-/-- The nine observer proofs and the five results whose independence is checked. -/
 def observerInputs : Array Name :=
   #[`Physics.StepSix.unique, `Physics.StepSix.unknown_fluid, `Physics.StepSix.fromRun,
       `Physics.StepSix.unstable, `Physics.StepSix.stability_forces_energy, `Physics.StepSix.spectrum,
@@ -101,7 +90,6 @@ def sourceResults : Array Name :=
   #[`Physics.GravityFlow.compatible, `Physics.ExpandingCylinder.rigidity,
       `Physics.MatterDuality.einstein, `Physics.GravityFlow.fromRun, `Physics.Gravity.einsteinTensor]
 
-/-- Reconstruction from later entries, charge labels and thermal characterizations. -/
 def returnRoots : Array Name := #[
     `Physics.Uniform.admissible_area, `Physics.Uniform.admissible_twist, `Physics.Uniform.none_low,
     `Physics.Uniform.three_disagree, `Physics.Uniform.uniform_counted,
@@ -113,7 +101,6 @@ def returnRoots : Array Name := #[
     `Physics.ChargeLink.before, `Physics.ThermalReturn.free_energy, `Physics.ThermalReturn.unit,
     `Physics.ThermalReturn.run_of, `Physics.ThermalReturn.returns]
 
-/-- Uniqueness on arbitrary candidates precedes identification with the equilibrium family. -/
 def thermalIndependent : Array Name :=
   #[`Physics.OccupationRecords.readout_unique, `Physics.OccupationRecords.readout_properties,
     `Physics.OccupationSymmetry.all_rules, `Physics.OccupationSymmetry.uniqueInvariant,
@@ -126,7 +113,6 @@ def equilibriumResults : Array Name :=
     `Equilibrium.ThermalTable.gibbs, `Equilibrium.ThermalTable.heat_capacity, `Physics.Entailment.run,
     `Physics.determination]
 
-/-- Every public theorem in the six thermal reconstruction modules. -/
 def thermalRoots : Array Name :=
   #[`Physics.OccupationRecords.corner_eq, `Physics.OccupationRecords.readout_unique,
     `Physics.OccupationRecords.annihilated, `Physics.OccupationRecords.definite,
@@ -376,9 +362,6 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference,
 abbrev Owners := Std.HashMap Name Name
 abbrev Entries := Std.HashMap Name ConstantInfo
 
-/-- Record owners using the files imported into this environment. The
-kernel sees generated auxiliaries, so counting text declarations would
-not give the same inventory. -/
 def localEntries (env : Environment) : IO Owners := do
   let src : System.FilePath := "."
   let out : System.FilePath := ".lake/build/lib/lean"
@@ -406,16 +389,12 @@ def localEntries (env : Environment) : IO Owners := do
       if let .axiomInfo _ := ci then throw <| IO.userError s!"local axiom {n}"
       if let .opaqueInfo _ := ci then throw <| IO.userError s!"local opaque declaration {n}"
       if let .quotInfo _ := ci then throw <| IO.userError s!"local quotient primitive {n}"
-      -- Recursive Lean functions can have a compiler-generated implementation.
-      -- Only the safe parent participates in proof replay.
       if ci.isUnsafe || ci.isPartial then
         let some orig := Compiler.isUnsafeRecName? n | throw <| IO.userError s!"unsafe or partial declaration {n}"
         let some (.defnInfo d) := env.find? orig | throw <| IO.userError s!"missing parent {orig}"
         unless d.safety == .safe && env.getModuleIdxFor? orig == some i do throw <| IO.userError s!"invalid generated companion {n}"
         generated := generated + 1
         continue
-      -- Sibling imports can generate the same equation lemma on demand.
-      -- Count it at its canonical owner only after checking both proofs.
       unless env.getModuleIdxFor? n == some i do
         let .thmInfo a := ci | throw <| IO.userError s!"owner mismatch {m} {n}"
         let some (.thmInfo b) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
@@ -439,7 +418,6 @@ def localEntries (env : Environment) : IO Owners := do
   IO.println s!"local modules {modules.size}, safe declarations {owners.size}, excluded compiled companions {generated}"
   return owners
 
-/-- Follow inductive families and the constructors and bodies of recursor rules. -/
 def structural (ci : ConstantInfo) : NameSet :=
   match ci with
   | .inductInfo i => .ofList (i.ctors ++ i.all)
@@ -449,8 +427,6 @@ def structural (ci : ConstantInfo) : NameSet :=
       (acc.insert rule.ctor) ++ rule.rhs.getUsedConstantsAsSet) (NameSet.ofList r.all)
   | _ => {}
 
-/-- Follow types and bodies, including opaque bodies, constructors and
-mutual inductive blocks. In local mode, stop at library boundaries. -/
 def closure (env : Kernel.Environment) (roots : Array Name)
     (localOnly : Option Owners := none) : IO Entries := do
   let mut seen : Entries := {}
@@ -483,8 +459,6 @@ def stats (env : Kernel.Environment) (owners : Owners) (what : String) (roots : 
   IO.println s!"{what}  roots {roots.size}  local declarations {reached.size}  files {used.size}"
   return reached
 
-/-- Check each field proof independently at the type supplied by the
-constructor, substituting the parameters and preceding arguments. -/
 def fieldAudit (env : Kernel.Environment) (root expected : Name) (required : Array Name) : IO Unit := do
   let some (.thmInfo th) := env.find? root | throw <| IO.userError s!"missing theorem {root}"
   let .const ctor us := th.value.getAppFn | throw <| IO.userError s!"unexpected value for {root}"
@@ -510,7 +484,6 @@ def fieldAudit (env : Kernel.Environment) (root expected : Name) (required : Arr
     unless found.contains n do throw <| IO.userError s!"missing field {expected}.{n}"
   IO.println s!"{expected}  {found.size} field proofs accepted independently"
 
-/-- Check the public roots, separation of inputs from outputs and module coverage. -/
 def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   for n in roots do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
@@ -518,8 +491,6 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     unless owners[n]? == some expected do throw <| IO.userError s!"unexpected owner of {n}"
   let some (.thmInfo th) := env.find? `Physics.determination | throw <| IO.userError "missing determination"
   unless th.value.isAppOf `Physics.Result.mk do throw <| IO.userError "expected Result.mk"
-  -- Inspect the first constructor argument itself. Projecting from the complete
-  -- result would reach all of its proofs, including the contextual argument.
   let some direct := th.value.getAppArgs[0]!.constName? | throw <| IO.userError "expected named direct proof"
   fieldAudit env `Physics.determination `Physics.Result
     #[`direct, `entailment, `oneLaw, `continuedLaw, `occupationSigns, `signedAction, `inverse, `sampling,
@@ -527,8 +498,6 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   fieldAudit env direct `Physics.Determination #[`full, `answer, `complete]
   let _ ← stats env owners "full cubes" #[direct]
     #[`Foundation.Root.Consequence.MU, `Physics.physicalModels, `Equilibrium.Heat.answers]
-  -- `chain` gives uniqueness and `physical_iff` relates the two row relations. Neither proof may
-  -- use `Physics.Consequences` or `Physics.Determination`.
   let evidence := owners.keysArray.filter fun n =>
     #[`Physics.Entailment.chain, `Physics.physical_iff].contains (privateToUserName n)
   unless evidence.size == 2 do throw <| IO.userError "missing uniqueness proofs"
@@ -543,8 +512,6 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "contextual inputs"
     #[`Physics.source, `Physics.rows, `Physics.geometric, `Physics.physicalModels, `Physics.readings]
     #[`Physics.cube, `Physics.allWords, `Physics.raw]
-  -- The definitions of `Entailment.run`, `Entailment.Fibre` and `Axes.Matched` must not depend on
-  -- MU, `Physics.rows`, `InferenceOpening.matchesScores` or the calibrated class `Admissible`.
   let _ ← stats env owners "entailment inputs"
     #[`Physics.Entailment.run, `Physics.Entailment.Fibre, `Physics.Axes.Matched]
     #[`Foundation.Root.Consequence.MU, `Physics.cube, `Physics.allWords, `Physics.raw,
@@ -564,9 +531,6 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Palomar.Candidate, `Palomar.physicalModels] #[`Palomar.Consequence.MU, `Physics.commonLaw]
   for (n,_) in inputs do
     unless owners[n]! == `Formulation do throw <| IO.userError s!"equations use a proof module at {n}"
-  -- The proof of `Palomar.Native.unique_stock`, which compares the two statements of a unique
-  -- vacuum set, must not use `Physics.RealContinuation.onlyFour`, the theorem that such a set
-  -- forces d = 2.
   let _ ← stats env owners "native dimensions" #[`Palomar.Native.unique_stock]
     #[`Physics.RealContinuation.onlyFour]
   let reserved := #[`Palomar.Consequence.MU, `Foundation.Root.Consequence.MU, `Physics.physicalModels,
@@ -592,7 +556,6 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected derived theorem {n}"
     let some owner := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
     unless (`Derivations).isPrefixOf owner do throw <| IO.userError s!"unexpected owner of {n}"
-  -- The classification and examples precede the use of the sourced equation in sourced_iff.
   let _ ← stats env owners "observer comparison"
     observerInputs sourceResults
   let _ ← stats env owners "thermal uniqueness" thermalIndependent
@@ -618,9 +581,6 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       throw <| IO.userError s!"no determination proof path into {m}"
   IO.println s!"additional declarations used by the limits {all.size-main.size}"
 
-/-- Three checks in the rebuilt kernel. The theorem itself is accepted, its proof is rejected for
-the statement `False`, and its statement is rejected when the proof is an undefined constant. None
-of these declarations is added to the imported library. -/
 def controls (env : Kernel.Environment) (root : Name) : IO Unit := do
   let some (.thmInfo th) := env.find? root
     | throw <| IO.userError "missing headline"
@@ -654,16 +614,12 @@ def replayChecked (selected : Entries) (tests : Array Name) : IO Unit := do
     controls fresh n
   IO.println s!"kernel replay passed  {selected.size} declarations from an empty environment"
 
-/-- Focused check of every public theorem in the six source modules.
-This uses the full recursive dependency closure and the same kernel controls. -/
 def verifyQuantum : IO Unit := do
   initSearchPath (← findSysroot)
   let e ← importModules #[{module := `Derivations.ThermalGeometry},
     {module := `Derivations.InverseSource}] {} 0 (level := .private)
   replayChecked (← closure e.toKernelEnv quantumRoots) quantumRoots
 
-/-- The observer calculation can be checked from the two step 6 modules alone.
-The classification precedes the sourced equation in both the focused and full checks. -/
 def verifyStepSix : IO Unit := do
   initSearchPath (← findSysroot)
   let e ← importModules #[{module := `Derivations.StepSixMatter}] {} 0 (level := .private)
@@ -675,8 +631,6 @@ def verifyStepSix : IO Unit := do
   IO.println s!"observer comparison  roots {observerInputs.size}  exclusions {sourceResults.size}"
   replayChecked (← closure env stepSixRoots) stepSixRoots
 
-/-- Check the independent arguments first. Replay includes the identification with KMS
-and both equivalences with the original assembly equations. -/
 def verifyThermal : IO Unit := do
   initSearchPath (← findSysroot)
   let e ← importModules #[{module := `Derivations.StationaryCoherence}] {} 0 (level := .private)

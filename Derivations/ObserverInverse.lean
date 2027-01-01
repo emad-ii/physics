@@ -7,9 +7,6 @@ import all Derivations.PatchConnection
 
 @[expose] public section
 
-/-! A finite inverse for the observer dependence of Ricci.
-All nine observers have the same nonzero rapidity. Only the chosen
-directions from NullInverse are needed. -/
 open private Physics.MatterDuality.symm from Derivations.MatterDuality
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 
@@ -42,7 +39,6 @@ theorem odd_eq (T : Tensor) {s : ℝ} (hs : s ≠ 0) (n : Space) :
   norm_num [changes,shape,oddPart,evenPart,direction,Fin.sum_univ_three]
   ring
 
-/-- An exact replacement for the null samples by timelike differences. -/
 theorem inverse (T : Tensor) {s : ℝ} (hs : s ≠ 0) :
     invert s (changes T s) = samples T := by
   funext i
@@ -55,7 +51,6 @@ theorem recover_nine (R : Curvature) {s : ℝ} (hs : s ≠ 0) :
     EightCurrent.K (NullData.decode (invert s (changes (curvatureRicci R) s))) =
       recover R := by rw [inverse _ hs,measured,recover]
 
-/-- Direct measurements cannot distinguish a multiple of the metric. -/
 theorem shift (T : Tensor) (k : ℝ) (n : Space) (hn : n ⬝ᵥ n = 1) (s : ℝ) :
     read (fun i j => T i j + k*lorentzMetric i j) n s = read T n s - k := by
   simp only [shape]
@@ -64,7 +59,6 @@ theorem shift (T : Tensor) (k : ℝ) (n : Space) (hn : n ⬝ᵥ n = 1) (s : ℝ)
   simp [dotProduct,Fin.sum_univ_three] at hn
   linear_combination k * sinh s^2 * hn
 
-/-- Two symmetric tensors give the same changes exactly when they differ by a metric multiple. -/
 theorem fibre {T U : Tensor} (t : ∀ i j, T i j = T j i) (u : ∀ i j, U i j = U j i)
     {s : ℝ} (hs : s ≠ 0) :
     changes T s = changes U s ↔

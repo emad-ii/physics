@@ -4,9 +4,6 @@ public import Derivations.Chiral
 
 @[expose] public section
 
-/-! A self-consistent massive family in the existing projected Maxwell
-field. The two charges are opposite. Density adds the chiral norms and
-flux subtracts them. Test both equations of the doubled generator. -/
 namespace Physics.Chiral
 noncomputable section
 open Gauge FieldTheory.Vacuum FieldTheory.Vacuum.Geometry ConcreteWeyl
@@ -45,9 +42,6 @@ private theorem context (r : Entailment.run S y) : Consequences y.2 := by
   rw [((determination.entailment S).complete y |>.mp r).2]
   exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
 
-/-- In the real stationary two-amplitude family, neither the dispersion
-relation nor the current normalization is supplied. Both directions use
-the evaluated polynomial spinors. -/
 theorem exact_iff (r : Entailment.run S y) {v : Pair} (hv : unitPoint v) (x : FrameBoost.S)
     {u : ℂ} (hu : u * star u = 1) (a b ω t m : ℝ) :
     Solves v x u a b ω t m ↔ a^2-b^2 = 1 ∧ 2*a*b = m ∧ a^2+b^2 = ω := by
@@ -93,8 +87,6 @@ theorem exact_iff (r : Entailment.run S y) {v : Pair} (hv : unitPoint v) (x : Fr
   rw [n,Complex.ofReal_one,one_smul,tr]
   exact ⟨rfl,rfl,mx,k,k⟩
 
-/-- The signed bilinear recovers the mass even when the paired source
-is the same for all masses. -/
 theorem read_mass (r : Entailment.run S y) {v : Pair} (hv : unitPoint v) {x : FrameBoost.S}
     {u : ℂ} (hu : u * star u = 1) {a b ω t m : ℝ} (j : Solves v x u a b ω t m) :
     scalar x (ψ (mode v) a b ω t) = m ∧ density x (ψ (mode v) a b ω t) = ω ∧

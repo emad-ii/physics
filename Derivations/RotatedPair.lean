@@ -7,9 +7,6 @@ import all Physics.Cascade.EightCurrent
 
 @[expose] public section
 
-/-! Charge, frequency and the gravitational source in the rotating family.
-Rotation is performed on the two polynomial spinors themselves. Evaluation
-and the Dirac action then agree with those at the transported event. -/
 open private Physics.EightCurrent.chart_onto from Physics.Cascade.EightCurrent
 
 namespace Physics.RotatedPair
@@ -86,9 +83,6 @@ theorem fromRun (r : Entailment.run S y) {v : Pair} (hv : unitPoint v) (x : Fram
   rintro ⟨rfl,f⟩
   exact ⟨mx,rfl,plus.mpr f,minus.mpr f⟩
 
-/-- A single eight-mode coefficient from two complementary embeddings of the five modes carries the
-entire cylinder response. The stress is covariant in the moment convention and mixed in the coframe
-equation. -/
 theorem source (r : Entailment.run S y) {v : Pair} (hv : unitPoint v)
     (p : FieldTheory.Cartan.FieldVacuum.Point) (t : ℝ) (x : FrameBoost.S) :
     let M := (1/8:ℂ) • (generator v + generator (Affine.mate v))

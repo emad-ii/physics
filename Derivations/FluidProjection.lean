@@ -5,9 +5,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Shift
 
 @[expose] public section
 
-/-! A projection test on the nonlinear vortex family. Subtracting the
-velocity at the origin removes the homogeneous mode. The same relative
-field then admits every possible value of one time derivative. -/
 namespace Physics.FluidProjection
 noncomputable section
 open Transport (Space NavierStokes dx)
@@ -81,9 +78,6 @@ theorem speed (a V : ℝ) :
   have h := ((Equilibrium.Round.first a 0).mul ((hasDerivAt_id' (0:ℝ)).const_mul V).sin).const_mul 2
   simpa [decay] using! h
 
-/-- Even one relative velocity derivative ranges over the entire real line.
-Fixing the spatial frequency, viscosity, initial pressure and the entire
-relative initial velocity field does not recover the erased homogeneous mode. -/
 theorem drift_iff (a V w : ℝ) :
     HasDerivAt (fun t => probe (flow a V t)) w 0 ↔ V = w/2 := by
   constructor
@@ -110,11 +104,6 @@ open FieldTheory.Scalar.RoundBasis (eigenvalue)
 open BeatSpectrum (ScalarMode matchesShell ratio)
 
 universe u v
-/-- For each scalar mode `m` the ratio of two CAR contrasts, with frequency gaps
-`2*m.1+3` and `3`, has a limit with decay rate `eigenvalue m`. For every drift the
-corresponding flow satisfies Navier–Stokes exactly at viscosity `eigenvalue m / 2`.
-The initial relative flow is the same for all drifts. Each prescribed derivative
-of the probe at time zero determines the drift uniquely. -/
 theorem fromRun {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (h : ℝ) (m : ScalarMode) :
     ∃ i j l : Mode, matchesShell m i j l ∧

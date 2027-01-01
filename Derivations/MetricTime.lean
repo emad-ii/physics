@@ -7,8 +7,6 @@ import all Derivations.FrameTrace
 
 @[expose] public section
 
-/-! Determine which instantaneous geometric data of the transition frame fix subsequent
-measurements in the given proper-time coordinate. -/
 open private Physics.ExpandingCylinder.axis_eq from Derivations.ExpandingCylinder
 open private Physics.FrameTrace.along_time from Derivations.FrameTrace
 
@@ -27,8 +25,6 @@ abbrev g := Physics.ObserverMetric.metric
 
 def e : Point := Pi.single 1 1
 
-/-- The spatial coordinate component of the covariant metric gives the
-reciprocal of the measured transition weight after chart normalization. -/
 theorem component (m : ℝ) (p : Point) :
     StaticCylinder.f p ^ 2 * g (E m) p e e = 1 + Real.exp (m * p 0) := by
   have f := StaticCylinder.positive p
@@ -50,8 +46,6 @@ theorem metric_read (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H : �
     probability y.2 h i j H (p 0) * (StaticCylinder.f p ^ 2 * g (E (rate i j H)) p e e) = 1 := by
   rw [component,measured r h d,u,inv_pow,radius_sq,inv_mul_cancel₀ (by positivity)]
 
-/-- The only time at which distinct rates give the same metric at
-a fixed coordinate point is the central slice. -/
 theorem metric_iff (m n : ℝ) (p : Point) :
     g (E m) p = g (E n) p ↔ m = n ∨ p 0 = 0 := by
   constructor
@@ -80,8 +74,6 @@ private theorem response_zero (m Λ : ℝ) (p : Point) (hp : p 0 = 0) (a b : Idx
     mul_zero,Real.exp_zero]
   split_ifs <;> ring
 
-/-- On the central slice adding the mixed Einstein tensor fixes the
-magnitude of the rate, and leaves precisely its sign undetermined. -/
 theorem response_iff (m n Λ : ℝ) (p : Point) (hp : p 0 = 0) :
     Gravity.einsteinTensor (patch m) Λ p = Gravity.einsteinTensor (patch n) Λ p ↔
       m = n ∨ m = -n := by
@@ -115,8 +107,6 @@ theorem signed_rate (m t : ℝ) :
   rw [(speed m t).deriv,entry_eq,div_eq_iff (by linarith [Real.exp_pos (m*t)])]
   ring
 
-/-- A single spatial component and its proper-time derivative determine the
-entire time-shifted profile, including at zero rate. -/
 theorem advance (m t u : ℝ) :
     entry m (t+u) = 4 + (entry m t - 4) *
       Real.exp ((deriv (entry m) t / (entry m t - 4))*u) := by
@@ -160,8 +150,6 @@ theorem time_arrow (m Λ : ℝ) (hm : m ≠ 0) :
   exact hm (by linarith)
 
 
-/-- Recover the signed rate from the transition measurement, then recover the measurements at all
-future and past times. -/
 theorem measured_jet (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H t : ℝ) :
     let q := probability y.2 h i j H
     let m := -deriv q t / (q t * (1 - q t))
@@ -178,7 +166,6 @@ theorem measured_jet (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H t 
   simp only [measured r h d,u,inv_pow,inv_inv,radius_sq,mul_add (rate i j H),Real.exp_add]
   ring
 
-/-- Reversing the order of the same two modes of one solution gives the opposite rate. -/
 theorem fromRun (r : Entailment.run S y) (h Λ : ℝ) :
     ∃ i j, Adjacent i j ∧ Adjacent j i ∧ ∀ H,
       Projects (probability y.2 h i j H) (patch (2*H)) ∧
@@ -207,8 +194,6 @@ theorem fromRun (r : Entailment.run S y) (h Λ : ℝ) :
   have c : 2*H = -(2*H) ↔ H = 0 := by constructor <;> intro e <;> linarith
   rw [c]
 
-/-- The divergence of the mixed scalar term uses only its gradient.
-Both connection contractions cancel identically for every connection. -/
 theorem shift (v : Single.Patch) (T : Point → Idx → Idx → ℝ) (f : Point → ℝ)
     (p : Point) (j : Idx) (df : DifferentiableAt ℝ f p)
     (dt : ∀ i, DifferentiableAt ℝ (fun x => T x i j) p) :
@@ -240,7 +225,6 @@ def freePart (H Λ : ℝ) (q : ℝ → ℝ) (p : Point) (a b : Idx) :=
 
 def energy (H Λ : ℝ) (q : ℝ → ℝ) (p : Point) := 3*W H Λ (q (p 0))/2
 
-/-- The thermal measurement of the block recovered from the transition frame. -/
 theorem thermal (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ t : ℝ)
     (b : Equilibrium.Heat.Temp) (p : Point) :
     let v := patch (rate i j H)
@@ -259,8 +243,6 @@ private theorem spatially_constant (p : Point) {f : ℝ → ℝ} {a : ℝ} (d : 
   have r := h.comp_hasFDerivAt p (c.hasFDerivAt (x := p))
   exact r.differentiableAt
 
-/-- All four divergence components of the trace-free part are fixed
-by the gradient of the scalar term. -/
 theorem balance (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : ℝ)
     (p : Point) (k : Idx) :
     let q := probability y.2 h i j H
@@ -281,9 +263,6 @@ theorem balance (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : �
   rw [f] at z
   exact eq_neg_of_add_eq_zero_right (s.symm.trans z)
 
-/-- For the transition of rate m, subtract the energy gradient
-from the divergence of the trace-free part. The spatial
-components vanish and the time component is (3/2)m³q²(1−q). -/
 theorem defect (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : ℝ)
     (p : Point) (k : Idx) :
     let q := probability y.2 h i j H
@@ -305,7 +284,6 @@ theorem defect (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : ℝ
     rcases d with e|e <;> rw [rate,e] <;> ring
   ring
 
-/-- Departure from the time-time equation of Meeting.sample. -/
 def residual (m Λ : ℝ) (p : Point) :=
   curvatureRicci (curvature (E m) (levi (E m)) p) 0 0 + 3*Λ^2
 
@@ -332,9 +310,6 @@ theorem comparison_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H 
   rw [FrameMeeting.pointwise r h d,(residual_eq r h d H Λ p).1]
   constructor <;> intro e <;> linarith
 
-/-- The divergence defect is exactly minus the derivative of the
-timelike comparison residual. Equality at a point alone cannot fix
-the derivative there. -/
 theorem residual_gradient (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : ℝ)
     (p : Point) (k : Idx) :
     let q := probability y.2 h i j H

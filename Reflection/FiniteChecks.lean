@@ -24,11 +24,9 @@ theorem action : ∀ i ∈ directions, ∀ x ∈ keys,
     (flip i x ^^ flip i (move i x)) = x.testBit i := by
   decide +kernel
 
-/-- The decoded coordinates give all 81 weights of the specified occupation grade in source order. -/
 theorem source_keys : keys.map word = wordList := by
   decide +kernel
 
-/-- The first seven directions are neutral quadratics. The eighth is the root of the empty state. -/
 theorem source_directions :
     (∀ i ∈ directions, joint (root i) % 3 = 0 ∧ root i ∈ shell ∧
       (i < 7 → root i ∈ quadratic)) ∧ root 7 = fun _ => -1 := by
@@ -67,8 +65,6 @@ instance (i x y : ℕ) : Decidable (valid i x y) := by unfold valid; infer_insta
 theorem angles : ∀ e ∈ pairs, ∀ i ∈ directions, valid i e.1 e.2 := by
   decide +kernel
 
-/-- On every supported ordered pair (x, y) the phase changes when x and y are exchanged and is the
-same at (y, x ^^^ y). The next theorem `response` counts 20 partners for every key. -/
 theorem alternate : ∀ e ∈ pairs, phase e.1 e.2 ≠ phase e.2 e.1 ∧
     phase e.1 e.2 = phase e.2 (e.1 ^^^ e.2) := by decide +kernel
 theorem response : ∀ x ∈ keys, (keys.filter fun y => marked (x ^^^ y)).length = 20 := by

@@ -4,8 +4,6 @@ public import Derivations.GravityFlow
 
 @[expose] public section
 
-/-! The quadrature probe can be conditioned on in every thermal state of the law.
-Its weight is half the probability that exactly one of its two modes is occupied. -/
 
 namespace Physics.ThermalProbe
 noncomputable section
@@ -49,7 +47,6 @@ private theorem squareTurn (ne : i ≠ j) :
   simp only [sub_mul,mul_sub,nil ne,nil ne.symm]
   abel
 
-/-- Exact probability in the thermal state of any solution, for all distinct modes. -/
 theorem expectation (r : Entailment.run S y) (h : ℝ) (b : Temp) (ne : i ≠ j) :
     (y.2.2 h).family b (probe i j) =
       (((odds b.val i + odds b.val j) /
@@ -71,7 +68,6 @@ theorem expectation (r : Entailment.run S y) (h : ℝ) (b : Temp) (ne : i ≠ j)
   push_cast
   ring
 
-/-- The denominator in `GravityFlow.conditional` is nonzero at every positive temperature. -/
 theorem nonzero (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : GravityFlow.Adjacent i j) :
     (y.2.2 h).family b (GravityFlow.probe i j) ≠ 0 := by
   rw [expectation r h b d.ne,Complex.ofReal_ne_zero]

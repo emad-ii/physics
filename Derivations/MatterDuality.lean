@@ -8,9 +8,6 @@ import all Derivations.PatchConnection
 
 @[expose] public section
 
-/-! The defect between rotating the internal and spacetime planes is exactly the information in the
-nine null measurements. One additional scalar then tests the entire Einstein equation for a
-trace-free source. -/
 open private Physics.TraceResponse.shift Physics.TraceResponse.sym from Derivations.TraceResponse
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 namespace Physics.MatterDuality
@@ -87,8 +84,6 @@ theorem einstein (d : EightCurrent.Facts) (H : ℝ) {R : Curvature} (r : Algebra
   rw [source d r t,NullData.einstein d H R (symm r) t,funext_iff]
   rfl
 
-/-- The inverse is a signed coefficient. It recovers precisely the entries of the three-by-three
-block in the space of matrices hidden from the currents. -/
 def recover (R : Curvature) : Eight := K (NullData.decode (data R))
 
 theorem inverse (d : EightCurrent.Facts) {R : Curvature} (r : Algebraic R) :
@@ -126,9 +121,6 @@ theorem same_source (d : EightCurrent.Facts) {R K : Curvature} (r : Algebraic R)
 open Foundation.Root Single
 universe u v
 
-/-- A local geometry belongs to the solution table at scale H exactly when it is regular, its
-connection agrees on its domain with the Levi-Civita connection of its frame, and at every point the
-nine null measurements of its Ricci tensor vanish and its scalar curvature is 12H². -/
 theorem retained {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (H : ℝ) (p : Patch) :
     p ∈ (y.2.1 H).patches ↔ regular p ∧ Set.EqOn p.Γ (levi p.E) p.U ∧

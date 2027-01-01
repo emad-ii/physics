@@ -4,10 +4,7 @@ public import Reflection.Quotient
 
 @[expose] public section
 
-/-! # Static identification and generator obstruction
 
-The basis is indexed by i,j as in EightBridge. The generator comparison
-concerns constant intertwiners on the input block. -/
 namespace Return.Quotient
 noncomputable section
 open Physics Physics.Pairing Physics.EightMaxwell
@@ -41,8 +38,6 @@ theorem read_blocks {i j : Fin 3} (h : i ≠ j) (x : X) (k : Fin 3) (a : Fin 5) 
   rw [Equiv.symm_apply_apply]
   exact ⟨rfl,rfl⟩
 
-/-- Once the signed coupling fixes the quotient coordinates, the
-measurement records determine a unique linear equivalence. -/
 theorem maxwell {i j : Fin 3} (h : i ≠ j) :
     ∃! e : EightMaxwell.Vector ≃ₗ[ℂ] (Visible × Part i j),
     ∀ Z v w, records (EightCurrent.assemble (blocksOf (v,blocks h w))) (decode 0 Z) ↔
@@ -61,9 +56,6 @@ theorem maxwell {i j : Fin 3} (h : i ≠ j) :
   intro Z
   exact (p Z (g Z).1 (g Z).2).mp ((hg Z (g Z).1 (g Z).2).mpr rfl)
 
-/-- For i ≠ j, the skew matrix of `EightBridge.coupling i j` equals the matrix `skew (1-P)` of the
-neutral pairing after one permutation of the 81 addresses and one sign at each address, applied to
-both rows and columns. -/
 theorem same_pairing {i j : Fin 3} (h : i ≠ j) :
     ∃ (p : Addr ≃ Addr) (s : Addr → ℂ), (∀ u, s u^2 = 1) ∧
       ∀ u v, skewBlock (EightBridge.coupling i j) u v =
@@ -100,7 +92,6 @@ def mixedRate (u : Input) : ℂ := (TwoClocks.K (EightBridge.mixed u.1 u.2) : �
 def inputRate (r : Fin 21 → ℝ) (u : Input) : ℂ :=
   Transfer.generator r (.inl u) (.inl u)
 
-/-- No nonzero constant matrix intertwines these two generators. -/
 theorem fixed_clock (r : Fin 21 → ℝ) (B : Matrix Input Input ℂ)
     (eq : Matrix.diagonal (inputRate r) * B = B * Matrix.diagonal mixedRate) : B = 0 := by
   ext u v

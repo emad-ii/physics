@@ -5,11 +5,6 @@ public import Reflection.Rigidity
 
 @[expose] public section
 
-/-!
-# Removing the integer labels from the theorem
-The only hypothesis on the 81³ coefficients is invariance under the eight simultaneous signed
-reflections. The answer `Cartan` is built from the root cocycle `Physics.Rotation.sign`.
--/
 namespace SignedWords
 open Physics.TwoClocks
 set_option maxHeartbeats 1700000
@@ -108,9 +103,6 @@ theorem indexed_agrees (T : Cochain) (s : ℂ) :
   · intro h x a y b z c
     rw [h x a y b z c,on_words a b c]
 
-/-- T is preserved by the eight signed reflections on the list of 81 weights exactly when it is s
-times `Cartan` there for a unique complex s. No support, alternation, equal response, normalization
-or nonvanishing of T is assumed. -/
 theorem rigidity (T : Cochain) : preserves T ↔ ∃! s : ℂ, agrees T s := by
   rw [actual_turns, unique]
   simp only [indexed_agrees]

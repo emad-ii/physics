@@ -17,13 +17,11 @@ lean_lib Physics where
 @[default_target] lean_lib Reflection where
   globs := #[.submodules `Reflection]
 lean_lib Formulation
+lean_lib Challenge
 lean_lib Bridge where
   globs := #[.submodules `Bridge]
 @[default_target] lean_lib Solution
 
-/-- The sorted list of Mathlib modules that the proof sources import directly, read with Lean's own
-header parser. It fails on a malformed header and on an import that proof sources may not have, such
-as a module of `Lean` or `Lake`. -/
 private def proofImports : IO (Array String) := do
   let mut names : Array String := #[]
   let roots := #["Determination", "Limits", "Derivations", "Solution", "Formulation"]
@@ -44,14 +42,12 @@ private def proofImports : IO (Array String) := do
   if names.isEmpty then throw <| IO.userError "No Mathlib imports"
   return names.qsort (· < ·)
 
-/-- Optional first-run acceleration with the official Mathlib cache. -/
 script cacheDeps do
   let names ← proofImports
   IO.println s!"Preparing {names.size} direct Mathlib imports"
   let child ← IO.Process.spawn {cmd := "lake", args := #["exe", "cache", "get"] ++ names}
   child.wait
 
-/-- Build and replay every proof module. The two consumers are separate from the library. -/
 script verify do
   discard proofImports
   for args in #[

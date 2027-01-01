@@ -5,10 +5,6 @@ public import Derivations.ThermalReturn
 
 @[expose] public section
 
-/-! Recover the entire family from the heat capacity identity for one and two modes,
-normalization, half occupation at infinite temperature and the symmetries of the flow.
-The proof of uniqueness uses the Weyl spectrum and joint measurements on the candidate itself.
-The comparison with KMS and assembly is made afterwards. -/
 namespace Physics.ThermalReconstruction
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -85,7 +81,6 @@ private theorem secondEnergy (μ : ℝ) (h : φ 1 = 1) :
   rw [Fintype.sum_bool]
   cases a : n true <;> cases b : n false <;> simp only [bit,a,b,ite_true,Bool.false_eq_true,ite_false] <;> ring
 
-/-- The heat capacity identity for each unordered pair, indexed by an embedding of Bool. -/
 def PairHeat (F : ℝ → St) : Prop := ∀ e : Bool ↪ Mode, ∀ t : ℝ, 0 < t →
     HasDerivAt (fun s => energy (levels e) (table (F s) e)) (variance (levels e) (table (F t) e) / t^2) t
 
@@ -95,7 +90,6 @@ private def pair {i j : Mode} (n : i ≠ j) : Bool ↪ Mode where
     intro a b
     cases a <;> cases b <;> simp [n,Ne.symm n]
 
-/-- The single-mode values to be deduced. -/
 def OneMode (F : ℝ → St) := ∀ t, 0 < t → F t 1 = 1 ∧
     ∀ i, F t (N i) = (fermi t⁻¹ i : ℂ)
 
@@ -134,10 +128,8 @@ private theorem solve_occupation (a : ℝ) (ha : 0 < a) (p : ℝ → ℝ) (hn : 
   apply (eq_div_iff (by have : 0 < w t := Real.exp_pos _; linarith)).mpr
   linarith
 
-/-- A one-mode measurement. -/
 def singleton (i : Mode) : Unit ↪ Mode := ⟨fun _ => i,fun _ _ _ => Subsingleton.elim ..⟩
 
-/-- Mean occupation of mode i. -/
 def occupationMean (φ : St) (i : Mode) := (φ (N i)).re
 
 private theorem bernoulli (φ : St) (i : Mode) (h : φ 1 = 1) :
@@ -158,16 +150,12 @@ private theorem bernoulli (φ : St) (i : Mode) (h : φ 1 = 1) :
     map_sub,h,Complex.sub_re,Complex.one_re,occupationMean]
   constructor <;> ring
 
-/-- The heat capacity identity for each single mode. -/
 def SingleHeat (F : ℝ → St) : Prop := ∀ i : Mode, ∀ t : ℝ, 0 < t →
   HasDerivAt (fun s => energy (levels (singleton i)) (table (F s) (singleton i)))
     (variance (levels (singleton i)) (table (F t) (singleton i)) / t^2) t
 
-/-- At high temperature each occupation tends to one half. -/
 def Hot (F : ℝ → St) : Prop := ∀ i, Tendsto (fun t => occupationMean (F t) i) atTop (𝓝 (1/2))
 
-/-- The normalized exponential odds have zero derivative. Their hot limit determines
-the Fermi–Dirac occupations, including the temperature scale. -/
 theorem singletonMeans {F : ℝ → St} (u : ∀ s, 0 < s → F s 1 = 1)
     (h : SingleHeat F) (hot : Hot F) : OneMode F := by
   intro t ht
@@ -190,7 +178,6 @@ theorem singletonMeans {F : ℝ → St} (u : ∀ s, 0 < s → F s 1 = 1)
   have k := (Complex.le_def.mp ((F t).map_nonneg (number_proj i).nonneg)).2
   rw [Complex.ofReal_im]; exact k.symm
 
-/-- The tracial hot limit implies the required single-mode limit. -/
 theorem traceHot {F : ℝ → St} {τ : St} (tr : TraceLaw τ)
     (h : ∀ X, Tendsto (fun t => F t X) atTop (𝓝 (τ X))) : Hot F := by
   intro i
@@ -227,8 +214,6 @@ private theorem independent (F : ℝ → St) (u : ∀ t, 0 < t → F t 1 = 1)
   unfold occupationMean at d ⊢
   linear_combination d
 
-/-- A family is indexed by temperature T. Values away from T > 0 are immaterial.
-Symmetry refers to all complex-linear star automorphisms commuting with field evolution. -/
 structure Fluctuations (F : ℝ → St) : Prop where
   normalized : ∀ t, 0 < t → F t 1 = 1
   high : Hot F
@@ -236,8 +221,6 @@ structure Fluctuations (F : ℝ → St) : Prop where
   pair : PairHeat F
   symmetry : ∀ t, 0 < t → FlowSymmetry.Symmetric (F t)
 
-/-- The single-mode heat identity and hot endpoint fix the individual occupations.
-Subtracting the two singleton identities from the pair identity forces zero covariance. -/
 theorem pairReadings {F : ℝ → St} (h : Fluctuations F) (t : ℝ) (ht : 0 < t) :
     FlowSymmetry.PairTable t⁻¹ (F t) := by
   have a := singletonMeans h.normalized h.single h.high t ht
@@ -255,15 +238,11 @@ theorem pairReadings {F : ℝ → St} (h : Fluctuations F) (t : ℝ) (ht : 0 < t
     rw [moment,ones_insert ij,hi,m,ResonantMoments.joint,Finset.prod_insert ij,Finset.prod_singleton]
     simp [occupationMean,a.2,mul_comm]
 
-/-- Equality of any two families on the entire positive temperature axis. No equilibrium
-state is chosen in this proof. -/
 theorem rigidity {F G : ℝ → St} (h : Fluctuations F) (k : Fluctuations G) (t : ℝ)
     (ht : 0 < t) : F t = G t :=
   FlowSymmetry.atMostOne (inv_pos.mpr ht) (h.symmetry t ht) (k.symmetry t ht)
     (pairReadings h t ht) (pairReadings k t ht)
 
-/-- Existence and identification use the thermal state constructed in the core. In the
-reverse direction the heat identities are transported on a neighborhood of each T > 0. -/
 theorem characterization (F : ℝ → St) : Fluctuations F ↔ ∀ t, 0 < t → F t = state t⁻¹ := by
   constructor
   · intro h t ht
@@ -287,15 +266,11 @@ theorem characterization (F : ℝ → St) : Fluctuations F ↔ ∀ t, 0 < t → 
   · rw [p t ht]
     exact canonicalSymmetric (inv_pos.mpr ht)
 
-/-- The family satisfies the analytic KMS condition at each positive temperature exactly
-when the hot limit, symmetries and the two heat identities hold. -/
 theorem kms (F : ℝ → St) : Fluctuations F ↔
     ∀ t : ℝ, 0 < t → KMS fieldEvolution t⁻¹ (F t) := by
   rw [characterization]
   exact forall_congr' fun t => forall_congr' fun ht => (kms_iff (inv_pos.mpr ht) _).symm
 
-/-- Profiles use the inverse temperature. The value assigned off the positive temperature
-axis is immaterial to all the limits and derivatives in the comparison. -/
 def atTemperature (f : Temp → St) (t : ℝ) : St :=
   if h : 0 < t then f ⟨t⁻¹,inv_pos.mpr h⟩ else 0
 
@@ -309,7 +284,6 @@ theorem family_iff (f : Temp → St) :
   · intro h t ht
     rw [atTemperature,dite_eq_left ht,h]
 
-/-- Exactly one family on positive inverse temperatures satisfies these conditions. -/
 theorem uniqueFamily : ∃! f : Temp → St, Fluctuations (atTemperature f) := by
   exact ⟨fun b => state b.val,(family_iff _).mpr (fun _ => rfl),
     fun f h => funext ((family_iff f).mp h)⟩
@@ -318,21 +292,15 @@ open Foundation.Root Single Entailment
 universe u v
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 
-/-- At each positive inverse temperature one may use flow symmetry and the moments through
-order two in place of the analytic equilibrium condition. -/
 theorem run_pairs (y) :
     ThermalReturn.runBy S (fun _ b φ => FlowSymmetry.Symmetric φ ∧ PairTable b φ) y ↔
       Entailment.run S y :=
   ThermalReturn.run_of S (fun _ hb => FlowSymmetry.state_iff hb) y
 
-/-- Retain the table, assembly, evolution and cold limit. Impose the hot limit of single
-occupations, flow symmetry and the heat identities directly on the proposed families. -/
 def byFluctuations (y : (ℝ → Trial) × AllScales) : Prop :=
   ThermalReturn.runBy S (fun _ _ _ => True) y ∧
   ∀ h, Fluctuations (atTemperature (y.2.2 h).family)
 
-/-- The two formulations agree on every assignment. In particular the family in the
-comparison is the proposed one at each scale, with all inverse temperatures tested together. -/
 theorem run_iff (y) : byFluctuations S y ↔ Entailment.run S y := by
   rw [← ThermalReturn.run_of S (P := fun _ b φ => φ = state b)
     (fun _ _ _ => Iff.rfl) y]

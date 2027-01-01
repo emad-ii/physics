@@ -5,11 +5,6 @@ public import Physics.Cascade.Occupation
 
 @[expose] public section
 
-/-!
-# The central correction from the creation and annihilation matrices
-The matrices are `mode` from Physics/Quantum/Occupation.lean. No central action or complement
-equivariance is supplied as an axiom.
--/
 namespace Return.Operators
 open FieldTheory.Vacuum.Finite Matrix
 open Physics.Closure (form)
@@ -52,8 +47,6 @@ theorem live (n : ℕ) : form n ≠ 0 := by
   have a := congrFun (congrFun q i) i
   simp at a
 
-/-- The half-trace shift is the unique scalar correction that makes the
-infinitesimal action preserve the signed complement. -/
 theorem unique_shift (n : ℕ) (A : Algebra n) (c : ℂ) :
     (gamma n A - c • (1 : Mat n))ᵀ * form n + form n * (gamma n A - c • (1 : Mat n)) = 0 ↔
       c = A.trace / 2 := by

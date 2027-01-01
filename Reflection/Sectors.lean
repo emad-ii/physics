@@ -9,8 +9,6 @@ open FieldTheory.Vacuum.Finite Matrix
 noncomputable section
 set_option maxHeartbeats 2000000
 
-/-- A column belongs to the sector if the concrete diagonal number
-operator has eigenvalue k on it. -/
 abbrev Sector (n k : ℕ) := {w : Bits n // gamma n 1 w w = (k:ℂ)}
 abbrev Columns (n k : ℕ) := Matrix (Bits n) (Sector n k) ℂ
 
@@ -56,8 +54,6 @@ theorem actual (n k : ℕ) (hn : 0 < n) (hk : k ≤ n) :
   have a := sector n k hn D Matrix.trace 1 (cols n k 1) tr (action n k) (nonzero n k hk)
   simpa only [equality,reflect,corrected,D,LinearMap.comp_apply,map_sub,map_smul] using a
 
-/-- Equality holds vacuously on an empty occupation sector. The bound on the sector
-index in the preceding theorem ensures that the sector contains a pattern. -/
 theorem vacuous {n k : ℕ} (h : IsEmpty (Sector n k)) : equality n k := by
   intro A
   ext i j

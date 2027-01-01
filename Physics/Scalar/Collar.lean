@@ -18,23 +18,12 @@ public import Physics.Scalar.Spectrum
 @[expose] public section
 
 section
-/-!
-# The scalar collar test
 
-This section defines the multiplier `collarMultiplier P` and bounds it in degree at least two along
-a sequence that tends to infinity and on which `P` is positive. In degree one, positivity on a
-spectrum that contains zero and is unbounded above makes the slope and the shift positive. The round
-spectrum has these properties, and the later sections apply the facts to the indicator of a
-hemisphere of the round sphere.
--/
 
 namespace FieldTheory.Scalar
 
 open Polynomial
 
-/-- If a degree-one `P` is positive on a spectrum that contains zero and is unbounded above, then
-the slope `P.coeff 1` and the shift `P.coeff 0 / P.coeff 1` are positive. The sign of the slope is a
-conclusion. -/
 theorem affine_coefficients_pos (P : Polynomial ℝ) (spectrum : ℕ → ℝ)
     (hzero : spectrum 0 = 0) (hunbounded : ∀ b : ℝ, ∃ n, b < spectrum n)
     (hpos : ∀ n, 0 < P.eval (spectrum n)) (hdegree : P.natDegree = 1) :
@@ -63,7 +52,6 @@ theorem affine_coefficients_pos (P : Polynomial ℝ) (spectrum : ℕ → ℝ)
   refine ⟨ha, div_pos hb ha, fun s => ?_⟩
   rw [hform, mul_add, mul_div_cancel₀ _ ha.ne']
 
-/-- The multiplier left after removing terms local across the reflection. -/
 noncomputable def collarMultiplier (P : Polynomial ℝ) (s : ℝ) : ℝ :=
   if P.natDegree = 0 then 0
   else if P.natDegree = 1 then
@@ -78,9 +66,6 @@ theorem affine_remainder (a μ s : ℝ) (ha : a ≠ 0) (hs : s + μ ≠ 0) :
   ring
 
 open Filter Asymptotics in
-/-- In degree at least two the multiplier `s² / P(s)` is bounded along every real sequence that
-tends to infinity and on which `P` is positive. The bound holds for every index, including the
-finitely many initial terms. -/
 theorem higher_degree_multiplier_bounded (P : Polynomial ℝ) (spectrum : ℕ → ℝ)
     (hlim : Tendsto spectrum atTop atTop)
     (hpos : ∀ n, 0 < P.eval (spectrum n)) (hdegree : 2 ≤ P.natDegree) :
@@ -113,9 +98,6 @@ theorem higher_degree_multiplier_bounded (P : Polynomial ℝ) (spectrum : ℕ �
   · exact (hN n hn).trans (le_max_left _ _)
   · exact (Finset.le_sup' f (Finset.mem_range.mpr (by omega))).trans (le_max_right _ _)
 
-/-- The round spectrum `H² n (n + d)`. For a sphere of dimension `D` the parameter `d` is `D - 1`.
-For `H > 0` the theorem `roundSpectrum_facts` gives the zero mode, the strictly positive values for
-`n ≥ 1` and the divergence. -/
 noncomputable def roundSpectrum (H : ℝ) (d : ℕ) (n : ℕ) : ℝ :=
   H ^ 2 * (n : ℝ) * ((n : ℝ) + d)
 
@@ -146,8 +128,6 @@ end FieldTheory.Scalar
 end
 
 section
-/-! Restriction to a hemisphere, its reflected complement, and the
-constant/odd decomposition on the measured round sphere. -/
 namespace FieldTheory.Scalar.RoundCollar
 
 open MeasureTheory Filter Set MvPolynomial
@@ -357,7 +337,6 @@ private theorem diagonal_apply {ι : Type*} (b : ι → ℝ) (M : ℝ) (hM : 0 �
     (hb : ∀ n, ‖b n‖ ≤ M) (f : ℓ²(ι, ℂ)) (i : ι) :
     diagonal b M hM hb f i = (b i : ℂ)*f i := rfl
 
-/-- Bounded spectral action on the scalar Hilbert space. -/
 def multiplier (b : ℝ → ℝ) (M : ℝ) (hM : 0 ≤ M)
     (hb : ∀ k : Mode d, ‖b (eigenvalue k)‖ ≤ M) : H →L[ℂ] H :=
   let e := (completedBasis d).repr.toContinuousLinearEquiv
@@ -549,8 +528,6 @@ theorem collar_signed_remainder (P : Polynomial ℝ) (hd : 2 ≤ d)
         exact mul_nonneg (h₂ h _ (lt_of_le_of_ne (eigenvalue_nonneg m) (Ne.symm hz))
           (hbge m)).le (sq_nonneg _)
 
-/-- Northern support is an almost-everywhere condition. The
-opposite-support argument therefore applies to L² classes. -/
 def supported (a : Fin d) (f : H) : Prop :=
   ∀ᵐ x ∂ν, mark a x.val ≤ 0 → f x = 0
 
@@ -734,12 +711,6 @@ theorem polynomial_remainder (P : Polynomial ℝ) (hd : 2 ≤ d)
   · refine ⟨0,0,0,fun k => ?_⟩
     simp [collarMultiplier,h0,h1,div_eq_mul_inv]
 
-/-- Let `2 ≤ d`, let `P` be positive on every round eigenvalue, and let `f n` tend to the indicator
-of the hemisphere, with `y n` the round operator applied to `f n` and `z n` that operator applied to
-`y n`, all supported in the hemisphere. The reflected pairing of `y n` with `P⁻¹` applied to `y n`
-converges to a limit that is zero when `P` has degree zero, positive in degree one and negative in
-degree at least two. The part of `t² / P(t)` that is polynomial in `t` contributes nothing between
-opposite supports. -/
 theorem actual_collar_test (P : Polynomial ℝ) (hd : 2 ≤ d)
     (hpos : ∀ n, 0 < P.eval (lambda d n)) (a : Fin d) (f y z : ℕ → H)
     (hy : ∀ n, (f n,y n) ∈ closure coreGraph)
@@ -764,7 +735,6 @@ end FieldTheory.Scalar.RoundCollar
 end
 
 section
-/-! The smooth northern collar and its L² convergence. -/
 namespace FieldTheory.Scalar.RoundCutoff
 
 open Set Filter MeasureTheory

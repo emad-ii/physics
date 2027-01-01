@@ -7,10 +7,6 @@ public import Derivations.SignedMass
 
 @[expose] public section
 
-/-! First-argument moments give coordinates on the space of coefficients hidden from the currents.
-The real Hermitian slice parametrizes precisely the symmetric trace-free forms at the reference
-event. This is a local statement about signed coefficients, without any positivity or field-source
-postulate. -/
 namespace Physics.Stress
 noncomputable section
 open EightCurrent Moments
@@ -110,8 +106,6 @@ def moments (M : Eight) : Form :=
   Fin.cases (Fin.cases (energy M).re p)
     (fun i => Fin.cases (p i) (fun j => (stress M i j).re))
 
-/-- The converse shows that these real tensors retain every Hermitian direction hidden from the
-currents. -/
 theorem real_slice (d : EightCurrent.Facts) (M : Eight) (h : Mᴴ = M) (s : silent M) :
     ∃! T : Form, Reads M T := by
   have real (w : ℂ) (hw : star w = w) : (w.re:ℂ) = w := by
@@ -160,8 +154,6 @@ def magneticForm (B : Fin 3 → ℝ) : Form :=
   Fin.cases (Fin.cases ρ (fun _ => 0))
     (fun i => Fin.cases 0 fun j => (if i = j then ρ else 0) - B i * B j)
 
-/-- A purely magnetic stress is symmetric and trace-free. Its three-by-three matrix `encode` is −1/4
-times the dyad of B and has rank one for nonzero B. -/
 theorem magnetic (B : Fin 3 → ℝ) :
     (∀ i j, magneticForm B i j = magneticForm B j i) ∧
     magneticForm B 1 1 + magneticForm B 2 2 + magneticForm B 3 3 = magneticForm B 0 0 ∧
@@ -197,8 +189,6 @@ open FieldTheory.Cartan FieldTheory.Cartan.Contractions
 open FieldTheory.Cartan.FieldVacuum (Point curvature)
 open TraceResponse (tr lift response Algebraic)
 
-/-- Every symmetric trace-free tensor, and only such a tensor, occurs
-as the first moments of a unique Hermitian current-null coefficient. -/
 theorem characterization (d : EightCurrent.Facts) (T : Form) :
     (∃! M : Eight, Mᴴ = M ∧ Reads M T) ↔ TraceResponse.Stress T := by
   have e : tr T = 0 ↔ T 1 1 + T 2 2 + T 3 3 = T 0 0 := by
@@ -210,11 +200,6 @@ theorem characterization (d : EightCurrent.Facts) (T : Form) :
 open Foundation.Root
 universe u v
 
-/-- At an event p the Hopf field solves the Maxwell and Weyl equations of `SpinProjection.Solution`
-with charge 1 and frequency 1, and its magnetic stress T has energy 1/2. T is the first moments of
-exactly one Hermitian coefficient. At any point of a local solution in the table, adding `lift T` to
-the curvature gives the response T, and an array K gives the same response exactly when K - `lift T`
-has zero Ricci tensor. -/
 theorem fromRun {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (p : FrameBoost.S)
     (t : ℝ) {H : ℝ} {v : Single.Patch} (hv : v ∈ (y.2.1 H).patches)

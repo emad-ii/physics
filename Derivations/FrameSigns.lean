@@ -4,10 +4,6 @@ public import Derivations.ObserverMetric
 
 @[expose] public section
 
-/-! A frame carries a direction of time and a handedness, and its metric carries neither. Reversing
-any axes of a solution leaves the metric unchanged at every event and gives a solution in the table
-at the same scale. The first-order changes of a frame that leave the inverse metric unchanged have
-dimension six. -/
 namespace Physics.FrameSigns
 noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.FieldVacuum
@@ -15,25 +11,20 @@ open FieldTheory.Projections Single ObserverMetric Foundation.Root
 open scoped ContDiff Matrix
 set_option maxHeartbeats 800000
 
-/-- One sign for each axis. -/
 abbrev Signs := Idx → ℤˣ
 variable (s : Signs)
 
-/-- The sign of axis i as a real number. -/
 def val (i : Idx) : ℝ := ((s i : ℤ) : ℝ)
 
 private theorem val_sq (i : Idx) : val s i * val s i = 1 := by
   rcases Int.units_eq_one_or (s i) with h | h <;> simp [val,h]
 
-/-- Multiply each coordinate by the sign of its axis. -/
 def flip : Point ≃L[ℝ] Point :=
   (LinearEquiv.ofInvolutive (LinearMap.pi fun i => val s i • LinearMap.proj i) fun x =>
     funext fun i => by simp [← mul_assoc,val_sq]).toContinuousLinearEquiv
 
-/-- The frame with the chosen axes reversed. -/
 def turned (E : Frame) : Frame := fun p => (flip s).trans (E p)
 
-/-- Reversing any set of axes leaves the metric unchanged at every event. -/
 theorem metric_same (E : Frame) : metric (turned s E) = metric E := by
   funext p x y
   change ∑ i, sign i * (val s i * (E p).symm x i) * (val s i * (E p).symm y i) =
@@ -47,8 +38,6 @@ private theorem axis_eq (E : Frame) (i : Idx) : axis (turned s E) i = val s i �
     rcases eq_or_ne j i with rfl | h <;> simp [*]
   exact funext fun p => (congrArg (E p) e).trans (map_smul (E p) _ _)
 
-/-- A local geometry with the chosen axes of its frame reversed, on the same domain and with the
-metric connection of the new frame. -/
 def move (v : Patch) : Patch := ⟨turned s v.E, levi (turned s v.E), v.U⟩
 
 private theorem bracket_eq (E : Frame) (x : Point) (i j k : Idx) :
@@ -84,9 +73,6 @@ private theorem curvature_eq (E : Frame) (x : Point) (a b i j : Idx) :
       bracket E x i j k * levi E x k b a)) * val_sq s k
 
 universe u v
-/-- Reverse any chosen axes of a solution in the determined table at scale h and take the metric
-connection of the new frame. The result is again in the table at h, with the same domain and the
-same metric at every event, and each axis is multiplied by its sign. -/
 theorem table {L : Type u} {G : Type v} {S : Consequence L G}
     {y : (ℝ → Trial) × AllScales} (r : Entailment.run S y) (h : ℝ) {w : Patch}
     (hw : w ∈ (y.2.1 h).patches) :
@@ -112,8 +98,6 @@ theorem table {L : Type u} {G : Type v} {S : Consequence L G}
     · linear_combination (3 * h^2 * lorentzMetric i i) * val_sq s i
     · simp [lorentzMetric,e]
 
-/-- The first-order change of the inverse metric F η Fᵀ at F = 1 when the frame F changes by X. Here
-η is the diagonal matrix of the signs of the metric. -/
 def variation : Matrix Idx Idx ℝ →ₗ[ℝ] Matrix Idx Idx ℝ where
   toFun X := X * Matrix.diagonal sign + Matrix.diagonal sign * Xᵀ
   map_add' X Y := by rw [Matrix.transpose_add]; noncomm_ring
@@ -135,8 +119,6 @@ private def silent : LinearMap.ker variation ≃ₗ[ℝ] (Fin 6 → ℝ) where
     fin_cases i <;> fin_cases j <;> norm_num [sign] at e ⊢ <;> linarith
   right_inv v := by ext i; fin_cases i <;> rfl
 
-/-- The first-order changes X of a frame, written in its own components, have dimension sixteen. The
-kernel of `variation` has dimension six and its range has dimension ten. -/
 theorem count : Module.finrank ℝ (Matrix Idx Idx ℝ) = 16 ∧
     Module.finrank ℝ (LinearMap.ker variation) = 6 ∧
     Module.finrank ℝ (LinearMap.range variation) = 10 := by

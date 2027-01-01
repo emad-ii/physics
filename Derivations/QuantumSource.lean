@@ -5,10 +5,6 @@ public import Derivations.ThermalProbe
 
 @[expose] public section
 
-/-! Two ways of forming a quadratic magnetic stress from the same CAR
-signal. The thermal state and the two operators are supplied by the law.
-The projected frame and the use of the magnetic triad are hypotheses
-of the comparison. The thermal state is never selected to fit curvature. -/
 
 namespace Physics.QuantumSource
 noncomputable section
@@ -26,8 +22,6 @@ variable {L : Type u} {G : Type v} {S : Consequence L G}
 def evolved (z : AllScales) (h : ℝ) (i j : Mode) (H t : ℝ) : FieldAlgebra :=
   (z.2 h).flow (Settling.angle H t) (signal i j)
 
-/-- The difference is the amplitude lost by inserting the intermediate probe.
-This holds in the full field algebra, prior to applying the thermal state. -/
 theorem orders (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H t : ℝ) :
     let P := probe i j
     let A := evolved y.2 h i j H t
@@ -48,9 +42,6 @@ theorem orders (r : Entailment.run S y) (h : ℝ) (ne : i ≠ j) (H t : ℝ) :
   · rw [mul_sub,mul_one,sub_mul,sub_mul,mul_assoc P A A,aa,pa,
       smul_mul_assoc,smul_mul_assoc,pa,smul_smul,mul_one_sub,sub_smul]
 
-/-- Form the same real linear combination of the two quadratic orders
-at every event, conditioning on the initial probe. The denominator is
-strictly supported by the Gibbs law, by ThermalProbe.nonzero. -/
 def intensity (z : AllScales) (h : ℝ) (b : Temp) (i j : Mode) (H α β t : ℝ) : ℝ :=
   let P := probe i j
   let A := evolved z h i j H t
@@ -83,9 +74,6 @@ theorem variance (r : Entailment.run S y) (h : ℝ) (b : Temp)
   unfold mix q
   ring
 
-/-- The equilibrium expectation of a single fixed observable stays
-constant under its own flow with any time change. The moving conditional
-intensity distinguishes a fixed probe from an evolving signal. -/
 theorem noOneTime (r : Entailment.run S y) (h : ℝ) (b : Temp)
     (d : Adjacent i j) {H : ℝ} (moving : H ≠ 0) (X : FieldAlgebra) (θ : ℝ → ℝ) :
     ¬ ∀ t, intensity y.2 h b i j H 0 1 t =
@@ -107,9 +95,6 @@ theorem noOneTime (r : Entailment.run S y) (h : ℝ) (b : Temp)
   have zero := w.unique (hasDerivAt_const (0:ℝ) ((y.2.2 h).family b X).re)
   simp [n,lo.ne',(sub_pos.mpr hi).ne'] at zero
 
-/-- Each component of the Hopf triad multiplies the same signal.
-The summed magnetic tensor is therefore its quadratic intensity
-times the fixed unit-triad tensor. -/
 def source (z : AllScales) (h : ℝ) (b : Temp) (i j : Mode) (H α β : ℝ)
     (p : Point) (a c : Idx) :=
   intensity z h b i j H α β (p 0) * StaticCylinder.total p a c
@@ -131,8 +116,6 @@ theorem conserved (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i 
     rw [magnetic r h b d,GravityFlow.total]
   rw [eq,ExpandingCylinder.conserved]
 
-/-- A local conservation test. The left side is the energy continuity
-equation divided by the constant triad density 3/2. -/
 theorem continuity (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     (H α β t : ℝ) :
     let q := probability y.2 h i j H t
@@ -149,8 +132,6 @@ theorem continuity (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i
   simp only [mix,q,measured r h d,ExpandingCylinder.h]
   ring
 
-/-- Agreement with the gravitational tensor is a pair of scalar tests
-at any given point. The trace is independent of both weights. -/
 def fits (v : Single.Patch) (Λ : ℝ) (T : Point → Idx → Idx → ℝ) (p : Point) :=
   ∀ a c, Gravity.einsteinTensor v Λ p a c = T p a c
 
@@ -201,8 +182,6 @@ private theorem two {H Λ α β x z : ℝ} (xp : 0 < x) (zp : 0 < z) (ne : x ≠
   rw [e,f]
   constructor <;> constructor <;> ring
 
-/-- Any two measurements with different transition weights suffice.
-This is a classification in the span of the two stated quadratic orders. -/
 theorem twoEvents (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     {H : ℝ} {v : Single.Patch} (lift : Projects (probability y.2 h i j H) v)
     (Λ α β : ℝ) (p s : Point)
@@ -235,7 +214,6 @@ theorem moving (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
   rw [e,f]
   constructor <;> ring
 
-/-- At zero clock the fit fixes a single linear combination of the weights. -/
 theorem stopped (r : Entailment.run S y) (h : ℝ) (b : Temp) (d : Adjacent i j)
     {v : Single.Patch} (lift : Projects (probability y.2 h i j 0) v)
     (Λ α β : ℝ) (p : Point) :

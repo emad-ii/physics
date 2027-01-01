@@ -7,15 +7,7 @@ import all Physics.Cascade.Equations
 
 @[expose] public section
 
-/-!
-In `Meeting.sample` the coefficient, local scale quantifier
-and ordered lifts stay fixed. The correction to the timelike
-Ricci measurement may depend on the observer’s measured energy.
 
-At one event, relative measurements leave an additive
-constant free. On the moving frame, a uniform limit
-at zero energy fixes the correction for all observers.
--/
 open private Physics.brackets_iff Physics.scalar_live from Physics.Cascade.Equations
 
 namespace Physics.StepSix
@@ -35,17 +27,12 @@ section Sample
 open FieldTheory.Scalar.ReflectedLieAction
 attribute [local instance] LieRing.ofAssociativeRing
 
-/-- The operator clauses are unchanged. The timelike reading is x,
-and c is the quantity subtracted from it. The coefficient and plane
-table are those of the law at k. The sample scale l remains local. -/
 def Sample (z : AllScales) (k x c : ℝ) : Prop :=
   ∀ C ∈ (z.1 k).scalars, ∃ l : ℝ, x - c = -3*l^2 ∧
     measuredBracket l C (z.1 k).coefficient ∧
     ∀ a b, ∃ X Y : Alg 5, Meeting.lift C a X ∧ Meeting.lift C b Y ∧
       Single.realizes C ((z.1 k).planes a b) ⁅X,Y⁆
 
-/-- One scalar field correlation in the table fixes the square of the local
-parameter. Conversely, the original comparison supplies every required lift. -/
 theorem sample_iff (r : Entailment.run S y) (k x c : ℝ) :
     Sample y.2 k x c ↔ c = x + 3*k^2 := by
   have law := ((determination.entailment S).complete y |>.mp r).2
@@ -74,10 +61,6 @@ theorem sample_iff (r : Entailment.run S y) (k x c : ℝ) :
 
 end Sample
 
-/-- For any given field block and any proposed subtraction, there is
-an algebraic curvature realizing the corrected rest sample. Even all
-nine relative observer measurements agree at every nonzero rapidity.
-The construction is pointwise. -/
 theorem arbitrary (r : Entailment.run S y) (k c : ℝ) {M : Eight} {T : Tensor}
     (field : Physics.Stress.Reads M T) :
     ∃ R : Curvature, Algebraic R ∧ MatterDuality.recover R = M ∧
@@ -95,9 +78,6 @@ theorem arbitrary (r : Entailment.run S y) (k c : ℝ) {M : Eight} {T : Tensor}
   rw [sample_iff r]
   linarith
 
-/-- With matched relative measurements the energy correction is
-equivalent to the full trace-free sourced equation. Requiring a zero
-response trace would insert precisely the missing scalar condition. -/
 theorem exact_cost (r : Entailment.run S y) (k : ℝ) {M : Eight} {T : Tensor}
     (field : Physics.Stress.Reads M T) {R : Curvature} (alg : Algebraic R)
     (same : MatterDuality.recover R = M) :
@@ -112,16 +92,11 @@ theorem exact_cost (r : Entailment.run S y) (k : ℝ) {M : Eight} {T : Tensor}
     MatterDuality.source d alg field,TraceReading.scalar,en,and_iff_left data]
   constructor <;> intro h <;> linarith
 
-/-- The comparison made on the Ricci tensor. At probability z
-the rest density is D z and the pressure is (b−1) times that density.
-All observers use the same arbitrary function f. -/
 def Reports (z : AllScales) (v : Single.Patch) (q : ℝ → ℝ) (k b : ℝ) (D f : ℝ → ℝ) :=
   ∀ (p : Point) (n : NullData.Space), n ⬝ᵥ n = 1 → ∀ s : ℝ,
     Sample z k (ObserverData.read (curvatureRicci (curvature v.E v.Γ p)) n s)
       (f (D (q (p 0)) * (1 + b * Real.sinh s ^ 2)))
 
-/-- The energy read by a boosted observer of the three fields.
-The components come from GravityFlow.reading and GravityFlow.total. -/
 theorem magnetic (q : ℝ → ℝ) (p : Point) (n : NullData.Space)
     (unit : n ⬝ᵥ n = 1) (s : ℝ) :
     ObserverData.read (GravityFlow.covariant (GravityFlow.stress q p)) n s =
@@ -154,7 +129,6 @@ private theorem range (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   rw [GravityFlow.measured r h d,ExpandingCylinder.u,inv_pow,ExpandingCylinder.radius_sq,
     mul_div_cancel₀ _ n,Real.exp_log good,add_sub_cancel,inv_inv]
 
-/-- The kinematic operator lift fixes the frame without a gravitational equation. -/
 private theorem patch_eq (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v) :
@@ -164,8 +138,6 @@ private theorem patch_eq (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   exact GravityFlow.unique ((GravityFlow.carries_iff pos v).mp carries)
     (GravityFlow.frame r h d H)
 
-/-- Transport to the exact algebraic comparison in both directions.
-Every 0 < z < 1 and every u ≥ 0 is attained. -/
 theorem reports_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v)
@@ -194,9 +166,6 @@ theorem reports_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   obtain ⟨lo,hi,_⟩ := GravityFlow.logistic r h d H (p 0)
   exact (fit _ lo hi _ (sq_nonneg _)).trans (reading p n unit s).symm
 
-/-- Even with an unknown positive rest density, any single rule applied
-to a constant pressure-ratio fluid forces radiation, the calibrated clock
-and the quadratic profile. The overall gain is still free. -/
 theorem unknown_fluid (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v)
@@ -207,7 +176,6 @@ theorem unknown_fluid (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
         ∀ x, 0 < x → f x = a*x + 3*(k^2-H^2) :=
   (reports_iff r h d moving lift k b D f).trans (classify hb pos)
 
-/-- Every observer applies the same function f to the measured energy. -/
 def Observed (z : AllScales) (v : Single.Patch) (q : ℝ → ℝ) (k : ℝ) (f : ℝ → ℝ) :=
   ∀ (p : Point) (n : NullData.Space), n ⬝ᵥ n = 1 → ∀ s : ℝ,
     Sample z k (ObserverData.read (curvatureRicci (curvature v.E v.Γ p)) n s)
@@ -226,7 +194,6 @@ theorem observed_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   rw [magnetic _ p n unit s]
   exact a p n unit s
 
-/-- For an energy-only rule the full ambiguity is an additive constant. -/
 theorem affine (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v) (k : ℝ) (f : ℝ → ℝ) :
@@ -234,8 +201,6 @@ theorem affine (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
       H^2 = 1/2 ∧ ∀ x, 0 < x → f x = x + 3*(k^2-H^2) :=
   (observed_iff r h d moving lift k f).trans (measured H k f)
 
-/-- A common correction continuous at zero and vanishing there must equal
-the measured energy on the entire nonnegative axis. -/
 theorem unique (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v)
@@ -244,8 +209,6 @@ theorem unique (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
       H^2 = 1/2 ∧ k^2 = H^2 ∧ ∀ x, 0 ≤ x → f x = x :=
   (observed_iff r h d moving lift k f).trans (vacuum cont silent)
 
-/-- The required subtraction tends to zero with the measured energy,
-uniformly over events and observers. This compares values directly. -/
 def Stable (z : AllScales) (v : Single.Patch) (q : ℝ → ℝ) (k : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
     ∀ (p : Point) (n : NullData.Space), n ⬝ᵥ n = 1 → ∀ s c : ℝ,
@@ -253,8 +216,6 @@ def Stable (z : AllScales) (v : Single.Patch) (q : ℝ → ℝ) (k : ℝ) : Prop
       ObserverData.read (GravityFlow.covariant (GravityFlow.stress q p)) n s < δ →
       |c| < ε
 
-/-- Only a uniform limit is postulated. The converse uses equality of
-the subtraction and the field energy, which is then valid at all energies. -/
 theorem stable_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v) (k : ℝ) :
@@ -293,8 +254,6 @@ theorem stable_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   rw [abs_of_nonneg (by unfold density; positivity)]
   exact low
 
-/-- The limit selects the exact correction at every event and rapidity.
-The conclusion is the all-observer comparison using the identity map. -/
 theorem stability_forces_energy (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v) (k : ℝ) :
@@ -303,8 +262,6 @@ theorem stability_forces_energy (r : Entailment.run S y) (h : ℝ) (d : Adjacent
   rw [stable_iff r h d moving lift,unique r h d moving lift k id continuousAt_id rfl]
   exact ⟨fun x => ⟨x.1,x.2,fun _ _ => rfl⟩,fun x => ⟨x.1,x.2.1⟩⟩
 
-/-- In this moving family, uniform stability of the corrected samples is equivalent
-to the sourced equation with unit coupling. Both characterize the same two scales. -/
 theorem sourced_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v) (k : ℝ) :
@@ -318,7 +275,6 @@ theorem sourced_iff (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   rw [stable_iff r h d moving lift,eq]
   exact ⟨fun x => ⟨x.1,x.2.trans x.1⟩,fun x => ⟨x.1,x.2.trans x.1.symm⟩⟩
 
-/-- The forward implication for every component of the sourced equation. -/
 theorem consequence (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) {v : Single.Patch}
     (lift : GravityFlow.Lift y.2 h i j (Settling.angle H) v)
@@ -327,8 +283,6 @@ theorem consequence (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
       GravityFlow.stress (probability y.2 h i j H) p a b :=
   (sourced_iff r h d moving lift k).mp ok
 
-/-- The law also supplies lifts failing the uniform boundary condition,
-even when every fixed boost passes its own small-signal limit. -/
 theorem unstable (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     {H : ℝ} (moving : H ≠ 0) (wrong : H^2 ≠ 1/2) :
     ∃ v : Single.Patch, Single.regular v ∧
@@ -342,8 +296,6 @@ theorem unstable (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
   exact ⟨v,ExpandingCylinder.regular _,lift,
     fun stable => wrong ((stable_iff r h d moving lift H).mp stable).1⟩
 
-/-- A calibrated lift and the identity rule exist in every run.
-The spectral condition is obtained from the same transition. -/
 theorem fromRun (r : Entailment.run S y) (h : ℝ) :
     ∃ (C : Single.Cov) (i j : Mode) (v : Single.Patch),
       C ∈ (y.2.1 h).scalars ∧ BeatMass.Records y.2 h C ∧ Adjacent i j ∧
@@ -368,8 +320,6 @@ theorem fromRun (r : Entailment.run S y) (h : ℝ) :
   exact (unique r h d n lift H id continuousAt_id rfl).mpr
     ⟨GravityFlow.calibrated,rfl,fun _ _ => rfl⟩
 
-/-- Rest observations alone have a larger ambiguity. Synchronize k to
-the clock H, but put no restriction on its magnitude. -/
 theorem rest (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H : ℝ)
     (p : Point) (c : ℝ) :
     Sample y.2 H (ObserverResponse.raw (rate i j H) p 0 0) c ↔
@@ -382,9 +332,6 @@ theorem rest (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H : ℝ)
       3*H^2*probability y.2 h i j H (p 0)^2 := by ring
   rw [eq]
 
-/-- A separate calibration by the scalar spectrum. At a synchronized
-comparison scale k = H, even one corrected rest sample is equivalent
-to matching the transition rate to the distinguished scalar spectrum. -/
 theorem spectrum (r : Entailment.run S y) (h : ℝ) :
     ∃ C : Single.Cov, C ∈ (y.2.1 h).scalars ∧ BeatMass.Records y.2 h C ∧
       ∀ i j : Mode, Adjacent i j → ∀ (H : ℝ) (p : Point) (l : Mode),
@@ -403,8 +350,6 @@ theorem spectrum (r : Entailment.run S y) (h : ℝ) :
   rw [e]
   ring
 
-/-- At t=0 the probability is 1/2 for all clocks. Two nonzero clocks
-therefore rule out a single rest correction depending only on q. -/
 theorem no_rest_rule (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) :
     ¬ ∃ F : ℝ → ℝ, ∀ H : ℝ, H ≠ 0 → ∀ p : Point,
       Sample y.2 H (ObserverResponse.raw (rate i j H) p 0 0)
@@ -421,8 +366,6 @@ theorem no_rest_rule (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) :
   have b := all 2 (by norm_num)
   linarith
 
-/-- Admitting the first time derivative resolves this ambiguity on all
-realized observations, including stopped clocks. -/
 theorem rest_rate (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j)
     (H : ℝ) (p : Point) (c : ℝ) :
     let q := probability y.2 h i j H

@@ -6,8 +6,6 @@ import all Derivations.PatchConnection
 
 @[expose] public section
 
-/-! Read the uncontracted tidal tensor in the original axes. The observer
-changes at a fixed event. Only spatial probes are needed in the inverse. -/
 open private Physics.PatchConnection.ofPatch from Derivations.PatchConnection
 
 namespace Physics.TidalScan
@@ -71,8 +69,6 @@ theorem polarized (R : Curvature) (n : Space) (s : ℝ) (i j : Idx) :
   rw [z]
   ring
 
-/-- Polarization sees precisely this cyclic correction before the algebraic
-Bianchi identity is used. -/
 theorem correction {R : Curvature} (h : SkewRight R) (i a j b : Idx) :
     2*(symSlot R i j a b - symSlot R i b a j) =
       3*R i a j b - bianchiRow R i a j b := by
@@ -92,7 +88,6 @@ private theorem pack (R : Curvature) (s : ℝ) (i j : Idx) :
   change _ - R i 0 j 0 = ObserverData.read (symSlot R i j) (direction k) s - _
   rw [polarized,e]
 
-/-- Ten timelike observers and the spatial block of each tidal form suffice. -/
 theorem inverse {R S : Curvature} (r : Algebraic R) (q : Algebraic S)
     {s : ℝ} (hs : s ≠ 0) :
     (∀ i j, i ≠ 0 → j ≠ 0 → record R s i j = record S s i j) ↔ R = S := by

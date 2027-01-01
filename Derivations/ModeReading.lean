@@ -9,8 +9,6 @@ import all Derivations.Polarization
 
 @[expose] public section
 
-/-! The Ricci contraction of a vacuum mode vanishes. At fixed nonzero null direction the field
-algebra encodes the transverse electric amplitude injectively. -/
 open private Physics.Stress.hermitian from Derivations.Stress
 open private Physics.Polarization.data from Derivations.Polarization
 namespace Physics.ModeReading
@@ -20,8 +18,6 @@ open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.Field
 open scoped Matrix
 set_option maxHeartbeats 1200000
 
-/-- The event determinant already present on the field side detects
-exactly the vacuum curvature characteristics. -/
 theorem event {w : Point} (nz : w ≠ 0) :
     (∃ K, Mode w K ∧ K ≠ 0) ↔ (EightEvent.tangent (w 0) (w 1) (w 2) (w 3)).det = 0 := by
   rw [Polarization.characteristic nz,determination.{0,0}.events.signature,Complex.ofReal_eq_zero]
@@ -50,7 +46,6 @@ theorem shear (h : Mode w R) (i j : Fin 3) :
   rw [t,Complex.ofReal_zero,mul_zero,add_zero]
   simp [Stress.spatial,electric]
 
-/-- The upper phase gives the entire gain for separated field times, for every pulse profile. -/
 theorem gain (h : Mode w R) (u : ℝ) :
     RelativeFlow.signal (code R) u = RelativeFlow.upper u • code R := by
   have s : (code R)ᵀ = code R := by
@@ -67,7 +62,6 @@ theorem gain (h : Mode w R) (u : ℝ) :
     linear_combination z/4
   simp [RelativeFlow.formula,RelativeFlow.pairPart,t,s]
 
-/-- For a fixed nonzero null direction the electric amplitude determines the polarization. -/
 theorem faithful (nz : w ≠ 0) (h : Mode w R) (k : Mode w S) :
     code R = code S ↔ R = S := by
   constructor
@@ -92,8 +86,6 @@ theorem faithful (nz : w ≠ 0) (h : Mode w R) (k : Mode w S) :
   rintro rfl
   rfl
 
-/-- A passive rotation of the transverse axes. The complex amplitude
-p + i q acquires the square of the phase of the rotated basis. -/
 def turn (c s : ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
   !![c,-s,0;s,c,0;0,0,1]
 

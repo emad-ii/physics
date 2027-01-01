@@ -6,8 +6,6 @@ import all Derivations.TraceResponse
 
 @[expose] public section
 
-/-! The nine scalar measurements determine the full trace-free source. On a curvature array the
-lightlike tests miss precisely the metric multiple. The scalar trace fixes that last number. -/
 open private Physics.TraceResponse.sym Physics.TraceResponse.shift from Derivations.TraceResponse
 namespace Physics.NullData
 noncomputable section
@@ -73,9 +71,6 @@ theorem residual (d : EightCurrent.Facts) {T U : Tensor}
     unfold remove
     linear_combination x i j
 
-/-- A test for the full sourced equation on any array with symmetric
-Ricci contraction. The right side consists of one scalar and nine
-two-event samples. No field equation is a premise. -/
 theorem einstein (d : EightCurrent.Facts) (H : ℝ) (R : Curvature)
     (s : ∀ i j, curvatureRicci R i j = curvatureRicci R j i)
     {M : Eight} {T : Tensor} (t : Physics.Stress.Reads M T) :

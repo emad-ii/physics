@@ -7,8 +7,6 @@ import all Physics.Cascade.Affine
 
 @[expose] public section
 
-/-! Measure the signed energy of the block hidden from the currents using the thermal family.
-Compare with the displacement measurement after the CAR and KMS calculation. -/
 open private Physics.Affine.exchange8 from Physics.Cascade.Affine
 
 namespace Physics.ThermalTrace
@@ -78,8 +76,6 @@ theorem read (r : Entailment.run S y) (h t : ℝ) (b : Temp) (D : Three) :
   rw [reading,expectation r,Complex.re_ofReal_mul]
   exact mul_div_cancel_left₀ _ (positive b).ne'
 
-/-- Every input curvature, even before algebraic symmetries or field equations.
-The time-time contraction is the one remaining coordinate. -/
 theorem reconstruction (r : Entailment.run S y) (h t H : ℝ) (b : Temp) (R : Curvature) :
     let e := reading y.2 h t b (recover R)
     tr (curvatureRicci R) = 4*(e - curvatureRicci R 0 0) ∧
@@ -109,8 +105,6 @@ private theorem fermiSlope (g : ℝ) : HasDerivAt (occupation g) (-g/4) 0 := by
   · rfl
   norm_num
 
-/-- A limit of the given positive-temperature states. The scale label
-and the flow time may both vary along the sequence. -/
 theorem hot (r : Entailment.run S y) (h t : ℕ → ℝ) (b : ℕ → Temp)
     (lim : Tendsto (fun n => (b n).val) atTop (𝓝 0)) (D : Three) :
     Tendsto (fun n => ((y.2.2 (h n)).family (b n)

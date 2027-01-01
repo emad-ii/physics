@@ -6,9 +6,6 @@ import all Derivations.ExpandingCylinder
 
 @[expose] public section
 
-/-! The transition weight evolves with the clock and determines
-the moving frame used in the curvature calculation. The flow
-label h, clock H and cosmological scale Λ vary independently. -/
 open private Physics.ExpandingCylinder.axis_eq Physics.ExpandingCylinder.connection
   from Derivations.ExpandingCylinder
 
@@ -29,9 +26,6 @@ def W (H Λ z : ℝ) := z^2 - (τ H Λ z - 12*(Λ^2-H^2))*(1-z)/6
 def tensor (H Λ z : ℝ) (a b : Idx) :=
   (if a = b then τ H Λ z / 4 else 0) + W H Λ z * ExpandingCylinder.weight a b
 
-/-- The variable part of the trace redshifts with exponent two.
-The temporal component gives the energy continuity equation since
-ρ = -T⁰₀ and ρ + P = 2W. -/
 theorem evolution (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ t : ℝ) :
     let q := probability y.2 h i j H
     let b := ExpandingCylinder.h (rate i j H) t
@@ -57,8 +51,6 @@ theorem evolution (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ t 
   unfold W τ
   ring
 
-/-- The unique projected frame has this mixed tensor at every clock
-rate, including zero, for any choice of the cosmological scale. -/
 theorem projected (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : ℝ) :
     let q := probability y.2 h i j H
     let v := ExpandingCylinder.patch (rate i j H)
@@ -95,7 +87,6 @@ private theorem along_time (m : ℝ) (p : Point) (a : Idx)
   rw [d.fderiv,Physics.ExpandingCylinder.axis_eq]
   fin_cases a <;> norm_num [c,Pi.single_apply,ExpandingCylinder.scale]
 
-/-- All four mixed divergence components in the moving frame. -/
 theorem conserved (r : Entailment.run S y) (h : ℝ) (d : Adjacent i j) (H Λ : ℝ)
     (p : Point) (k : Idx) :
     let v := ExpandingCylinder.patch (rate i j H)

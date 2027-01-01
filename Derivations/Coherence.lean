@@ -4,9 +4,6 @@ public import Derivations.CrossChecks
 
 @[expose] public section
 
-/-! Read the complex coefficient only after the two-mode operator evolves.
-The sign of the quadrature is retained. The rotating doublet and its
-signed map use the same time as the field automorphism. -/
 namespace Physics.Coherence
 noncomputable section
 open Foundation.Root FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis
@@ -67,8 +64,6 @@ theorem size (d t : ℝ) (w : Pair) :
     Higgs.size (rotate (Evolution.phase d) w t) = Higgs.size w := by
   simp [rotate,Higgs.size,Complex.normSq_eq_norm_sq,norm_phase]
 
-/-- The spin Laplacian and the measured beat determine precisely which
-orbits satisfy the cubic equation. Neither the radius nor the gap is supplied. -/
 theorem balance (r : Entailment.run S y) {h : ℝ} (ne : i ≠ j)
     {p : ℝ → ℂ} (read : Reads y.2 h i j p) (w : Pair) (t : ℝ) :
     let d := delta i j
@@ -88,8 +83,6 @@ theorem balance (r : Entailment.run S y) {h : ℝ} (ne : i ≠ j)
     constructor <;> intro h <;> linarith
   rw [e,or_comm,show f t = 0 ↔ w = 0 by exact smul_eq_zero.trans (or_iff_right nz)]
 
-/-- The two columns continue to rotate in opposite senses while every
-equal-time Gram entry remains fixed. -/
 theorem columns (r : Entailment.run S y) {h : ℝ} (ne : i ≠ j)
     {p : ℝ → ℂ} (read : Reads y.2 h i j p) {l k : Fin 3} (lk : l ≠ k) (w : Pair) (t : ℝ) :
     let A := paired l k 2

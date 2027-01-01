@@ -4,11 +4,6 @@ public import Physics.Cascade.Maxwell
 
 @[expose] public section
 
-/-! A closed Maxwell–Weyl sector. On the unit round cylinder, take two
-spatially constant columns with opposite charges and common frequency.
-In temporal gauge the additional minimal coupling replaces ∂₀ along the
-first spatial frame vector by ∂₀ − i q a. Both the frequency and the
-potential are outputs once the charge and the column norms are fixed. -/
 namespace Physics.Feedback
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.Geometry ConcreteWeyl Evolution
@@ -65,7 +60,6 @@ theorem maxwell_iff (law : Maxwell.Facts) (g a ω t : ℝ) (x : Maxwell.Point) :
     fin_cases i <;> simp [field,Maxwell.curl,potential]
     ring
 
-/-- Homogeneous reduction of i∂ₜψ = (γⁱ(∂ᵢ − i q Aᵢ) − 3/2)ψ. -/
 def weyl (q a : ℝ) (ψ : ℝ → Gauge.Pair) (t : ℝ) : Prop :=
   ∀ i, I * _root_.deriv (fun s => ψ s i) t =
     -(3/2 : ℂ)*ψ t i - I*q*a*((clifford 0).mulVec (ψ t)) i

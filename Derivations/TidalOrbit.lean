@@ -5,8 +5,6 @@ public import Derivations.SpinOrbit
 
 @[expose] public section
 
-/-! No preferred radial direction is passed to the inverse. Only the
-electric curvature block in the observer's spatial frame is used. -/
 
 namespace Physics.TidalOrbit
 noncomputable section
@@ -75,8 +73,6 @@ theorem moments {U : Spatial} (u : U * Uᵀ = 1) (H r M : ℝ) :
   refine ⟨m,?_,?_⟩ <;>
     norm_num [pow_succ,Matrix.diagonal_mul_diagonal,Matrix.trace,Fin.sum_univ_three] <;> ring
 
-/-- The cubic trace retains the sign. At zero mass both traces vanish
-and the totalized quotient gives zero. -/
 theorem recover {U : Spatial} (u : U * Uᵀ = 1) {r : ℝ} (hr : 0 < r) (H M : ℝ) :
     let A := rotate U (electric (tidal H r M))
     density A = M/r^3 ∧ density A * r^3 = M ∧ angular A = H^2 + 2*M/r^3 := by
@@ -101,9 +97,6 @@ theorem horizon {U : Spatial} (u : U * Uᵀ = 1) {r : ℝ} (hr : 0 < r) (H : ℝ
   rw [d,f]
   exact ⟨rfl,b,by rw [area,div_inv_eq_mul]; ring⟩
 
-/-- The spatial matrix whose rows are the three vectors of the spin triad at z. At a unit spinor it
-is orthogonal, and by `spin` the rank-one term of the rotated tidal block is then 3M/r³ times the
-dyad of the first row. -/
 def frame (z : Gauge.Pair) : Spatial := SpinOrbit.B z
 
 theorem orthogonal {z : Gauge.Pair} (hz : Gauge.unitPoint z) :
