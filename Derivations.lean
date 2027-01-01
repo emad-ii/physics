@@ -45,6 +45,14 @@ public import Derivations.MassCosmos
 public import Derivations.CommonCoupling
 public import Derivations.MassScale
 public import Derivations.VacuumBell
+public import Derivations.FreeFallTest
+public import Derivations.ActiveMass
+public import Derivations.StaticDust
+public import Derivations.PersistentMass
+public import Derivations.FamilyMass
+public import Derivations.FamilyTrace
+public import Derivations.StablePotential
+public import Derivations.KineticNormalization
 @[expose] public section
 
 /-! Results proved from the solution of the six steps. Each clause of `Derived` states its

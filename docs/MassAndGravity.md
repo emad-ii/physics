@@ -107,6 +107,10 @@ The [symbolic search](../exploration/mass_cosmos.py) fits coefficients in a spec
 - [MassScale](../Derivations/MassScale.lean) compares static equilibria assuming the spin Laplacian scales as $R^{-2}$. Keeping the original potential gives $v^2=\max(1-3/(4R^2),0)$. Scaling its quadratic coefficient as $R^{-2}$ gives $v=1/(2R)$. Both agree at $R=1$. Only the first keeps a positive limiting gauge mass. Dynamical tracking of the equilibria is a separate question.
 - [VacuumBell](../Derivations/VacuumBell.lean) constructs four binary observables from four modes with a particle–hole choice. The two wings commute. Outcomes outside each one-excitation sector receive $+1$ and remain in the average. The CHSH score is $1+\sqrt2>2$. No common probability space with bounded, factorized local responses reproduces those four correlations. The mode split supplies no spacelike localization theorem for detectors.
 
+## Further tests
+
+[Which mass results are necessary?](Necessity.md) gives the dust and particle free-fall proofs, the exterior mass comparison and the moving-field tests. It also constructs bounded-below potentials preserving both coupled solutions, and checks what the family spectrum and weak mixing angle require.
+
 ## Reproduce the checks
 
 Use Python with SymPy 1.14 for the exact algebra checks in [exploration](../exploration). Lean runs independently of Python.
@@ -120,4 +124,4 @@ done
 lake run verify
 ```
 
-The verifier includes [all 111 public theorems in these modules](../Replay.lean#L158-L215) in the dependency audit and kernel controls. The seven challenge statements are unchanged.
+The verifier includes [the original 111 public theorems](../Replay.lean#L158-L215) in the dependency audit and kernel controls. The seven challenge statements are unchanged.

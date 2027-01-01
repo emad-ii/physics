@@ -55,6 +55,9 @@
 | Matter stress and gravity | [MassTrace](MassTrace.lean) · [CommonCoupling](CommonCoupling.lean) · [MassExchange](MassExchange.lean) |
 | A coupled solution on the round chart | [MassGeometry](MassGeometry.lean) · [MassCosmos](MassCosmos.lean) |
 | Gauge mass and scalar equilibria | [ElectroweakMass](ElectroweakMass.lean) · [MassScale](MassScale.lean) |
+| Equivalence and active mass | [DustMotion](DustMotion.lean) · [StaticDust](StaticDust.lean) · [FreeFallTest](FreeFallTest.lean) · [ActiveMass](ActiveMass.lean) |
+| Persistent mass and potential bounds | [PersistentMass](PersistentMass.lean) · [BeatCalibration](BeatCalibration.lean) · [StablePotential](StablePotential.lean) |
+| Family spectra and the weak angle | [FamilyMass](FamilyMass.lean) · [FamilyTrace](FamilyTrace.lean) · [KineticNormalization](KineticNormalization.lean) |
 | Four-mode Bell correlations | [VacuumBell](VacuumBell.lean) |
 | Transport equations and limits | [Transport](Transport.lean) · [ResolvedTransport](ResolvedTransport.lean) · [AdvectedFlow](AdvectedFlow.lean) · [CollisionOrbit](CollisionOrbit.lean) · [KineticFlow](KineticFlow.lean) · [SignedLimit](SignedLimit.lean) |
 

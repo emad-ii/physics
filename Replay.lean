@@ -214,6 +214,91 @@ def matterRoots : Array Name := #[
     `Physics.VacuumBell.mixture, `Physics.VacuumBell.Test.noReproduction,
     `Physics.VacuumBell.noReproductionFromRun]
 
+/-- Equivalence, persistence, family spectra, scalar potentials and normalization. -/
+def necessityRoots : Array Name := #[
+    `Physics.FreeFallTest.profile_scale, `Physics.FreeFallTest.transport,
+    `Physics.FreeFallTest.histories, `Physics.FreeFallTest.profile_release,
+    `Physics.FreeFallTest.universal_iff, `Physics.FreeFallTest.same_fall,
+    `Physics.BeatCalibration.r2, `Physics.BeatCalibration.rp,
+    `Physics.BeatCalibration.mp, `Physics.BeatCalibration.m2,
+    `Physics.BeatCalibration.up, `Physics.BeatCalibration.u2,
+    `Physics.BeatCalibration.gp, `Physics.BeatCalibration.g2,
+    `Physics.BeatCalibration.qp, `Physics.BeatCalibration.q2,
+    `Physics.BeatCalibration.gap, `Physics.BeatCalibration.bp,
+    `Physics.BeatCalibration.kp, `Physics.BeatCalibration.bounds,
+    `Physics.BeatCalibration.coefficients, `Physics.BeatCalibration.balance,
+    `Physics.BeatCalibration.fromRun, `Physics.BeatCalibration.polarization,
+    `Physics.BeatCalibration.ap, `Physics.BeatCalibration.da,
+    `Physics.BeatCalibration.dv, `Physics.BeatCalibration.first,
+    `Physics.BeatCalibration.dφ, `Physics.BeatCalibration.scalarMotion,
+    `Physics.BeatCalibration.totals, `Physics.BeatCalibration.einstein,
+    `Physics.BeatCalibration.Bp, `Physics.BeatCalibration.amplitudes,
+    `Physics.BeatCalibration.eigen, `Physics.BeatCalibration.clock_rate,
+    `Physics.BeatCalibration.spin_solves, `Physics.BeatCalibration.moments,
+    `Physics.BeatCalibration.evolves, `Physics.BeatCalibration.source,
+    `Physics.BeatCalibration.joint, `Physics.DustMotion.split,
+    `Physics.DustMotion.perpendicular, `Physics.DustMotion.conserved_iff,
+    `Physics.DustMotion.geodesic, `Physics.DustMotion.euler,
+    `Physics.FreeFallTest.momentum, `Physics.FreeFallTest.passive,
+    `Physics.FreeFallTest.inertia, `Physics.FreeFallTest.release,
+    `Physics.FreeFallTest.falls, `Physics.FreeFallTest.calibrated_iff,
+    `Physics.FreeFallTest.arbitrary, `Physics.ActiveMass.time,
+    `Physics.ActiveMass.rate, `Physics.ActiveMass.boundary,
+    `Physics.ActiveMass.exterior, `Physics.ActiveMass.binding,
+    `Physics.ActiveMass.round, `Physics.ActiveMass.surface,
+    `Physics.StaticDust.unit, `Physics.StaticDust.smooth,
+    `Physics.StaticDust.components, `Physics.StaticDust.fluid_iff,
+    `Physics.StaticDust.sourced, `Physics.StaticDust.no_vacuum,
+    `Physics.StaticDust.geodesic, `Physics.StaticDust.rigidity,
+    `Physics.StaticDust.future_iff, `Physics.StaticDust.worldline,
+    `Physics.StaticDust.unique_worldline, `Physics.StaticDust.joint,
+    `Physics.PersistentMass.radial_energy, `Physics.PersistentMass.dissipation,
+    `Physics.PersistentMass.energy_down, `Physics.PersistentMass.trapped,
+    `Physics.PersistentMass.pos, `Physics.PersistentMass.square,
+    `Physics.PersistentMass.rate, `Physics.PersistentMass.persistent,
+    `Physics.PersistentMass.diluting, `Physics.PersistentMass.large,
+    `Physics.PersistentMass.rise_limit, `Physics.PersistentMass.fall_limit,
+    `Physics.PersistentMass.comparison, `Physics.PersistentMass.symmetric,
+    `Physics.PersistentMass.gauge_limits, `Physics.PersistentMass.margin_rate,
+    `Physics.PersistentMass.cold, `Physics.PersistentMass.rising_cold,
+    `Physics.PersistentMass.radiation, `Physics.PersistentMass.phase_rate,
+    `Physics.PersistentMass.moments, `Physics.PersistentMass.evolves,
+    `Physics.PersistentMass.counterexample, `Physics.PersistentMass.selection,
+    `Physics.PersistentMass.no_constant, `Physics.PersistentMass.selected_masses,
+    `Physics.FamilyMass.gauge, `Physics.FamilyMass.sameGram,
+    `Physics.FamilyMass.channel, `Physics.FamilyMass.fixedPole,
+    `Physics.FamilyMass.staticGram, `Physics.FamilyMass.realize,
+    `Physics.FamilyMass.spectrum, `Physics.FamilyMass.original,
+    `Physics.FamilyMass.freedom, `Physics.FamilyMass.relative,
+    `Physics.FamilyMass.unitaryTurn, `Physics.FamilyMass.phase,
+    `Physics.FamilyMass.invariant_basis, `Physics.FamilyMass.sameSpectra,
+    `Physics.FamilyMass.fullSpectrum, `Physics.FamilyMass.orderShape,
+    `Physics.FamilyMass.orderDegeneracy, `Physics.FamilyMass.symmetry,
+    `Physics.FamilyMass.noRealBasis, `Physics.FamilyMass.equal_iff,
+    `Physics.FamilyMass.underMU, `Physics.FamilyTrace.trace,
+    `Physics.FamilyTrace.kernel, `Physics.FamilyTrace.coefficients,
+    `Physics.FamilyTrace.fraction_iff, `Physics.FamilyTrace.completeForm,
+    `Physics.FamilyTrace.complete_iff, `Physics.FamilyTrace.unweighted,
+    `Physics.FamilyTrace.calibrated, `Physics.FamilyTrace.attainable,
+    `Physics.FamilyTrace.range_iff, `Physics.FamilyTrace.counterexample,
+    `Physics.FamilyTrace.familyFormula, `Physics.FamilyTrace.family_iff,
+    `Physics.StablePotential.smooth, `Physics.StablePotential.lower,
+    `Physics.StablePotential.minimum, `Physics.StablePotential.coercive,
+    `Physics.StablePotential.injective, `Physics.StablePotential.field_bound,
+    `Physics.StablePotential.beat_bound, `Physics.StablePotential.inside,
+    `Physics.StablePotential.agrees, `Physics.StablePotential.stationary_iff,
+    `Physics.StablePotential.bounce_curvatures, `Physics.StablePotential.original_stress,
+    `Physics.StablePotential.einstein_iff, `Physics.StablePotential.original_joint,
+    `Physics.StablePotential.beat_stress, `Physics.StablePotential.beat_joint,
+    `Physics.StablePotential.infinitely_many, `Physics.StablePotential.analytic_rigidity,
+    `Physics.StablePotential.analytic_unbounded, `Physics.StablePotential.polynomial_unbounded,
+    `Physics.KineticNormalization.scaled, `Physics.KineticNormalization.positive,
+    `Physics.KineticNormalization.central, `Physics.KineticNormalization.invariant,
+    `Physics.KineticNormalization.axes, `Physics.KineticNormalization.neutral,
+    `Physics.KineticNormalization.exchange, `Physics.KineticNormalization.normalize,
+    `Physics.KineticNormalization.ratio, `Physics.KineticNormalization.all_pairs,
+    `Physics.KineticNormalization.freedom]
+
 def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
     `Physics.ObserverMetric.preserves, `Physics.ObserverMetric.undo,
@@ -430,7 +515,7 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.Settling.settles, `Physics.Settling.scale, `Physics.Settling.proper,
     `Physics.Settling.interval,
     `Physics.Higgs.doublet, `Physics.Feedback.coupled, `Physics.Transport.viscosity_range,
-    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ matterRoots
+    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ matterRoots ++ necessityRoots
 
 def challengeStages : Array Name := #[
     `Physics.patternsComplete, `Physics.scorePair, `Physics.vacuumDimension,
@@ -647,8 +732,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 247 do
-    throw <| IO.userError s!"expected 247 proof modules, found {modules.size}"
+  unless modules.size == 257 do
+    throw <| IO.userError s!"expected 257 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -1035,7 +1120,7 @@ def verify (inventory : Bool) : IO Unit := do
     quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
     #[`Physics.physical] ++ roots ++
     challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
-    equations ++ cascadeDerivedRoots ++ results.flatten ++ alternatives ++ matterRoots
+    equations ++ cascadeDerivedRoots ++ results.flatten ++ alternatives ++ matterRoots ++ necessityRoots
   replayChecked selected tests.toList.eraseDups.toArray
 
 end Verification
