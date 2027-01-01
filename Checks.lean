@@ -1,10 +1,12 @@
 module
 
-public import Limits
-public import Derivations
 import Lean
 public import Solution
+public import Cascade
+public import Derivations
 public import Reflection.Consolidation
+public import Limits
+public import Scope
 
 @[expose] public section
 
@@ -44,30 +46,6 @@ end
 example {L : Type u} {G : Type v} (S : Consequence L G) :
     S.MU ↔ ∃! y, Entailment.run S y ∧ Derived y.2 :=
   Physics.equationsFromInference S
-
-example {L : Type u} {G : Type v} (S : Consequence L G) (J : Set Physics.Node) :
-    (∃! y, Entries.Holds S J y) ↔ S.MU ∧ J = Set.univ :=
-  Entries.whole S J
-
-example {L : Type u} {G : Type v} (S : Consequence L G) (J : Set Physics.Node) :
-    (∃! z : AllScales, ∃ x, Entries.Holds S J (x,z)) ↔
-      J = {.words}ᶜ ∨ (S.MU ∧ J = Set.univ) :=
-  Entries.law_iff S J
-
-section
-variable {L : Type u} {G : Type v} (S : Consequence L G)
-
-example (h : ℝ) :
-    (Set.range (fun y : {p : Entries.Pair // Entries.Holds S {Node.words}ᶜ p} =>
-      (y.val.1 h .words : Words))).ncard = 128 :=
-  Entries.LowWidths.count S h
-
-example (y : Entries.Pair) (hy : Entries.Holds S {Node.words}ᶜ y) :
-    Entailment.run S y ↔ Equilibrium.Context.Attainable S (fun _ : Fin 3 => true) ∧
-      ∀ h (n : ℕ) (lt : n < 3) (g : Fin 3 → Bool), g ∈ (y.1 h .words : Words) 3 →
-        (fun i : Fin n => g (Fin.castLE lt.le i)) ∈ (y.1 h .words : Words) n :=
-  Entries.LowWidths.first_iff S ⟨y,hy⟩
-end
 
 example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
     ∃ y, Entailment.run S y ∧ ObserverResponse.Facts y.2 := by
@@ -576,7 +554,8 @@ run_cmd do
     throwError "Unexpected determination axioms {axioms}"
   IO.println s!"Determination axioms {axioms}"
 
-  for n in #[`Physics.equationsFromInference, `Physics.fromTrue, `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
+  for n in #[`Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw,
+    `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue, `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
     `Physics.Entries.LowWidths.classify, `Physics.Entries.LowWidths.count,
     `Physics.Entries.LowWidths.first_iff,
     `Palomar.models_iff, `Palomar.geometric_iff, `Palomar.Spin.derivative_unique,
@@ -587,7 +566,9 @@ run_cmd do
     `Limits.right_limit, `Limits.Spherical.mass,
     `Limits.Static.deSitter_lap, `Limits.Static.criteria, `Limits.Static.slow_limit,
     `Limits.Static.poisson_from_tree, `Limits.Static.vacuum_lap, `Limits.Particle.trajectory_iff,
-    `Limits.Slow.solution_iff, `Limits.Slow.spin_to_slow] do
+    `Limits.Slow.solution_iff, `Limits.Slow.spin_to_slow,
+    `Physics.Scope.uniqueRun_iff, `Physics.Scope.uniqueOutput_iff,
+    `Physics.Scope.distinctHistories, `Physics.Scope.fullRun_iff, `Physics.Scope.models_iff] do
     let deps ← collectAxioms n
     unless deps.all (fun a => axioms.contains a) do
       throwError "Unexpected axioms for {n} {deps}"
@@ -630,4 +611,50 @@ example : ∃ f : ℝ → St, ∀ β, 0 < β →
   refine ⟨f,fun β hb => ?_⟩
   obtain ⟨u,v,p,_,k⟩ := h β hb
   exact ⟨u,v,fun s => p (OccupationSymmetry.incl s),k⟩
+end
+
+example {L : Type u} {G : Type v} (S : Consequence L G) (J : Set Physics.Node) :
+    (∃! y, Entries.Holds S J y) ↔ S.MU ∧ J = Set.univ :=
+  Entries.whole S J
+
+example {L : Type u} {G : Type v} (S : Consequence L G) (J : Set Physics.Node) :
+    (∃! z : AllScales, ∃ x, Entries.Holds S J (x,z)) ↔
+      J = {.words}ᶜ ∨ (S.MU ∧ J = Set.univ) :=
+  Entries.law_iff S J
+
+section
+variable {L : Type u} {G : Type v} (S : Consequence L G)
+
+example (h : ℝ) :
+    (Set.range (fun y : {p : Entries.Pair // Entries.Holds S {Node.words}ᶜ p} =>
+      (y.val.1 h .words : Words))).ncard = 128 :=
+  Entries.LowWidths.count S h
+
+example (y : Entries.Pair) (hy : Entries.Holds S {Node.words}ᶜ y) :
+    Entailment.run S y ↔ Equilibrium.Context.Attainable S (fun _ : Fin 3 => true) ∧
+      ∀ h (n : ℕ) (lt : n < 3) (g : Fin 3 → Bool), g ∈ (y.1 h .words : Words) 3 →
+        (fun i : Fin n => g (Fin.castLE lt.le i)) ∈ (y.1 h .words : Words) n :=
+  Entries.LowWidths.first_iff S ⟨y,hy⟩
+end
+
+section
+variable {L : Type u} {G : Type v} (S : Consequence L G)
+
+example (J : Set Physics.Node) :
+    (∃! y, Physics.Scope.retained S J y) ↔ S.MU ∧ J = Set.univ :=
+  Physics.Scope.uniqueRun_iff S J
+
+example (J : Set Physics.Node) :
+    (∃! z, ∃ x, Physics.Scope.retained S J (x,z)) ↔ J = {.words}ᶜ ∨ (S.MU ∧ J = Set.univ) :=
+  Physics.Scope.uniqueOutput_iff S J
+
+example (x : ℝ → Trial) (z : AllScales) :
+    Physics.Comparison.run S (x,z) ↔ Physics.Scope.downstream S x z ∧
+      S.MU ∧ ∀ h, Entries.LowWidths.Restricts (x h .words) :=
+  Physics.Scope.fullRun_iff S x z
+
+example : ∃ x y, x ≠ y ∧ Physics.Scope.downstream S x determinedLaw ∧
+    Physics.Scope.downstream S y determinedLaw :=
+  Physics.Scope.distinctHistories S
+
 end

@@ -1,48 +1,24 @@
 module
 
-public import Derivations.Cylinder
-public import Derivations.Waves
-public import Derivations.Pairing
-public import Derivations.Operators
-public import Derivations.Dirac
-public import Derivations.Transport
-public import Derivations.Feedback
-public import Derivations.Higgs
-public import Derivations.Joint
-public import Derivations.RotatedPair
-public import Derivations.SplitMoments
-public import Derivations.PlaneConnection
-public import Derivations.PatchConnection
-public import Derivations.Settling
-public import Derivations.CrossChecks
-public import Derivations.ScaleRigidity
-public import Derivations.ThermalGeometry
-public import Derivations.InverseSource
-public import Derivations.CollisionOrbit
-public import Derivations.FluidProjection
-public import Derivations.HorizonModes
+public import Cascade
 public import Derivations.BeforeReading
-public import Derivations.FrameMeeting
+public import Derivations.Feedback
 public import Derivations.FixedLambda
-public import Derivations.Corollaries
-public import Derivations.Opposite
-public import Derivations.FourDimensions
-public import Derivations.Entries
-public import Derivations.Weights
+public import Derivations.Waves
 public import Derivations.Alike
-public import Derivations.FrameSigns
-public import Derivations.MassReading
 public import Derivations.Backreaction
-public import Derivations.FourteenEvents
-public import Derivations.StepSixMatter
-public import Derivations.ComparisonCascade
-public import Derivations.FiniteReturns
-public import Derivations.ScalarBlind
-public import Derivations.SlotComparison
-public import Derivations.LawReturn
 public import Derivations.ChargeLink
+public import Derivations.FourteenEvents
+public import Derivations.FrameSigns
+public import Derivations.InverseSource
+public import Derivations.MassReading
+public import Derivations.Operators
+public import Derivations.SlotComparison
+public import Derivations.SplitMoments
+public import Derivations.StepSixMatter
+public import Derivations.ThermalGeometry
 public import Derivations.ThermalReconstruction
-public import Derivations.StationaryCoherence
+
 @[expose] public section
 
 namespace Physics
@@ -148,6 +124,17 @@ theorem derivedFromRun {L : Type u} {G : Type v} {S : Consequence L G}
     exact ⟨j,low,odds⟩
   have h := (RoundGauge.distinguished (1/2)).mpr RoundGauge.actual.symm
   rwa [← RoundGauge.actual] at h
+
+theorem equationsFromModel :
+    ∃ e : Palomar.Candidate ≃ Equilibrium.Heat.Candidate,
+      ∀ (L : Type u) (G : Type v) (S : Palomar.Consequence L G) (z : Palomar.Candidate),
+        z ∈ Palomar.physicalModels S ↔ ∃! y, Comparison.run S.stock y ∧
+          e z = Comparison.positive y.2 ∧ Derived y.2 := by
+  obtain ⟨e,h⟩ := Cascade.models_iff.{u,v}
+  refine ⟨e,fun L G S z => ?_⟩
+  rw [h L G S z]
+  exact existsUnique_congr fun y => and_congr_right fun r =>
+    (and_iff_left (derivedFromRun ((Comparison.run_iff S.stock y).mp r))).symm
 
 theorem equationsFromInference {L : Type u} {G : Type v} (S : Consequence L G) :
     S.MU ↔ ∃! y, Entailment.run S y ∧ Derived y.2 := by

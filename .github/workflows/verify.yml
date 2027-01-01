@@ -43,7 +43,7 @@ jobs:
         run: lake build Physics.Cascade.Roots Physics.Cascade.ResponseField
       - name: Check the signed actions and mixed roots
         run: lake build Physics.Cascade.EightBridge
-      - name: Build the determination, limits and consequences
+      - name: Build the solution and comparison cascade
         run: lake build
-      - name: Recheck the build, test the public statements and replay in an empty kernel
+      - name: Build the consequences and scope, test the public statements and replay in an empty kernel
         run: lake run verify

@@ -50,7 +50,7 @@ def furtherRoots : Array Name := #[
     `Physics.Corollaries.uniform_complete, `Physics.Entries.six, `Physics.Entries.seventh,
     `Physics.Entries.withPredicate, `Physics.Entries.free, `Physics.Entries.differ,
     `Physics.Entries.needed, `Physics.Entries.solvable, `Physics.Entries.whole, `Physics.Entries.five,
-    `Physics.Entries.lastThree, `Physics.Entries.lawFree, `Physics.Entries.law_iff,
+    `Physics.Entries.lastThree, `Physics.Entries.uniqueOutput, `Physics.Entries.law_iff,
     `Physics.Entries.LowWidths.assign, `Physics.Entries.LowWidths.count,
     `Physics.Entries.LowWidths.restored_iff, `Physics.Entries.LowWidths.triple_iff,
     `Physics.Entries.LowWidths.first_iff,
@@ -159,7 +159,15 @@ def comparisonRoots : Array Name := #[
     `Physics.PlaneComparison.sample_iff, `Physics.Comparison.step_iff,
     `Physics.Comparison.run_iff, `Physics.Comparison.complete, `Physics.Comparison.models_iff]
 
-def derivedRoots : Array Name := #[`Physics.equationsFromInference,
+def cascadeRoots : Array Name := #[
+    `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw]
+
+def scopeRoots : Array Name := #[
+    `Physics.Scope.retained_iff, `Physics.Scope.uniqueRun_iff, `Physics.Scope.uniqueOutput_iff,
+    `Physics.Scope.downstream_iff, `Physics.Scope.output_iff, `Physics.Scope.distinctHistories,
+    `Physics.Scope.fullRun_iff, `Physics.Scope.models_iff]
+
+def derivedRoots : Array Name := #[`Physics.equationsFromInference, `Physics.equationsFromModel,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
     `Physics.ObserverMetric.preserves, `Physics.ObserverMetric.undo,
     `Physics.ObserverMetric.same_metric, `Physics.ObserverMetric.time_axis,
@@ -392,7 +400,7 @@ def localEntries (env : Environment) : IO Owners := do
   let files := (← (src / "Physics").walkDir) ++ (← (src / "Bridge").walkDir) ++
     (← (src / "Reflection").walkDir) ++ (← (src / "Derivations").walkDir) ++
     #[src / "Determination.lean", src / "Limits.lean", src / "Derivations.lean",
-      src / "Formulation.lean", src / "Solution.lean"]
+      src / "Formulation.lean", src / "Solution.lean", src / "Cascade.lean", src / "Scope.lean"]
   for f in files do
     if f.extension != some "lean" then continue
     let m ← moduleNameOfFileName f (some src)
@@ -550,7 +558,11 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     for (k,ci) in ← closure env #[n] do
       if let .axiomInfo _ := ci then throw <| IO.userError s!"{n} uses axiom {k}"
   IO.println s!"inference opening  {opening.size} declarations checked without axioms"
-  let some (.thmInfo _) := env.find? `Physics.oneLaw | throw <| IO.userError "missing oneLaw"
+  let some (.thmInfo directLaw) := env.find? `Physics.oneLaw | throw <| IO.userError "missing oneLaw"
+  let some (.thmInfo cascadeLaw) := env.find? `Physics.Cascade.oneLaw
+    | throw <| IO.userError "missing cascade proof of oneLaw"
+  unless directLaw.levelParams == cascadeLaw.levelParams && directLaw.type.equal cascadeLaw.type do
+    throw <| IO.userError "the two proofs of oneLaw have different statements"
   unless owners[`Physics.oneLaw]? == some `Solution do throw <| IO.userError "unexpected oneLaw owner"
   let inputs ← stats env owners "challenge inputs"
     #[`Palomar.Candidate, `Palomar.physicalModels] #[`Palomar.Consequence.MU, `Physics.commonLaw]
@@ -575,6 +587,11 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted]
   let _ ← stats env owners "radial selection" #[`Physics.RadialComparison.exact_spectrum]
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
+  let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
+    (conclusions.push `Palomar.oneLaw_iff)
+  for n in #[`Palomar.field_pair_eq, `Palomar.models_iff, `Physics.Comparison.step_iff,
+             `Physics.Comparison.complete, `Physics.Comparison.models_iff] ++ cascadeRoots do
+    unless cascade.contains n do throw <| IO.userError s!"unused part of the cascade proof {n}"
   let one ← stats env owners "oneLaw" #[`Physics.oneLaw] #[`Physics.determination]
   for n in #[`Palomar.oneLaw_iff, `Palomar.models_iff, `Palomar.geometric_iff,
              `Palomar.relations_stock, `Palomar.field_pair_eq, `Physics.commonLaw] do
@@ -595,6 +612,11 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "thermal uniqueness" thermalIndependent
     (equilibriumResults.push `Physics.Derived)
   let more ← stats env owners "derived equations" derivedRoots
+  for (m,ns) in #[(`Cascade,cascadeRoots),(`Scope,scopeRoots)] do
+    for n in ns do
+      let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
+      unless owners[n]? == some m do throw <| IO.userError s!"unexpected owner of {n}"
+  let _ ← stats env owners "scope" scopeRoots
   let mut derived : Std.HashSet Name := {}
   for (n,_) in more do derived := derived.insert owners[n]!
   let mut used : Std.HashSet Name := {}
@@ -605,6 +627,9 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     if m == `Solution || m == `Formulation || (`Bridge).isPrefixOf m then
       unless single.contains m do throw <| IO.userError s!"no oneLaw proof path into {m}"
       if used.contains m then throw <| IO.userError s!"determination uses the restatement {m}"
+    else if m == `Cascade || m == `Scope then
+      if single.contains m || used.contains m || (m == `Scope && derived.contains m) then
+        throw <| IO.userError s!"unexpected dependency on {m}"
     else if (`Derivations).isPrefixOf m then
       unless derived.contains m do throw <| IO.userError s!"no derivation proof path into {m}"
       if single.contains m || used.contains m then throw <| IO.userError s!"unexpected dependency on {m}"
@@ -685,8 +710,8 @@ def verifyThermal : IO Unit := do
 
 def verify (inventory : Bool) : IO Unit := do
   initSearchPath (← findSysroot)
-  let e ← importModules #[{module := `Limits}, {module := `Solution}, {module := `Derivations},
-    {module := `Reflection.Consolidation}] {} 0 (level := .private)
+  let e ← importModules #[{module := `Solution}, {module := `Cascade}, {module := `Derivations},
+    {module := `Reflection.Consolidation}, {module := `Limits}, {module := `Scope}] {} 0 (level := .private)
   let owners ← localEntries e
   let env := e.toKernelEnv
   inspect env owners
@@ -695,7 +720,7 @@ def verify (inventory : Bool) : IO Unit := do
     return
   let selected ← closure env owners.keysArray
   replayChecked selected (#[`Physics.determination, `Physics.oneLaw, `Palomar.oneLaw_iff,
-      `Physics.equationsFromInference, `Physics.Moments.complete,
+      `Physics.equationsFromInference, `Physics.equationsFromModel, `Physics.Moments.complete,
       `SignedWords.Packets.determination_of_table, `Return.Operators.simultaneous,
       `Return.Signal.recovery, `Return.Quotient.maxwell,
       `Physics.HiddenAlgebra.stationary, `Physics.RelativeFlow.recovery,
@@ -709,7 +734,7 @@ def verify (inventory : Bool) : IO Unit := do
       `Physics.Corollaries.completion, `Physics.Corollaries.uniformIndex,
       `Physics.Opposite.balanced_iff, `Physics.Uniform.uniform_only_four,
       `Physics.FixedLambda.vacuum, `Physics.FixedLambda.matter] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
-      challengeStages ++ comparisonRoots)
+      challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots)
 
 end Verification
 

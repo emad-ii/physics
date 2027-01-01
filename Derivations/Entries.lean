@@ -175,7 +175,7 @@ theorem lastThree {J : Set Node} (sub : {.fields,.operators,.planes} ⊆ J) {y :
     (congrArg (fun p => {atScale h with pair := p})
       ((congrArg Equilibrium.Law.pair (a.2 h).1).trans (congrArg Prod.snd (e h))))
 
-theorem lawFree : ∃! z : AllScales, ∃ x, Holds S {.words}ᶜ (x,z) := by
+theorem uniqueOutput : ∃! z : AllScales, ∃ x, Holds S {.words}ᶜ (x,z) := by
   obtain ⟨y,a⟩ := (solvable S (J := {.words}ᶜ)).mpr (.inr (.inl (by simp)))
   exact ⟨y.2,⟨y.1,a⟩,fun z ⟨x,b⟩ => (five S (fun _ => id) b).1.trans (five S (fun _ => id) a).1.symm⟩
 
@@ -210,7 +210,7 @@ theorem law_iff (J : Set Node) :
         | _ => exact hj'
       exact ne (diff (one _ ⟨_,h⟩))
   · rintro (rfl | ⟨m,rfl⟩)
-    · exact lawFree S
+    · exact uniqueOutput S
     · obtain ⟨y,a,one⟩ := (whole S Set.univ).mpr ⟨m,rfl⟩
       refine ⟨y.2,⟨y.1,a⟩,?_⟩
       rintro z ⟨x,h⟩

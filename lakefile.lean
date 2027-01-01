@@ -11,16 +11,18 @@ require mathlib from git
 lean_lib Physics where
   globs := #[.submodules `Physics]
 
-@[default_target] lean_lib Determination
-@[default_target] lean_lib Limits
-@[default_target] lean_lib Derivations
-@[default_target] lean_lib Reflection where
+lean_lib Determination
+lean_lib Limits
+lean_lib Derivations
+lean_lib Reflection where
   globs := #[.submodules `Reflection]
 lean_lib Formulation
 lean_lib Challenge
 lean_lib Bridge where
   globs := #[.submodules `Bridge]
 @[default_target] lean_lib Solution
+@[default_target] lean_lib Cascade
+lean_lib Scope
 
 private def proofImports : IO (Array String) := do
   let mut names : Array String := #[]
@@ -29,7 +31,7 @@ private def proofImports : IO (Array String) := do
   for i in challengeImports do
     unless i.module == `Init || (`Mathlib).isPrefixOf i.module do
       throw <| IO.userError s!"Non-Mathlib import in Challenge: {i.module}"
-  let roots := #["Determination", "Limits", "Derivations", "Solution", "Formulation"]
+  let roots := #["Formulation", "Solution", "Cascade", "Determination", "Derivations", "Limits", "Scope"]
   let files := (← System.FilePath.walkDir "Physics") ++ (← System.FilePath.walkDir "Bridge") ++
     (← System.FilePath.walkDir "Reflection") ++ (← System.FilePath.walkDir "Derivations") ++
     roots.map (fun name => System.FilePath.mk (name ++ ".lean"))
@@ -99,8 +101,8 @@ script verify do
   let names ← checkSources
   for args in #[
       #["--rehash", "build", "+Challenge:olean"],
-      #["--rehash", "build", "+Solution:olean", "+Derivations:olean", "+Limits:olean",
-        "+Reflection.Consolidation:olean"],
+      #["--rehash", "build", "+Solution:olean", "+Cascade:olean", "+Derivations:olean",
+        "+Limits:olean", "+Reflection.Consolidation:olean", "+Scope:olean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "Checks.lean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "--run", "Replay.lean"]] do
     let child ← IO.Process.spawn {cmd := "lake", args}
