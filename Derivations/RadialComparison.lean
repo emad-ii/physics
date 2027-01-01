@@ -228,5 +228,60 @@ theorem twoModes (t : Seq) :
     rw [mul_add,mul_div_cancel₀ _ hb.ne',add_comm]
     exact h n
 
+/-- Every moment from index k onwards vanishes. -/
+def EndsBy (m : Seq) (k : ℕ) := ∀ j, m (k+j) = 0
+
+private theorem zero_read {m : Seq} {k : ℕ} (h : EndsBy m k) :
+    read m k = 0 := by
+  funext t j
+  simp [read,h j]
+
+/-- Exactness selects sequences whose moments end as early as any competitor's.
+If every sequence has an infinite tail, every member is exact. -/
+theorem shortest (P : Seq → Prop) (m : Seq) :
+    Exact P read m ↔ P m ∧
+      ∀ s, P s → ∀ k, EndsBy s k → EndsBy m k := by
+  rw [exact_iff]
+  constructor
+  · rintro ⟨h,f⟩
+    refine ⟨h,fun s hs k hk => ?_⟩
+    have hn : EndsBy s (k+1) := fun j => by simpa [Nat.add_assoc] using hk (1+j)
+    exact shiftZero (f s hs k (k+1) ((zero_read hk).trans (zero_read hn).symm)) (by omega)
+  · rintro ⟨h,f⟩
+    refine ⟨h,fun s hs i j e => ?_⟩
+    by_cases same : i = j
+    · rw [same]
+    · exact (zero_read (f s hs i (shiftZero e same))).trans
+        (zero_read (f s hs j (shiftZero e.symm (Ne.symm same)))).symm
+
+/-- Every nonempty family has an exact representative for this reading.
+If any sequence terminates, use the first attainable termination index. -/
+theorem exists_shortest {P : Seq → Prop} (live : ∃ m, P m) :
+    ∃ m, Exact P read m := by
+  classical
+  by_cases finite : ∃ k, ∃ m, P m ∧ EndsBy m k
+  · obtain ⟨m,h,t⟩ := Nat.find_spec finite
+    refine ⟨m,(shortest P m).mpr ⟨h,fun s hs k hk j => ?_⟩⟩
+    have le := Nat.find_min' finite (m := k) ⟨s,hs,hk⟩
+    rw [← Nat.add_sub_of_le (le.trans (Nat.le_add_right k j))]
+    exact t _
+  · obtain ⟨m,h⟩ := live
+    exact ⟨m,(shortest P m).mpr ⟨h,fun s hs k hk => (finite ⟨k,s,hs,hk⟩).elim⟩⟩
+
+/-- For any subfamily of positive nonconstant spectra containing an affine
+spectrum, the exact spectra are precisely its affine members. -/
+theorem retained_affine {P : Seq → Prop} (sub : ∀ m, P m → good m)
+    (live : ∃ a b, P (affine a b)) (m : Seq) :
+    Exact P read m ↔ P m ∧ ∃ a b, m = affine a b := by
+  obtain ⟨a,b,h⟩ := live
+  constructor
+  · intro e
+    refine ⟨e.1,(short_iff m).mp fun n => ?_⟩
+    rw [Nat.add_comm]
+    exact ((shortest P m).mp e).2 _ h 2 (fun j => by rw [Nat.add_comm]; rfl) n
+  · rintro ⟨h,f⟩
+    have base := (exact_short m).mpr ⟨sub m h,(short_iff m).mpr f⟩
+    exact exact_iff.mpr ⟨h,fun s hs => (exact_iff.mp base).2 s (sub s hs)⟩
+
 end
 end Physics.RadialComparison

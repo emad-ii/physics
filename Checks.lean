@@ -561,6 +561,8 @@ run_cmd do
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
     `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
+    `Physics.ScalarMixture.unique_in_solution, `Physics.ScalarMixture.exists_iff_exact,
+    `Physics.ScalarMixture.any_two, `Physics.HorizonFlow.temperature_iff_return,
     `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue, `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
     `Physics.Entries.LowWidths.classify, `Physics.Entries.LowWidths.count,
     `Physics.Entries.LowWidths.first_iff,
@@ -692,10 +694,27 @@ example (x y : ℝ) :
       spectrum m 0 = x ∧ spectrum m 1 = y) ↔ 0 < x ∧ x < y :=
   ScalarRecovery.fromTwoModes x y
 
+-- A two-shift mixture and a single resolvent agree at 0 and 4, then separate at 10.
+example :
+    let d (t : ℝ) := 1/(1+t) + 1/(2+t) - (33/17)/(22/17+t)
+    d 0 = 0 ∧ d 4 = 0 ∧ d 10 = 5/2112 := by
+  norm_num
+
 section
 variable {L : Type u} {G : Type v} {S : Consequence L G} {y : (ℝ → Trial) × AllScales}
     (r : Comparison.run S y) (h : ℝ) (b : Temp)
 include r
+
+example {ρ : ℝ} (pos : 0 < ρ) :
+    FreeFall.Temperature ρ⁻¹ b.val⁻¹ ↔
+      ∃! σ, HorizonFlow.FromTables ((y.2.2 ρ⁻¹).family b) σ ∧ HorizonFlow.FirstReturn σ (2/ρ) :=
+  (derivedFromRun ((Comparison.run_iff S y).mp r)).freeFallClock pos b
+
+example {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) (m : Ω → ℝ)
+    (pos : ∀ᵐ ω ∂μ, 0 < m ω) (nonzero : 0 < ScalarMixture.response μ m 0) :
+    (∃! C, C ∈ (y.2.1 h).scalars ∧ ScalarMixture.Matches μ m C) ↔
+      ∃ a : ℝ, 0 < a ∧ ∀ᵐ ω ∂μ, m ω = a :=
+  (derivedFromRun ((Comparison.run_iff S y).mp r)).scalarMixture h μ m pos nonzero
 
 example : ThermalGauge.Recovery (y.2.2 h) b :=
   ThermalGauge.fromSolution r h b

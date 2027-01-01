@@ -600,5 +600,25 @@ theorem projection (run : Entailment.run S y) {r : ℝ} (hr : 0 < r) :
     constructor <;> field_simp
     ring
 
+/-- At H = 1/r, the free-fall temperature identifies the thermal state whose
+flow reconstructed from the finite tables has first return 2/r. -/
+theorem temperature_iff_return (run : Entailment.run S y) {r : ℝ} (hr : 0 < r) (b : Temp) :
+    FreeFall.Temperature r⁻¹ b.val⁻¹ ↔
+      ∃! σ, FromTables ((y.2.2 r⁻¹).family b) σ ∧ FirstReturn σ (2/r) := by
+  have ret := returns run hr
+  rw [Horizons.clock hr b]
+  constructor
+  · rintro rfl
+    refine ⟨_,⟨(unique_extension run _ _).mpr rfl,?_⟩,fun _ h =>
+      (unique_extension run _ _).mp h.1⟩
+    exact ret.2.2 _ ((clock_from_state run _ _).mpr rfl)
+  · rintro ⟨σ,⟨tables,first⟩,_⟩
+    rw [(unique_extension run _ _).mp tables] at first
+    have h := first_unique (scaled_return b.property ret.1) first
+    have e := (div_eq_div_iff b.property.ne' hr.ne').mp h
+    apply Subtype.ext
+    change b.val = 2 * π * r
+    linarith
+
 end
 end Physics.HorizonFlow

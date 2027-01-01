@@ -13,6 +13,7 @@ public import Derivations.FrameSigns
 public import Derivations.InverseSource
 public import Derivations.MassReading
 public import Derivations.Operators
+public import Derivations.ScalarMixture
 public import Derivations.SlotComparison
 public import Derivations.SplitMoments
 public import Derivations.StepSixMatter
@@ -45,6 +46,12 @@ structure Derived (z : AllScales) : Prop where
     ∃! M, ThermalGauge.Central (ThermalGauge.correlation (z.2 h) b) M ∧ X = ThermalGauge.extend M
   thermalClock : ∀ h (b : Temp) σ, HorizonFlow.FromTables ((z.2 h).family b) σ ↔
     σ = HorizonFlow.scaled (z.2 h).flow b.val
+  freeFallClock : ∀ {r : ℝ}, 0 < r → ∀ b : Temp, FreeFall.Temperature r⁻¹ b.val⁻¹ ↔
+    ∃! σ, HorizonFlow.FromTables ((z.2 r⁻¹).family b) σ ∧ HorizonFlow.FirstReturn σ (2/r)
+  scalarMixture : ∀ H {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) (m : Ω → ℝ),
+    (∀ᵐ ω ∂μ, 0 < m ω) → 0 < ScalarMixture.response μ m 0 →
+      ((∃! C, C ∈ (z.1 H).scalars ∧ ScalarMixture.Matches μ m C) ↔
+        ∃ a : ℝ, 0 < a ∧ ∀ᵐ ω ∂μ, m ω = a)
   common : ∀ H, CrossChecks.Joint z H
   light : ∀ M N, EightCurrent.silent (M-N) ∧ NullData.read M = NullData.read N ↔ M = N
   defect : ∀ {R K}, TraceResponse.Algebraic R → TraceResponse.Algebraic K →
@@ -111,12 +118,13 @@ theorem derivedFromRun {L : Type u} {G : Type v} {S : Consequence L G}
     rw [((determination.entailment S).complete y |>.mp r).2]
     exact determination.{0,0}.direct.physics _ ((determination.{0,0}.direct.answer _).mpr rfl)
   let d := determination.{u,v}
+  have sol := (Comparison.run_iff S y).mpr r
   refine ⟨c,FibreDynamics.fromRun r,FrameMeeting.fromRun r,ObserverResponse.together r,
     CurvatureDynamics.together r c.geometry,BeforeReading.fromRun r,
-    ThermalGauge.fromSolution ((Comparison.run_iff S y).mpr r),
-    ThermalGauge.latticeFromSolution ((Comparison.run_iff S y).mpr r),
-    ThermalGauge.centerFromSolution ((Comparison.run_iff S y).mpr r),
+    ThermalGauge.fromSolution sol,ThermalGauge.latticeFromSolution sol,ThermalGauge.centerFromSolution sol,
     fun h b _ => HorizonFlow.unique_extension r h b,
+    HorizonFlow.temperature_iff_return r,
+    fun h {_} [_] μ m => ScalarMixture.unique_in_solution μ m sol h,
     CrossChecks.fromRun r,NullData.complete d.eightCurrent,
     MatterDuality.same_source d.eightCurrent,MatterDuality.retained r,
     Joint.alignment r,RotationTests.fromRun r,BeatMass.adjacent r,

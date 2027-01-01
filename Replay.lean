@@ -155,6 +155,8 @@ def comparisonRoots : Array Name := #[
     `Physics.OccupationPlanes.displacement, `Physics.SlotComparison.four,
     `Physics.Uniform.anyTwo, `Physics.Uniform.twoProbes, `Physics.Uniform.exactVacuum,
     `Physics.RadialComparison.exact_spectrum, `Physics.RadialComparison.direction,
+    `Physics.RadialComparison.shortest, `Physics.RadialComparison.exists_shortest,
+    `Physics.RadialComparison.retained_affine,
     `Physics.RadialComparison.shiftCriterion, `Physics.RadialComparison.twoModes, `Physics.ScalarRecovery.fromTwoModes,
     `Physics.FiniteReturns.termination, `Physics.FiniteReturns.bounded_exact,
     `Physics.ScalarRecovery.ground_iff, `Physics.ScalarBlind.counterexample,
@@ -180,6 +182,12 @@ def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.center_iff_preserves, `Physics.ThermalGauge.center_iff_turn,
     `Physics.ThermalGauge.preservesKernel_iff, `Physics.ThermalGauge.fixesKernel,
     `Physics.ThermalGauge.centerFromSolution]
+
+def recoveryRoots : Array Name := #[
+    `Physics.ScalarMixture.three_levels, `Physics.ScalarMixture.exact_iff_one_shift,
+    `Physics.ScalarMixture.identify, `Physics.ScalarMixture.unique_in_solution,
+    `Physics.ScalarMixture.exists_iff_exact, `Physics.ScalarMixture.any_two,
+    `Physics.HorizonFlow.temperature_iff_return]
 
 def derivedRoots : Array Name := #[`Physics.equationsFromInference, `Physics.equationsFromModel,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
@@ -397,7 +405,7 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference, `Physics.equ
     `Physics.Settling.settles, `Physics.Settling.scale, `Physics.Settling.proper,
     `Physics.Settling.interval,
     `Physics.Higgs.doublet, `Physics.Feedback.coupled, `Physics.Transport.viscosity_range,
-    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ comparisonRoots ++ gaugeRoots
+    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ comparisonRoots ++ gaugeRoots ++ recoveryRoots
 
 abbrev Owners := Std.HashMap Name Name
 abbrev Entries := Std.HashMap Name ConstantInfo
@@ -599,7 +607,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Physics.Entailment.chain, `Physics.exact_answer, `Physics.determinedLaw]
   let _ ← stats env owners "uniform probes" #[`Physics.Uniform.exactVacuum, `Physics.Uniform.twoProbes]
     #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted]
-  let _ ← stats env owners "radial selection" #[`Physics.RadialComparison.exact_spectrum]
+  let _ ← stats env owners "radial selection"
+    #[`Physics.RadialComparison.exact_spectrum, `Physics.ScalarMixture.exact_iff_one_shift]
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
     (conclusions ++ #[`Palomar.oneLaw_iff, `Physics.exact_answer, `Physics.raw_answer,
@@ -666,9 +675,10 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
       `Physics.ThermalGauge.centerFromSolution] conclusions
   let consequences ← stats env owners "consequences of a model" #[`Physics.equationsFromModel]
-  for n in #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
+  for n in #[`Physics.ScalarMixture.unique_in_solution, `Physics.HorizonFlow.temperature_iff_return,
+             `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
              `Physics.ThermalGauge.latticeFromSolution, `Physics.ThermalGauge.correlation, `Physics.EightCurrent.silent, `Physics.Response.pair] do
-    unless consequences.contains n do throw <| IO.userError s!"missing thermal recovery {n}"
+    unless consequences.contains n do throw <| IO.userError s!"missing model consequence {n}"
   let mut derived : Std.HashSet Name := {}
   for (n,_) in more do derived := derived.insert owners[n]!
   let mut used : Std.HashSet Name := {}
@@ -786,7 +796,7 @@ def verify (inventory : Bool) : IO Unit := do
       `Physics.Corollaries.completion, `Physics.Corollaries.uniformIndex,
       `Physics.Opposite.balanced_iff, `Physics.Uniform.uniform_only_four,
       `Physics.FixedLambda.vacuum, `Physics.FixedLambda.matter] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
-      challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++
+      challengeStages ++ comparisonRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ recoveryRoots ++
       #[`Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff])
 
 end Verification
