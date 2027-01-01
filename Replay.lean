@@ -410,6 +410,11 @@ def localEntries (env : Environment) : IO Owners := do
   for f in ← out.walkDir do
     if f.extension == some "olean" then
       let m ← moduleNameOfFileName f (some out)
+      if m == `Challenge then
+        unless (← (src / "Challenge.lean").pathExists) &&
+            (← IO.FS.realPath f) == (← IO.FS.realPath (out / "Challenge.olean")) do
+          throw <| IO.userError s!"unexpected challenge object {f}"
+        continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
   let populated := owners.valuesArray
   for m in modules do

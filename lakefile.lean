@@ -24,6 +24,11 @@ lean_lib Bridge where
 
 private def proofImports : IO (Array String) := do
   let mut names : Array String := #[]
+  let (challengeImports,_,challengeMsgs) ← Lean.Elab.parseImports (← IO.FS.readFile "Challenge.lean") (some "Challenge.lean")
+  if challengeMsgs.hasErrors then throw <| IO.userError "Malformed challenge import header"
+  for i in challengeImports do
+    unless i.module == `Init || (`Mathlib).isPrefixOf i.module do
+      throw <| IO.userError s!"Non-Mathlib import in Challenge: {i.module}"
   let roots := #["Determination", "Limits", "Derivations", "Solution", "Formulation"]
   let files := (← System.FilePath.walkDir "Physics") ++ (← System.FilePath.walkDir "Bridge") ++
     (← System.FilePath.walkDir "Reflection") ++ (← System.FilePath.walkDir "Derivations") ++
@@ -51,6 +56,7 @@ script cacheDeps do
 script verify do
   discard proofImports
   for args in #[
+      #["--rehash", "build", "+Challenge:olean"],
       #["--rehash", "build", "+Solution:olean", "+Derivations:olean", "+Limits:olean",
         "+Reflection.Consolidation:olean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "Checks.lean"],
