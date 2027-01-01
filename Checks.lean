@@ -9,6 +9,53 @@ public import Cascade
 open Physics Single Equilibrium.Heat Foundation.Root
 universe u v
 
+-- Exactness recovers the full common information, even for observables
+-- with codomain different from that of the readers.
+section
+open Physics.Comparison
+variable {R X Y Z : Type*} {A : R → Prop} {read : R → X → Y} {r s : R}
+
+example (h : Exact A read r) (a : A s) :
+    ∃! d : Set.range (read s) → Y, ∀ x, d ⟨read s x,x,rfl⟩ = read r x :=
+  h.recover a
+
+example (h : Exact A read r) (g : X → Z) :
+    (∀ s, A s → Factors (read s) g) ↔ Factors (read r) g :=
+  h.universal g
+
+example (h : Exact A read r) (a : ¬A s) :
+    Exact (fun t => A t ∨ t = s) read r ↔ Factors (read s) (read r) := by
+  rw [h.enlarge (fun _ ht => Or.inl ht)]
+  refine ⟨fun k => k s (.inr rfl) a,fun k t ht no => ?_⟩
+  obtain rfl := ht.resolve_left no
+  exact k
+
+end
+
+open Physics.RadialComparison in
+example : ¬∀ m, good m → Physics.Comparison.Factors (read m) (fun k => k = 2) := by
+  intro h
+  have e := (common_iff _).mp h 2 3 le_rfl (by decide)
+  exact (by decide : (2 : ℕ) ≠ 3) (e.mp rfl).symm
+
+example {L : Type u} {G : Type v} {S : Consequence L G} (m : S.MU) (H : ℝ) (x : Trial)
+    (fields : x .fields = values H .fields) (ops : x .operators = values H .operators) :
+    Physics.Comparison.step S H .planes x ↔ x .planes = (-(H^2),Single.standard) := by
+  apply Physics.Comparison.universalStep m H .planes x
+  rintro j (rfl | rfl)
+  · exact fields
+  · exact ops
+
+example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
+    let J : Set Physics.Node := {i | i ≠ .words}
+    (∃! z, Physics.Scope.outputs S J z) ∧ ¬∃! y, Physics.Scope.retained S J y := by
+  refine ⟨(Physics.Scope.onMU S m _).mpr (fun _ h => h),fun one => ?_⟩
+  have e := (Physics.Scope.retained_onMU S m _).mp one
+  have h : Physics.Node.words ∈ ({i : Physics.Node | i ≠ .words} : Set Physics.Node) := by
+    rw [e]
+    exact Set.mem_univ _
+  exact h rfl
+
 section
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 

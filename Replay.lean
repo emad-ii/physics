@@ -41,7 +41,8 @@ def cascadeRoots : Array Name := #[
 def scopeRoots : Array Name := #[
     `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
     `Physics.Scope.retained_iff, `Physics.Scope.twoOutputs, `Physics.Scope.outputs_full,
-    `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff]
+    `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff,
+    `Physics.Scope.outputs_of_mu, `Physics.Scope.onMU, `Physics.Scope.retained_onMU]
 
 def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.affine,
@@ -59,6 +60,19 @@ def equations : Array Name := #[
     `Physics.derivedFromRun, `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue]
 
 def derivedRoots : Array Name := #[
+    `Physics.Comparison.factors_iff, `Physics.Comparison.exact_iff_recover,
+    `Physics.Comparison.Exact.recover, `Physics.Comparison.Exact.universal,
+    `Physics.Comparison.Exact.samePartition, `Physics.Comparison.Exact.enlarge,
+    `Foundation.Root.Consequence.MU.fullSupport, `Physics.ScoreComparison.universal,
+    `Physics.ScoreComparison.record_iff_score, `Physics.ScoreComparison.common_iff,
+    `Physics.ScoreComparison.exactPartition, `Physics.ScoreComparison.exactRecord,
+    `Physics.ScoreComparison.plain_not_exact, `Physics.Uniform.universalDimension,
+    `Physics.Uniform.universalGravity, `Physics.Uniform.everyReader,
+    `Physics.RadialComparison.threeClasses, `Physics.RadialComparison.common_iff,
+    `Physics.RadialComparison.exactSpectrum_iff, `Physics.ScalarRecovery.universalOperators,
+    `Physics.Meeting.universalSample, `Physics.Meeting.restrictedSamples,
+    `Physics.Comparison.universalStep, `Physics.Comparison.universalPrefix,
+    `Physics.Comparison.uniqueNext,
     `Physics.Corollaries.everyPattern, `Physics.Corollaries.onePairing,
     `Physics.Corollaries.scores, `Physics.Corollaries.index, `Physics.Corollaries.fourDimensions,
     `Physics.Corollaries.twoDimensions, `Physics.Corollaries.threeDimensions,
@@ -195,8 +209,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 104 do
-    throw <| IO.userError s!"expected 104 proof modules, found {modules.size}"
+  unless modules.size == 105 do
+    throw <| IO.userError s!"expected 105 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do

@@ -1,7 +1,7 @@
 module
 
 public import Bridge.Laws
-public import Derivations.ComparisonCascade
+public import Derivations.Universality
 public import Derivations.Dirac
 public import Derivations.Gravity
 public import Derivations.ResolvedTransport
@@ -269,6 +269,80 @@ theorem preservesModels_iff (J : Set Node) :
   · rintro rfl
     refine ⟨f,fun L G T z => ?_⟩
     rw [models,outputs_full,Comparison.models_iff]
+
+/-- For a fixed MU input, assembly and the five comparisons after words
+already force the same projected candidate. The score comparison only
+uses word closure and its remaining clauses do not depend on words. -/
+theorem outputs_of_mu (m : S.MU) {J : Set Node}
+    (keep : ∀ i : Node, i ≠ .words → i ∈ J) (z : Candidate) :
+    outputs S J z ↔ z = Comparison.positive determinedLaw := by
+  have full : Comparison.run S Entries.found :=
+    (Comparison.complete S Entries.found).mpr ⟨m,rfl⟩
+  constructor
+  · rintro ⟨y,⟨tests,assembly⟩,rfl⟩
+    -- Restore the full word table. None of the assembled entries changes.
+    let restored (h : ℝ) : Trial
+      | .words => values h .words
+      | i => y.1 h i
+    have passes : Comparison.run S (restored,y.2) := by
+      refine ⟨?_,assembly⟩
+      intro h i
+      cases i with
+      | words => exact full.1 h .words
+      | scores =>
+        intro d
+        exact ⟨(full.1 h .scores d).1,(tests h .scores (keep _ (by decide)) d).2⟩
+      | index => exact tests h .index (keep _ (by decide))
+      | fields => exact tests h .fields (keep _ (by decide))
+      | operators => exact tests h .operators (keep _ (by decide))
+      | planes => exact tests h .planes (keep _ (by decide))
+    have e := congrArg Prod.snd ((Comparison.complete _ _).mp passes).2
+    exact congrArg Comparison.positive e
+  · rintro rfl
+    exact ⟨Entries.found,⟨fun h i _ => full.1 h i,full.2⟩,rfl⟩
+
+/-- Exactly the five later tests are necessary for uniqueness of the
+projected output when MU is given. Compare `oneLaw_iff`, which classifies
+all inputs simultaneously, and `retained_onMU`, which keeps the full table. -/
+theorem onMU (m : S.MU) (J : Set Node) :
+    (∃! z, outputs S J z) ↔ ∀ i : Node, i ≠ .words → i ∈ J := by
+  constructor
+  · intro one i later
+    by_contra out
+    obtain ⟨y,z,a,b,ne⟩ := twoOutputs S out later m
+    have same := one.unique
+      (show outputs S J (Comparison.positive y.2) from ⟨y,a,rfl⟩)
+      (show outputs S J (Comparison.positive z.2) from ⟨z,b,rfl⟩)
+    exact ne 1 (congrArg (fun v : Candidate => v.1 ⟨1,one_pos⟩) same)
+  · intro keep
+    simp only [outputs_of_mu S m keep]
+    exact existsUnique_eq
+
+/-- When the complete trial is retained, every one of the six tests is
+necessary even for a fixed MU input. Omitting words allows, for example,
+different tables at width zero. -/
+theorem retained_onMU (m : S.MU) (J : Set Node) :
+    (∃! y, retained S J y) ↔ J = Set.univ := by
+  constructor
+  · intro one
+    refine Set.eq_univ_of_forall fun i => by_contra fun out => ?_
+    have both (c : ℝ) : retained S J (Entries.other S i c) :=
+      (retained_iff S _ _).mpr (Entries.free S out (.inl m) c)
+    have same := one.unique (both 0) (both 1)
+    have e := Entries.distinguishAt S i 0 (congrArg (fun v : Entries.Pair => v.2.1 0) same)
+    subst i
+    have zero (c : ℝ) :
+        (fun _ : Fin 0 => false) ∈ (Entries.other S .words c).1 0 .words 0 ↔
+          (c = 0 → 3 ≤ (0 : ℕ)) :=
+      Finset.mem_filter_univ (fun _ : Fin 0 => false)
+    have yes := (zero 1).mpr (fun h => (one_ne_zero h).elim)
+    rw [← same] at yes
+    exact (by decide : ¬3 ≤ (0 : ℕ)) ((zero 0).mp yes rfl)
+  · rintro rfl
+    have eq (y : Entries.Pair) : retained S Set.univ y ↔ Comparison.run S y := by
+      simp only [retained,Comparison.run,Set.mem_univ,forall_true_left]
+    simp only [eq,Comparison.complete,m,true_and]
+    exact existsUnique_eq
 
 end
 end Physics.Scope
