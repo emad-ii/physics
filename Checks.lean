@@ -11,6 +11,36 @@ public import Reflection.Consolidation
 open Physics Single Equilibrium.Heat Foundation.Root
 universe u v
 
+section
+variable {L : Type u} {G : Type v} (S : Consequence L G)
+
+example (h : ℝ) (i : Physics.Node) (x : Trial) :
+    Physics.Comparison.step S h i x ↔ Entailment.step (source S) h i x :=
+  Physics.Comparison.step_iff S h i x
+
+example (y : (ℝ → Trial) × AllScales) :
+    Physics.Comparison.run S y ↔ S.MU ∧ y = (values,determinedLaw) :=
+  Physics.Comparison.complete S y
+
+example (z : Candidate) :
+    z ∈ physicalModels S ↔ ∃! y, Physics.Comparison.run S y ∧ z = Physics.Comparison.positive y.2 :=
+  Physics.Comparison.models_iff S z
+
+example (d : ℕ) (A : ScoreComparison.Lift (d+3)) :
+    Physics.Comparison.Exact (fun _ => True) ScoreComparison.record A ↔ ScoreComparison.anti A :=
+  ScoreComparison.exact_anti A
+
+example (H : ℝ) (n : ℕ) :
+    (∃ r, Physics.Comparison.Exact (Uniform.uniform n H).admissible (Uniform.uniform n H).vacuum r ∧
+      Physics.Comparison.Informative ((Uniform.uniform n H).vacuum r)) ↔ n+1 = 4 :=
+  Uniform.exactVacuum H n
+
+example (p : Single.Mat × Single.Mat) (C : Cov) :
+    ScalarRecovery.accepts p C ↔ ScalarTest p C :=
+  ScalarRecovery.accepts_iff p C
+
+end
+
 example {L : Type u} {G : Type v} (S : Consequence L G) :
     S.MU ↔ ∃! y, Entailment.run S y ∧ Derived y.2 :=
   Physics.equationsFromInference S

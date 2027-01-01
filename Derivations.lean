@@ -35,7 +35,10 @@ public import Derivations.MassReading
 public import Derivations.Backreaction
 public import Derivations.FourteenEvents
 public import Derivations.StepSixMatter
-public import Derivations.OneVacuum
+public import Derivations.ComparisonCascade
+public import Derivations.FiniteReturns
+public import Derivations.ScalarBlind
+public import Derivations.SlotComparison
 public import Derivations.LawReturn
 public import Derivations.ChargeLink
 public import Derivations.ThermalReconstruction

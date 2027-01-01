@@ -141,6 +141,24 @@ def thermalRoots : Array Name :=
     `Physics.StationaryCoherence.contrast, `Physics.StationaryCoherence.eight,
     `Physics.StationaryCoherence.stationaryFamily]
 
+def challengeStages : Array Name := #[
+    `Physics.patternsComplete, `Physics.scorePair, `Physics.vacuumDimension,
+    `Physics.vacuumGeometry, `Physics.scalarResolution, `Physics.curvatureCoefficient]
+
+def comparisonRoots : Array Name := #[
+    `Physics.Comparison.extension, `Physics.ScoreComparison.closed_iff, `Physics.ScoreComparison.exact_anti,
+    `Physics.ScoreComparison.operator, `Physics.ScoreComparison.first,
+    `Physics.OccupationComparison.scoreCAR, `Physics.OccupationComparison.originalMirror,
+    `Physics.OccupationComparison.sphere, `Physics.OccupationComparison.radius,
+    `Physics.OccupationComparison.orbit, `Physics.OccupationPlanes.conjugation,
+    `Physics.OccupationPlanes.displacement, `Physics.SlotComparison.four,
+    `Physics.Uniform.twoProbes, `Physics.Uniform.exactVacuum,
+    `Physics.RadialComparison.exact_spectrum, `Physics.RadialComparison.direction,
+    `Physics.FiniteReturns.termination, `Physics.FiniteReturns.bounded_exact,
+    `Physics.ScalarRecovery.ground_iff, `Physics.ScalarBlind.counterexample,
+    `Physics.PlaneComparison.sample_iff, `Physics.Comparison.step_iff,
+    `Physics.Comparison.run_iff, `Physics.Comparison.complete, `Physics.Comparison.models_iff]
+
 def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.split,
     `Physics.ObserverMetric.preserves, `Physics.ObserverMetric.undo,
@@ -357,7 +375,7 @@ def derivedRoots : Array Name := #[`Physics.equationsFromInference,
     `Physics.Settling.settles, `Physics.Settling.scale, `Physics.Settling.proper,
     `Physics.Settling.interval,
     `Physics.Higgs.doublet, `Physics.Feedback.coupled, `Physics.Transport.viscosity_range,
-    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots
+    `Physics.Yukawa.channels, `Physics.Yukawa.unique_mask, `Physics.Yukawa.family_freedom] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++ comparisonRoots
 
 abbrev Owners := Std.HashMap Name Name
 abbrev Entries := Std.HashMap Name ConstantInfo
@@ -518,18 +536,20 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Physics.source, `Physics.rows, `Physics.geometric, `Physics.physicalModels, `Physics.readings]
     #[`Physics.cube, `Physics.allWords, `Physics.raw]
   let _ ← stats env owners "entailment inputs"
-    #[`Physics.Entailment.run, `Physics.Entailment.Fibre, `Physics.Axes.Matched]
+    #[`Physics.Entailment.run, `Physics.Entailment.Fibre, `Physics.Axes.Matched, `Physics.Comparison.run]
     #[`Foundation.Root.Consequence.MU, `Physics.cube, `Physics.allWords, `Physics.raw,
       `Physics.models, `Physics.physicalModels, `Physics.rows, `Physics.pair, `Physics.values,
       `Physics.atScale, `Physics.determinedLaw, `Equilibrium.Heat.fixedLaw, `Equilibrium.selectedLaw,
       `Equilibrium.answer, `Single.ground, `Equilibrium.Heat.resolved, `Dynamics.SolutionLaw.weyl,
       `Observables.massiveCovariances, `Single.standard, `InferenceOpening.matchesScores,
       `InferenceOpening.score, `FieldTheory.Cartan.FourDimensions.Admissible]
-  for n in #[`Equilibrium.Context.all_of_mu, `Equilibrium.Context.bridge_mu,
-             `Equilibrium.Context.bridge_flags] do
+  let opening := #[`Equilibrium.Context.attainable_iff, `Equilibrium.Context.all_of_mu,
+    `Equilibrium.Context.mu_of_true, `Equilibrium.Context.everyPattern,
+    `Equilibrium.Context.bridge_mu, `Equilibrium.Context.bridge_flags]
+  for n in opening do
     for (k,ci) in ← closure env #[n] do
       if let .axiomInfo _ := ci then throw <| IO.userError s!"{n} uses axiom {k}"
-  IO.println "inference opening  3 declarations checked without axioms"
+  IO.println s!"inference opening  {opening.size} declarations checked without axioms"
   let some (.thmInfo _) := env.find? `Physics.oneLaw | throw <| IO.userError "missing oneLaw"
   unless owners[`Physics.oneLaw]? == some `Solution do throw <| IO.userError "unexpected oneLaw owner"
   let inputs ← stats env owners "challenge inputs"
@@ -546,10 +566,15 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "equation transport" #[`Palomar.relations_stock] reserved
   let _ ← stats env owners "equivalence before the answer" #[`Palomar.oneLaw_iff]
     #[`Physics.oneLaw, `Physics.commonLaw, `Physics.determination, `Equilibrium.Heat.fixedLaw]
-  let _ ← stats env owners "challenge stages"
-    #[`Physics.patternsComplete, `Physics.scorePair, `Physics.vacuumDimension,
-      `Physics.vacuumGeometry, `Physics.scalarResolution, `Physics.curvatureCoefficient]
-    #[`Physics.determination, `Physics.commonLaw, `Physics.oneLaw]
+  let conclusions := #[`Physics.determination, `Physics.commonLaw, `Physics.oneLaw]
+  let _ ← stats env owners "challenge stages" challengeStages conclusions
+  let _ ← stats env owners "comparison cascade" comparisonRoots conclusions
+  let _ ← stats env owners "comparison steps" #[`Physics.Comparison.step_iff]
+    #[`Physics.Entailment.chain, `Physics.exact_answer, `Physics.determinedLaw]
+  let _ ← stats env owners "uniform probes" #[`Physics.Uniform.exactVacuum, `Physics.Uniform.twoProbes]
+    #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted]
+  let _ ← stats env owners "radial selection" #[`Physics.RadialComparison.exact_spectrum]
+    #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let one ← stats env owners "oneLaw" #[`Physics.oneLaw] #[`Physics.determination]
   for n in #[`Palomar.oneLaw_iff, `Palomar.models_iff, `Palomar.geometric_iff,
              `Palomar.relations_stock, `Palomar.field_pair_eq, `Physics.commonLaw] do
@@ -623,6 +648,13 @@ def replayChecked (selected : Entries) (tests : Array Name) : IO Unit := do
     controls fresh n
   IO.println s!"kernel replay passed  {selected.size} declarations from an empty environment"
 
+def verifyComparisons : IO Unit := do
+  initSearchPath (← findSysroot)
+  let e ← importModules #[{module := `Derivations.ComparisonCascade},
+    {module := `Derivations.FiniteReturns}, {module := `Derivations.ScalarBlind},
+    {module := `Derivations.SlotComparison}] {} 0 (level := .private)
+  replayChecked (← closure e.toKernelEnv comparisonRoots) comparisonRoots
+
 def verifyQuantum : IO Unit := do
   initSearchPath (← findSysroot)
   let e ← importModules #[{module := `Derivations.ThermalGeometry},
@@ -676,7 +708,8 @@ def verify (inventory : Bool) : IO Unit := do
       `Physics.ModeReading.weight, `Physics.VacuumWave.branching,
       `Physics.Corollaries.completion, `Physics.Corollaries.uniformIndex,
       `Physics.Opposite.balanced_iff, `Physics.Uniform.uniform_only_four,
-      `Physics.FixedLambda.vacuum, `Physics.FixedLambda.matter] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots)
+      `Physics.FixedLambda.vacuum, `Physics.FixedLambda.matter] ++ quantumRoots ++ furtherRoots ++ stepSixRoots ++ returnRoots ++ thermalRoots ++
+      challengeStages ++ comparisonRoots)
 
 end Verification
 
@@ -684,7 +717,8 @@ def main (args : List String) : IO Unit := do
   match args with
   | [] => Verification.verify false
   | ["--inventory"] => Verification.verify true
+  | ["--comparisons"] => Verification.verifyComparisons
   | ["--quantum-source"] => Verification.verifyQuantum
   | ["--thermal"] => Verification.verifyThermal
   | ["--step-six"] => Verification.verifyStepSix
-  | _ => throw <| IO.userError "expected no arguments, --inventory, --quantum-source, --step-six or --thermal"
+  | _ => throw <| IO.userError "expected no arguments, --inventory, --comparisons, --quantum-source, --step-six or --thermal"
