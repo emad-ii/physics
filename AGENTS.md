@@ -5,7 +5,7 @@
 | [Formulation.lean](Formulation.lean) | The terms of the standalone statement, using only Mathlib |
 | [Solution.lean](Solution.lean) | `Physics.oneLaw` |
 | [Bridge/](Bridge/) | Maps between the two formulations |
-| [Physics/](Physics/) | Definitions and proofs by subject |
+| [Physics/](Physics/) | Proofs by subject, built on Mathlib |
 | [Determination.lean](Determination.lean) | `Entailment.step`, `Entailment.run`, `Result` and `Physics.determination` |
 | [Derivations.lean](Derivations.lean) · [Derivations/](Derivations/) | Consequences and subject index |
 | [Limits.lean](Limits.lean) | Limits and scaling |
