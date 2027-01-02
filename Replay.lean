@@ -95,6 +95,13 @@ def derivedRoots : Array Name := #[
     `Physics.Uniform.explicit_three, `Physics.Corollaries.stable_complete]
 
 def reconstructionRoots : Array Name := #[
+    `Physics.ModeResponse.commutator_iff, `Physics.ModeResponse.returns_iff,
+    `Physics.ModeSources.source_iff,
+    `Physics.MotionModes.fromInference, `Physics.MotionModes.identified,
+    `Physics.MotionModes.high_columns, `Physics.MotionModes.triplet_columns,
+    `Physics.MotionModes.matrix_iff, `Physics.MotionModes.clock,
+    `Physics.ModeRelabelling.matches_iff, `Physics.ModeRelabelling.agrees,
+    `Physics.ModeRelabelling.decomposition, `Physics.ModeRelabelling.projector,
     `Physics.VacuumBell.quantum, `Physics.VacuumBell.fromVacuum, `Physics.VacuumBell.fromRun,
     `Physics.VacuumBell.commonSettings, `Physics.VacuumBell.fromInference,
     `Physics.VacuumBell.classical, `Physics.VacuumBell.mixture, `Physics.VacuumBell.Violation.noReproduction,
@@ -217,6 +224,8 @@ def results : Array (Array Name) := #[
   #[`Physics.Consequences.spin, `Physics.Consequences.solutions],
   #[`Physics.Consequences.car, `Equilibrium.Heat.mixed, `Equilibrium.Heat.square],
   #[`Physics.Consequences.generator],
+  #[`Physics.MotionModes.fromInference, `Physics.MotionModes.identified, `Physics.MotionModes.clock,
+    `Physics.ModeRelabelling.matches_iff, `Physics.ModeRelabelling.projector],
   #[`Physics.VacuumBell.fromInference, `Physics.VacuumBell.mixture],
   #[`Physics.Consequences.spectrum, `Physics.Consequences.realized],
   #[`Physics.Consequences.parity, `Physics.Consequences.period, `Physics.Consequences.least],
@@ -312,8 +321,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 250 do
-    throw <| IO.userError s!"expected 250 proof modules, found {modules.size}"
+  unless modules.size == 254 do
+    throw <| IO.userError s!"expected 254 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -574,8 +583,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       else if cascadeRoots.contains n || n == `Physics.Cascade.fourDimensions then `Cascade
       else `Limits.Applications
     unless owners[n]? == some owner do throw <| IO.userError s!"unexpected owner of {n}"
-  unless results.size == 45 && results.toList.eraseDups.length == 45 && results.all (fun row => !row.isEmpty) do
-    throw <| IO.userError "expected 45 distinct nonempty results"
+  unless results.size == 46 && results.toList.eraseDups.length == 46 && results.all (fun row => !row.isEmpty) do
+    throw <| IO.userError "expected 46 distinct nonempty results"
   for n in results.flatten do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
   let _ ← stats env owners s!"{results.size} results" results.flatten
@@ -592,6 +601,31 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "applications" applicationRoots
   let more ← stats env owners "derived equations" (equations ++ dimensionRoots ++ derivedRoots ++
     comparisonRoots ++ gaugeRoots ++ reconstructionRoots ++ applicationRoots)
+  let eight ← stats env owners "returning spinors" #[`Physics.MotionModes.eight_iff]
+  for (n,_) in eight do
+    if (`Physics.Affine).isPrefixOf n || n == `Physics.ModeSources.SymmetricSite then
+      throw <| IO.userError s!"returning spinors refer to {n}"
+  let _ ← stats env owners "whole-field criterion"
+    #[`Physics.ModeRelabelling.Agrees, `Physics.ModeRelabelling.Separates]
+    #[`Physics.ModeSources.SymmetricSite, `Physics.ModeSources.EqualComponents,
+      `Physics.MotionModes.Fixed, `Physics.MotionModes.Triplet, `Physics.ModeRelabelling.exchange,
+      `Physics.Clock.triplet, `Physics.Affine.eight, `Physics.Affine.mode]
+  let modes ← stats env owners "motion and coordinate permutations"
+    #[`Physics.MotionModes.fromInference, `Physics.ModeRelabelling.matches_iff,
+      `Physics.ModeRelabelling.decomposition]
+    #[`Physics.Affine.eight, `Physics.Affine.mode, `Physics.Affine.chart, `Physics.Affine.partner,
+      `Physics.Affine.mate, `Physics.Affine.spin, `Physics.Affine.triplet, `Physics.Affine.facts]
+  for (n,_) in modes do
+    if (`Physics.Clock).isPrefixOf n || (`Physics.Gauge).isPrefixOf n ||
+        (`Physics.ThermalGauge).isPrefixOf n then
+      throw <| IO.userError s!"mode recovery refers to {n}"
+  for n in #[`Physics.oneLaw, `Physics.ModeResponse.commutator_iff, `Physics.ModeResponse.slope,
+      `Physics.ModeSources.value_fixed,
+      `Physics.MotionModes.ranks, `Physics.MotionModes.resolution] do
+    unless modes.contains n do throw <| IO.userError s!"missing mode recovery dependency {n}"
+  let _ ← stats env owners "triplet identification"
+    #[`Physics.MotionModes.matrix_iff, `Physics.ModeRelabelling.projector]
+    #[`Physics.Clock.recover, `Physics.Clock.highReturn, `Physics.Clock.average]
   let bell ← stats env owners "vacuum CHSH" #[`Physics.VacuumBell.fromInference]
   for n in #[`Physics.oneLaw, `Palomar.field_pair_eq, `Physics.VacuumBell.quantum,
       `Physics.VacuumBell.commonSettings, `Physics.VacuumBell.mixture] do
