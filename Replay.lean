@@ -54,12 +54,6 @@ def directRoots : Array Name := #[
 def cascadeRoots : Array Name := #[
     `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw]
 
-def scopeRoots : Array Name := #[
-    `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
-    `Physics.Scope.retained_iff, `Physics.Scope.twoOutputs, `Physics.Scope.outputs_full,
-    `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff,
-    `Physics.Scope.outputs_of_mu, `Physics.Scope.onMU, `Physics.Scope.retained_onMU]
-
 def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.affine,
     `Physics.ThermalGauge.conjugate, `Physics.ThermalGauge.recovered, `Physics.ThermalGauge.projection,
@@ -73,50 +67,119 @@ def currentRoots : Array Name := #[
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff]
 
 def equations : Array Name := #[
-    `Physics.derivedFromRun, `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue]
+    `Physics.Cascade.fourDimensions, `Physics.derivedFromRun, `Physics.equationsFromModel, `Physics.equationsFromInference]
+
+def dimensionRoots : Array Name := #[
+    `Physics.Uniform.uniform_four, `Physics.Uniform.uniform_only_four, `Physics.Uniform.explicit_only_four,
+    `Physics.Uniform.admissible_area, `Physics.Uniform.admissible_twist, `Physics.Uniform.none_low,
+    `Physics.Uniform.three_disagree, `Physics.Uniform.onlyThree, `Physics.Uniform.uniform_counted,
+    `Physics.Uniform.uniform_uniqueVacuum]
 
 def derivedRoots : Array Name := #[
-    `Physics.Comparison.factors_iff, `Physics.Comparison.exact_iff_recover,
-    `Physics.Comparison.Exact.recover, `Physics.Comparison.Exact.universal,
-    `Physics.Comparison.Exact.samePartition, `Physics.Comparison.Exact.enlarge,
-    `Foundation.Root.Consequence.MU.fullSupport, `Physics.ScoreComparison.universal,
-    `Physics.ScoreComparison.record_iff_score, `Physics.ScoreComparison.common_iff,
-    `Physics.ScoreComparison.exactPartition, `Physics.ScoreComparison.exactRecord,
-    `Physics.ScoreComparison.plain_not_exact, `Physics.Uniform.universalDimension,
-    `Physics.Uniform.universalGravity, `Physics.Uniform.everyReader,
-    `Physics.RadialComparison.threeClasses, `Physics.RadialComparison.common_iff,
-    `Physics.RadialComparison.exactSpectrum_iff, `Physics.ScalarRecovery.universalOperators,
-    `Physics.Meeting.universalSample, `Physics.Meeting.restrictedSamples,
-    `Physics.Comparison.universalStep, `Physics.Comparison.universalPrefix,
-    `Physics.Comparison.uniqueNext,
-    `Physics.Corollaries.everyPattern, `Physics.Corollaries.onePairing,
+    `Physics.Comparison.factors_iff, `Physics.Comparison.exact_iff_recover, `Physics.Comparison.Exact.recover,
+    `Physics.Comparison.Exact.universal, `Physics.Comparison.Exact.samePartition, `Physics.Comparison.Exact.enlarge,
+    `Foundation.Root.Consequence.MU.fullSupport, `Physics.ScoreComparison.universal, `Physics.ScoreComparison.record_iff_score,
+    `Physics.ScoreComparison.common_iff, `Physics.ScoreComparison.exactPartition, `Physics.ScoreComparison.exactRecord,
+    `Physics.ScoreComparison.plain_not_exact, `Physics.Uniform.universalDimension, `Physics.Uniform.universalGravity,
+    `Physics.Uniform.everyReader, `Physics.RadialComparison.threeClasses, `Physics.RadialComparison.common_iff,
+    `Physics.RadialComparison.exactSpectrum_iff, `Physics.ScalarRecovery.universalOperators, `Physics.Meeting.universalSample,
+    `Physics.Meeting.restrictedSamples, `Physics.Comparison.universalStep, `Physics.Comparison.universalPrefix,
+    `Physics.Comparison.uniqueNext, `Physics.Corollaries.everyPattern, `Physics.Corollaries.onePairing,
     `Physics.Corollaries.scores, `Physics.Corollaries.index, `Physics.Corollaries.fourDimensions,
-    `Physics.Corollaries.twoDimensions, `Physics.Corollaries.threeDimensions,
-    `Physics.Corollaries.higherDimensions, `Physics.Corollaries.higherFlat,
-    `Physics.Corollaries.geometries, `Physics.Corollaries.correlations,
+    `Physics.Corollaries.twoDimensions, `Physics.Corollaries.threeDimensions, `Physics.Corollaries.higherDimensions,
+    `Physics.Corollaries.higherFlat, `Physics.Corollaries.geometries, `Physics.Corollaries.correlations,
     `Physics.Corollaries.planes, `Physics.Corollaries.first, `Physics.Corollaries.unique,
-    `Physics.Corollaries.answer, `Physics.Corollaries.rest, `Physics.Corollaries.completion,
-    `Physics.Corollaries.uniformIndex, `Physics.Corollaries.unconditional,
-    `Physics.Uniform.uniform_four, `Physics.Uniform.uniform_only_four,
-    `Physics.Uniform.explicit_only_four, `Physics.SlotOrbit.scalar, `Physics.SlotOrbit.diagonal,
-    `Physics.SlotOrbit.total, `Physics.BeforeProjection.stiffness,
-    `Physics.BeforeProjection.spin_test, `Physics.BeforeProjection.event,
+    `Physics.Corollaries.answer,
+    `Physics.Corollaries.uniformIndex, `Physics.Corollaries.solution, `Physics.Corollaries.entry,
+    `Physics.Corollaries.uniformStep_iff, `Physics.Corollaries.uniform_complete, `Physics.Uniform.uniform_stable,
+    `Physics.Uniform.explicit_three, `Physics.Corollaries.stable_complete]
+
+def reconstructionRoots : Array Name := #[
+    `Physics.Uniform.ordinary, `Physics.Uniform.separates_iff, `Physics.Uniform.one_answer,
+    `Physics.Uniform.full_iff, `Physics.Uniform.flat, `Physics.Uniform.zero,
+    `Physics.Uniform.actual_answer, `Physics.Uniform.invariant, `Palomar.Cartan.correspondence,
+    `Palomar.Cartan.contrast_iff, `Palomar.Cartan.dimension, `Palomar.Cartan.orientation,
+    `Palomar.Cartan.substitute, `Palomar.ByContrast.start_eq, `Palomar.ByContrast.geometry_eq,
+    `Palomar.ByContrast.exact_models, `Palomar.ByContrast.oneLaw, `Physics.InferenceLink.erase_insert,
+    `Physics.InferenceLink.insert_erase, `Physics.InferenceLink.scores, `Physics.InferenceLink.lift_iff,
+    `Physics.InferenceLink.determines, `Physics.InferenceLink.assembly, `Physics.InferenceLink.expand_iff,
+    `Physics.InferenceLink.lossless, `Physics.InferenceLink.direct, `Physics.InferenceLink.complete,
+    `Physics.InferenceLink.models, `Physics.InferenceLink.same_law, `Physics.InferenceLink.exactly_one,
+    `Physics.ThermalEight.negative, `Physics.ThermalEight.exchange, `Physics.ThermalEight.moves,
+    `Physics.ThermalEight.entry, `Physics.ThermalEight.decomposition, `Physics.ThermalEight.hidden,
+    `Physics.ThermalEight.general, `Physics.ThermalEight.matrix_value, `Physics.ThermalEight.scalar_value,
+    `Physics.ThermalEight.falling, `Physics.ThermalEight.hot, `Physics.ThermalEight.cold,
+    `Physics.ThermalEight.image, `Physics.ThermalEight.exact_range, `Physics.ThermalEight.from_solution,
+    `Physics.ThermalEight.restriction, `Physics.ThermalEight.center_scalar, `Physics.ThermalEight.five_charge,
+    `Physics.ThermalEight.centered_frequency, `Physics.ThermalEight.difference, `Physics.ThermalEight.present,
+    `Physics.ThermalEight.unseen, `Physics.ThermalEight.subfamily, `Physics.ThermalEight.eight,
+    `Physics.ThermalEight.marked, `Physics.ThermalEight.ratio, `Physics.ThermalEight.unique_state,
+    `Physics.ThermalEight.result, `Physics.Intrinsic.every_site, `Physics.Intrinsic.graph,
+    `Physics.Intrinsic.unique, `Physics.Intrinsic.domain, `Physics.Intrinsic.decoder,
+    `Physics.Intrinsic.consequence, `Physics.Intrinsic.together, `Physics.Intrinsic.output,
+    `Physics.Intrinsic.round_trip, `Physics.Intrinsic.public_graph, `Physics.PlaneDuality.dual_iff,
+    `Physics.PlaneDuality.patch_trace, `Physics.PlaneDuality.patch_iff, `Physics.CurvatureLaw.coefficient,
+    `Physics.CurvatureLaw.read, `Physics.CurvatureLaw.scalar_iff, `Physics.CurvatureLaw.exists_scalar,
+    `Physics.CurvatureLaw.contrast_iff, `Physics.CurvatureLaw.thermal_iff, `Physics.CurvatureLaw.substitute,
+    `Physics.CurvatureLaw.every, `Physics.CurvatureLaw.same_models, `Physics.CurvatureLaw.recovery,
+    `Physics.CurvatureLaw.together, `Physics.ScoreDistance.firstMatrix, `Physics.ScoreDistance.full,
+    `Physics.ScoreDistance.zero, `Physics.ScoreDistance.value, `Physics.ScoreDistance.fixes,
+    `Physics.ScoreDistance.relations_iff, `Palomar.ByDistance.geometry_eq, `Palomar.ByDistance.exact_models,
+    `Physics.ScoreDistance.nonzero_iff, `Physics.Cascade.inferenceOfRelations,
+    `Physics.Cascade.existence, `Physics.Cascade.uniqueCompletion, `Physics.Cascade.pattern_iff,
+    `Physics.Cascade.patternDetermination, `Physics.Cascade.reconstruction]
+
+def applicationRoots : Array Name := #[
+    `Physics.SlotOrbit.scalar, `Physics.SlotOrbit.diagonal, `Physics.SlotOrbit.total,
+    `Physics.BeforeProjection.stiffness, `Physics.BeforeProjection.spin_test, `Physics.BeforeProjection.event,
     `Physics.SignedMass.fromRun, `Physics.SignedMass.fibre, `Physics.SignedMass.spectrum,
-    `Physics.ResolvedTransport.any_viscosity, `Physics.ResolvedTransport.binary,
-    `Physics.ResolvedTransport.collision_test, `Physics.ResolvedTransport.limit_constant,
-    `Physics.ResolvedTransport.monotone_constant, `Physics.ResolvedTransport.thermal_vortex,
+    `Physics.ResolvedTransport.any_viscosity, `Physics.ResolvedTransport.binary, `Physics.ResolvedTransport.collision_test,
+    `Physics.ResolvedTransport.limit_constant, `Physics.ResolvedTransport.monotone_constant, `Physics.ResolvedTransport.thermal_vortex,
     `Physics.Dirac.fromRun, `Physics.Gravity.sourced_iff, `Physics.Gravity.electrovac,
     `Physics.Gravity.source_iff, `Physics.Gravity.kottler, `Physics.Gravity.friedmann,
-    `Physics.Gravity.linearized_wave_iff, `Physics.Gravity.area_law,
-    `Physics.Transport.kinetic_limit, `Physics.EightMaxwell.radiation,
-    `Physics.EightMaxwell.pure_iff, `Physics.EightMaxwell.feedback,
+    `Physics.Gravity.linearized_wave_iff, `Physics.Gravity.area_law, `Physics.Transport.kinetic_limit,
+    `Physics.EightMaxwell.radiation, `Physics.EightMaxwell.pure_iff, `Physics.EightMaxwell.feedback,
     `Physics.RoundGauge.distinguished, `Physics.RoundGauge.unit_probe, `Physics.Higgs.doublet,
-    `Physics.Transport.viscosity_range, `Physics.Corollaries.entry,
-    `Physics.Corollaries.uniformStep_iff, `Physics.Corollaries.uniform_complete,
-    `Physics.Uniform.admissible_area, `Physics.Uniform.admissible_twist, `Physics.Uniform.none_low,
-    `Physics.Uniform.three_disagree, `Physics.Uniform.uniform_counted,
-    `Physics.Uniform.uniform_uniqueVacuum, `Physics.Uniform.uniform_stable,
-    `Physics.Uniform.explicit_three, `Physics.Corollaries.stable_complete]
+    `Physics.Transport.viscosity_range, `Physics.ScalarMixture.two_levels, `Physics.ScalarMixture.single_iff,
+    `Physics.ScalarMixture.stable, `Physics.ScalarMixture.at_zero, `Physics.ScalarMixture.tail_weight,
+    `Physics.ScalarMixture.unit_weight, `Limits.Spherical.horizons, `Physics.ScalarMixture.any_two,
+    `Physics.ScalarMixture.unique_in_solution, `Physics.ScalarMixture.chord_iff_operator, `Physics.ThermalGauge.coordinates,
+    `Physics.clockFromCorrelation, `Physics.extendedFromInference, `Physics.extendedFromModel,
+    `Physics.EventPairs.complete, `Physics.EventPairs.four, `Physics.EventPairs.least,
+    `Physics.EventPairs.missing, `Physics.EventPairs.finite, `Physics.EventPairs.needed,
+    `Physics.EventPairs.minimum, `Physics.CurrentPurity.unique, `Physics.CurrentPurity.alternative_iff,
+    `Physics.CurrentPurity.exists_iff, `Physics.CurrentPurity.normalized, `Physics.CurrentPurity.sharp,
+    `Physics.CurrentPurity.minimum, `Physics.CurrentPurity.pure, `Physics.CurrentPurity.mixed,
+    `Physics.CurrentPurity.paired, `Physics.CurrentPurity.one, `Physics.CurrentPurity.same_segment,
+    `Physics.CurrentPurity.change_scalar, `Physics.CurrentPurity.frequency_iff, `Physics.FourteenEvents.least,
+    `Physics.FourteenEvents.fourteen, `Physics.Alike.metricMirror_iff, `Physics.EightCurrent.observe_K,
+    `Physics.EightCurrent.low_zero_iff, `Physics.EightCurrent.silentPart_iff, `Physics.EightCurrent.ambient_zero_iff,
+    `Physics.EightCurrent.ambient_kernel, `Physics.EightCurrent.ambient_rank, `Physics.ThermalEight.from_law,
+    `Physics.ThermalEight.one_answer, `Physics.Recovered.physical, `Physics.Recovered.universal,
+    `Physics.Recovered.all_scales, `Physics.ClockProjection.classify, `Physics.ClockProjection.identify,
+    `Physics.ClockProjection.observed, `Physics.ClockProjection.yangMills, `Physics.ClockProjection.higgs,
+    `Physics.ObserverMetric.fibre, `Physics.ObserverMetric.generator_eq, `Physics.ObserverData.light,
+    `Physics.ObserverData.energy, `Physics.TidalObservers.complete, `Physics.TidalObservers.retained,
+    `Physics.CurvatureDynamics.together, `Physics.HiddenConnection.derivative, `Physics.BianchiEvolution.determined,
+    `Physics.WaveSymbol.range, `Physics.Polarization.dimension, `Physics.Polarization.characteristic,
+    `Physics.VacuumWave.retained, `Physics.VacuumWave.propagation, `Physics.VacuumWave.slopes,
+    `Physics.VacuumWave.branching, `Physics.FixedLambda.exchange, `Physics.FixedLambda.matter,
+    `Physics.FixedLambda.vacuum, `Physics.FixedLambda.fromRun, `Physics.MatterDuality.inverse,
+    `Physics.MatterDuality.equivalent, `Physics.freeFallMeasurement_iff, `Physics.freeFall_pair,
+    `Physics.freeFall_matrix, `Physics.extendedFromRun, `Physics.applicationsOfSolution, `Physics.applications,
+    `Physics.reconstructionWithApplications, `Physics.ScaleRigidity.fromRun, `Physics.PlaneConnection.coupling,
+    `Physics.TidalOrbit.recover, `Physics.TidalOrbit.horizon, `Physics.TidalOrbit.spin,
+    `Physics.FluidProjection.fromRun, `Physics.HorizonModes.fromRun, `Physics.ClockProjection.signed_clock,
+    `Physics.ClockProjection.sine_negative, `Physics.CurrentPurity.recovered, `Physics.FrameSigns.table,
+    `Physics.FrameSigns.metric_same, `Physics.MassReading.rate, `Physics.MassReading.returns,
+    `Physics.MassReading.vacuum_gap, `Physics.MassReading.split, `Physics.MassReading.static,
+    `Physics.MassReading.rest_energy, `Physics.MassReading.mode_energy, `Physics.Operators.schrodingerRobertson,
+    `Physics.Operators.robertson, `Physics.Operators.ehrenfest, `Physics.Operators.ehrenfestMoving,
+    `Physics.Operators.vonNeumann, `Physics.Operators.traceDual, `Physics.Operators.expectationRate,
+    `Physics.Operators.rateBound, `Physics.ThermalReturn.free_energy, `Physics.ThermalReturn.returns,
+    `Physics.ThermalReconstruction.pairReadings, `Physics.ThermalReconstruction.rigidity, `Physics.ThermalReconstruction.characterization,
+    `Physics.ThermalReconstruction.uniqueFamily, `Physics.ThermalReconstruction.family_iff, `Physics.ThermalReconstruction.run_iff,
+    `Physics.ThermalReconstruction.public_iff, `Physics.FlowSymmetry.clock_and_pairs, `Physics.FlowSymmetry.state_iff]
 
 def results : Array (Array Name) := #[
   #[`Physics.Result.informative],
@@ -181,7 +244,7 @@ def localEntries (env : Environment) : IO Owners := do
   if (env.getModuleIdx? `Challenge).isSome then
     throw <| IO.userError "Challenge was imported in the proof environment"
   let files := (← (src / "Physics").walkDir) ++ (← (src / "Bridge").walkDir) ++
-    (← (src / "Derivations").walkDir) ++
+    (← (src / "Derivations").walkDir) ++ (← (src / "Limits").walkDir) ++
     #[src / "Determination.lean", src / "Limits.lean",
       src / "Formulation.lean", src / "Solution.lean", src / "Cascade.lean"]
   for f in files do
@@ -225,8 +288,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 104 do
-    throw <| IO.userError s!"expected 104 proof modules, found {modules.size}"
+  unless modules.size == 237 do
+    throw <| IO.userError s!"expected 237 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -391,8 +454,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Palomar.Candidate, `Palomar.physicalModels] #[`Palomar.Consequence.MU, `Physics.commonLaw]
   for (n,_) in inputs do
     unless owners[n]! == `Formulation do throw <| IO.userError s!"equations use a proof module at {n}"
-  let _ ← stats env owners "native dimensions" #[`Palomar.Native.unique_stock]
-    #[`Physics.RealContinuation.onlyFour]
+  let _ ← stats env owners "every dimension" #[`Palomar.Cartan.unique_stock]
+    #[`Physics.RealContinuation.onlyFour, `Physics.Uniform.onlyThree, `Physics.Uniform.uniform_only_four]
   let reserved := #[`Palomar.Consequence.MU, `Foundation.Root.Consequence.MU, `Physics.physicalModels,
     `Single.ground, `Single.standard, `Observables.massiveCovariances, `Equilibrium.Heat.fixedLaw,
     `Physics.commonLaw, `Physics.determination]
@@ -407,7 +470,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "comparison steps" #[`Physics.Comparison.step_iff]
     #[`Physics.Entailment.chain, `Physics.exact_answer, `Physics.determinedLaw]
   let _ ← stats env owners "uniform probes" #[`Physics.Uniform.exactVacuum, `Physics.Uniform.twoProbes]
-    #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted]
+    #[`Physics.Uniform.uniform_only_four, `Physics.Uniform.uniform_stable, `Physics.Uniform.uniform_counted,
+      `Physics.Uniform.onlyThree]
   let _ ← stats env owners "radial selection" #[`Physics.RadialComparison.exact_spectrum]
     #[`Single.ScalarTest, `Observables.massiveCovariances, `Observables.scalarCovarianceFibre]
   let cascade ← stats env owners "comparison proof of oneLaw" #[`Physics.Cascade.oneLaw]
@@ -418,6 +482,51 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
              `Physics.Comparison.presents_at, `Physics.Comparison.positive_iff,
              `Physics.Uniform.anyTwo, `Physics.ScoreComparison.firstWith] ++ cascadeRoots do
     unless cascade.contains n do throw <| IO.userError s!"unused part of the cascade proof {n}"
+  let relation ← closure env #[`Physics.CurvatureLaw.fitsLaw] (some owners)
+  let denied := #[`Foundation.Root.Consequence.MU, `Physics.pair, `Physics.values, `Physics.atScale,
+    `Physics.determinedLaw, `Equilibrium.Heat.fixedLaw, `Equilibrium.selectedLaw, `Equilibrium.answer,
+    `Single.ground, `Equilibrium.Heat.resolved, `Dynamics.SolutionLaw.weyl, `Single.standard,
+    `Observables.massiveCovariances, `Single.Dimension.fourPass,
+    `Physics.SoundDistinction.Distinction, `Physics.SoundDistinction.patch,
+    `Physics.SoundDistinction.signal, `Physics.OwnPlanes.meet, `Physics.OwnPlanes.responds,
+    `Single.einstein, `Physics.Direct.atParameter, `Physics.Direct.fitsLaw, `Physics.Direct.complete,
+    `Physics.Comparison.run, `Physics.Entailment.run, `Physics.Trial,
+    `FieldTheory.Foundation.thetaMatrix, `Palomar.Planar.mirror, `Single.ScalarTest,
+    `Physics.Mutual.uniform5, `Physics.ThermalClosure.probePower, `Physics.ThermalClosure.invisible,
+    `Physics.PlaneWeights.hotTable, `Physics.CurvatureLaw.together, `Physics.Intrinsic.decodes]
+  for n in denied do
+    if (env.find? n).isNone then throw <| IO.userError s!"Unknown exclusion {n}"
+    if relation.contains n then throw <| IO.userError s!"Relation reaches excluded name {n}"
+  for n in #[`Physics.SoundDistinction.operator, `Physics.SoundDistinction.addressable,
+      `Physics.CurvatureLaw.thermal, `Physics.Uniform.Distinguish, `Physics.measuredBracket,
+      `Physics.PlaneDuality.internal, `Physics.PlaneDuality.dual, `Physics.PlaneDuality.patches] do
+    unless relation.contains n do throw <| IO.userError s!"Missing defining dependency {n}"
+  IO.println s!"Law relation {relation.size} entries, {denied.size} checked exclusions"
+  let proof ← closure env #[`Physics.CurvatureLaw.substitute, `Physics.CurvatureLaw.every,
+    `Physics.CurvatureLaw.recovery] (some owners)
+  for n in #[`Physics.Direct.complete, `Physics.Direct.atParameter_iff,
+      `Physics.Direct.exists_meeting, `Physics.determinedLaw, `Physics.geometryFacts,
+      `Physics.atScale, `Physics.determination, `Physics.oneLaw,
+      `Physics.Intrinsic.together, `Physics.CurvatureLaw.together] do
+    if (env.find? n).isNone then throw <| IO.userError s!"Unknown exclusion {n}"
+    if proof.contains n then throw <| IO.userError s!"Substitution proof reaches {n}"
+  IO.println s!"Local substitution and recovery {proof.size} entries, independent of the global uniqueness proofs"
+  let distance ← stats env owners "one measured distance" #[`Physics.ScoreDistance.relations]
+    #[`Palomar.Consequence.MU, `Palomar.relations, `Palomar.matchesScores,
+      `Single.ground, `FieldTheory.Foundation.thetaMatrix, `Physics.determinedLaw, `Physics.oneLaw]
+  for n in #[`Palomar.score, `Palomar.patterns, `Palomar.Cartan.byContrast, `Palomar.Planar.planes] do
+    unless distance.contains n do throw <| IO.userError s!"distance relation missing {n}"
+  let _ ← stats env owners "score substitution" #[`Physics.ScoreDistance.relations_iff]
+    #[`Physics.determination, `Physics.oneLaw, `Physics.Cascade.oneLaw, `Physics.Direct.complete]
+  let inference ← stats env owners "inference from one configuration"
+    #[`Physics.Cascade.inferenceOfRelations]
+    #[`Physics.determination, `Physics.oneLaw, `Physics.Cascade.oneLaw, `Physics.determinedLaw]
+  unless inference.contains `Physics.scorePair do
+    throw <| IO.userError "configuration bypasses the scores of the inference system"
+  let pattern ← stats env owners "support of the score distance" #[`Physics.ScoreDistance.nonzero_iff]
+    #[`Physics.oneLaw, `Physics.determination, `Physics.determinedLaw]
+  for n in #[`Palomar.patterns, `Palomar.score, `Palomar.Consequence.CI] do
+    unless pattern.contains n do throw <| IO.userError s!"inference support missing {n}"
   let one ← stats env owners "oneLaw" #[`Physics.oneLaw] #[`Physics.determination]
   for n in #[`Palomar.oneLaw_iff, `Palomar.models_iff, `Palomar.geometric_iff,
              `Palomar.relations_stock, `Palomar.field_pair_eq, `Physics.commonLaw] do
@@ -430,24 +539,35 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected derived theorem {n}"
     let some owner := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
     unless (`Derivations).isPrefixOf owner do throw <| IO.userError s!"unexpected owner of {n}"
-  for n in cascadeRoots ++ directRoots ++ scopeRoots ++ equations do
+  for n in dimensionRoots do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
-    unless owners[n]? == some `Cascade do throw <| IO.userError s!"unexpected owner of {n}"
+    let some owner := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
+    unless (`Bridge).isPrefixOf owner do throw <| IO.userError s!"unexpected owner of {n}"
+  for n in cascadeRoots ++ directRoots ++ equations do
+    let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
+    let owner := if directRoots.contains n && n != `Physics.Recovery.consequences then
+      `Derivations.Direct
+      else if cascadeRoots.contains n || n == `Physics.Cascade.fourDimensions then `Cascade
+      else `Limits.Applications
+    unless owners[n]? == some owner do throw <| IO.userError s!"unexpected owner of {n}"
   unless results.size == 41 && results.toList.eraseDups.length == 41 && results.all (fun row => !row.isEmpty) do
     throw <| IO.userError "expected 41 distinct nonempty results"
   for n in results.flatten do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
   let _ ← stats env owners s!"{results.size} results" results.flatten
-  let more ← stats env owners "derived equations" (equations ++ derivedRoots ++ comparisonRoots ++ gaugeRoots)
-  let _ ← stats env owners "scope" scopeRoots
-  let fixed ← stats env owners "fixed predicates"
-    #[`Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff]
-  for (n,_) in fixed do
-    unless owners[n]! == `Cascade || owners[n]! == `Formulation do
-      throw <| IO.userError s!"unexpected dependency of the fixed predicate comparison {n}"
-  let _ ← stats env owners "deleting comparisons"
-    #[`Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff]
-    (conclusions ++ #[`Palomar.oneLaw_iff, `Physics.exact_answer, `Physics.raw_answer])
+  for n in reconstructionRoots ++ applicationRoots do
+    let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"expected theorem {n}"
+    let some m := owners[n]? | throw <| IO.userError s!"missing owner for {n}"
+    if applicationRoots.contains n then
+      unless (`Limits).isPrefixOf m do throw <| IO.userError s!"unexpected application owner {n} in {m}"
+    else unless m == `Cascade || (`Derivations).isPrefixOf m do
+      throw <| IO.userError s!"unexpected reconstruction owner {n} in {m}"
+  let core ← stats env owners "reconstruction" reconstructionRoots
+  for (n,_) in core do
+    if (`Limits).isPrefixOf owners[n]! then throw <| IO.userError s!"reconstruction depends on limits via {n}"
+  let _ ← stats env owners "applications" applicationRoots
+  let more ← stats env owners "derived equations" (equations ++ dimensionRoots ++ derivedRoots ++
+    comparisonRoots ++ gaugeRoots ++ reconstructionRoots ++ applicationRoots)
   let _ ← stats env owners "thermal measurements"
     #[`Physics.ThermalGauge.correlation, `Physics.ThermalGauge.chargeMatrix,
       `Physics.ThermalGauge.stabilizer, `Physics.ThermalGauge.special, `Physics.ThermalGauge.PreservesKernel]
@@ -481,17 +601,27 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   for (n,_) in main do used := used.insert owners[n]!
   let mut single : Std.HashSet Name := {}
   for (n,_) in one do single := single.insert owners[n]!
+  let missing := owners.valuesArray.toList.eraseDups.filter fun m =>
+    (`Limits).isPrefixOf m && m != `Limits && !derived.contains m
+  unless missing.isEmpty do throw <| IO.userError s!"unreferenced application modules {missing}"
   for m in owners.valuesArray do
     if m == `Solution || m == `Formulation || (`Bridge).isPrefixOf m then
       unless single.contains m do throw <| IO.userError s!"no oneLaw proof path into {m}"
       if used.contains m then throw <| IO.userError s!"determination uses the restatement {m}"
+    else if m == `Derivations.Direct then
+      unless route.contains `Physics.Direct.complete && owners[`Physics.Direct.complete]? == some m do
+        throw <| IO.userError "Direct argument missing from Derivations.Direct"
+      if single.contains m || used.contains m then throw <| IO.userError s!"unexpected dependency on {m}"
     else if m == `Cascade then
       if single.contains m || used.contains m then
         throw <| IO.userError s!"unexpected dependency on {m}"
     else if (`Derivations).isPrefixOf m then
       unless derived.contains m do throw <| IO.userError s!"no derivation proof path into {m}"
       if single.contains m || used.contains m then throw <| IO.userError s!"unexpected dependency on {m}"
-    else if m != `Limits && !used.contains m then
+    else if (`Limits).isPrefixOf m then
+      if m != `Limits && !derived.contains m then throw <| IO.userError s!"no proof path to {m}"
+      if single.contains m || used.contains m then throw <| IO.userError s!"main proof depends on {m}"
+    else if !used.contains m then
       throw <| IO.userError s!"no determination proof path into {m}"
   IO.println s!"additional declarations used by the limits {all.size-main.size}"
 
@@ -535,7 +665,7 @@ def verifyComparisons : IO Unit := do
 
 def verify (inventory : Bool) : IO Unit := do
   initSearchPath (← findSysroot)
-  let e ← importModules #[{module := `Solution}, {module := `Cascade}] {} 0 (level := .private)
+  let e ← importModules #[{module := `Solution}, {module := `Cascade}, {module := `Limits.All}] {} 0 (level := .private)
   let owners ← localEntries e
   let env := e.toKernelEnv
   inspect env owners
@@ -544,8 +674,8 @@ def verify (inventory : Bool) : IO Unit := do
     return
   let selected ← closure env owners.keysArray
   let tests := #[`Physics.oneLaw, `Palomar.oneLaw_iff, `Physics.physical] ++ roots ++
-    challengeStages ++ comparisonRoots ++ distinctionRoots ++ directRoots ++ cascadeRoots ++ scopeRoots ++ gaugeRoots ++ currentRoots ++
-    equations ++ derivedRoots ++ results.flatten
+    challengeStages ++ comparisonRoots ++ distinctionRoots ++ directRoots ++ cascadeRoots ++ gaugeRoots ++ currentRoots ++
+    equations ++ dimensionRoots ++ derivedRoots ++ reconstructionRoots ++ applicationRoots ++ results.flatten
   replayChecked selected tests.toList.eraseDups.toArray
 
 end Verification

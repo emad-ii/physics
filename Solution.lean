@@ -23,21 +23,25 @@ theorem scorePair {L : Type u} {G : Type v} (S : Palomar.Consequence L G)
   rw [Palomar.matchesScores_stock, Palomar.mu_stock]
   exact Physics.scored S.stock d p
 
-theorem vacuumDimension (H : ℝ) (d : ℕ) :
-    (∃! V, Palomar.Native.realized (Palomar.Native.problem H d) V) ↔ d+2 = 4 := by
-  rw [Palomar.Native.unique_stock, Physics.RealContinuation.uniqueVacuum]
-  omega
+theorem vacuumDimension (H : ℝ) (n : ℕ) :
+    (∃! V, Palomar.Cartan.realized H n V) ↔ n+1 = 4 := by
+  rw [Palomar.Cartan.unique_stock]
+  exact Uniform.uniform_uniqueVacuum H n
 
-theorem vacuumGeometry (H : ℝ) (v : Palomar.Patch) :
-    Palomar.Native.accepts H 2 v ↔
-      let Γ : Palomar.Connection := fun x a b c =>
+theorem vacuumGeometry (H : ℝ) (v : Palomar.Patch 3) :
+    Palomar.Cartan.accepts H ⟨3,v⟩ ↔
+      let Γ : Palomar.Connection 3 := fun x a b c =>
         (Palomar.Cartan.bracket v.E x a b c - Palomar.Cartan.bracket v.E x b c a +
           Palomar.Cartan.bracket v.E x c a b) / 2
       Palomar.Cartan.regular v ∧ Set.EqOn v.Γ Γ v.U ∧
         ∀ x ∈ v.U, ∀ i j,
           (∑ k : Fin 4, Palomar.Cartan.sign k * Palomar.Cartan.curvature v.E Γ x k i k j) =
             3*H^2 * Palomar.Cartan.metric i j := by
-  rw [Palomar.Native.accepts_stock, Physics.accepted_iff]
+  have four : Palomar.Cartan.accepts H ⟨3,v⟩ ↔ Physics.accepted H 2 ⟨v.E,v.Γ,v.U⟩ := by
+    rw [Palomar.Cartan.accepts_stock]
+    refine ⟨fun ⟨w,e,h⟩ => ?_,fun h => ⟨_,rfl,h⟩⟩
+    rwa [Palomar.Spacetime.lift_injective (a₁ := ⟨v.E,v.Γ,v.U⟩) e]
+  rw [four, Physics.accepted_iff]
   simp only [Single.einstein, Single.tangent_metric, neg_mul_neg]
   rfl
 

@@ -1,7 +1,7 @@
 module
 
 public import Physics.Cascade.Gauge
-public import Derivations.YangMills
+public import Limits.YangMills
 import Batteries.Tactic.OpenPrivate
 import all Physics.Cascade.Gauge
 
