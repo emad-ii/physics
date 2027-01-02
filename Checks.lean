@@ -385,6 +385,19 @@ example (u : ThermalGauge.U 5) : let C := ThermalGauge.correlation (y.2.2 h) b
     KernelSymmetry.Compatible C u ↔ u ∈ ThermalGauge.special C :=
   KernelSymmetry.fromSolution r h b u
 
+example {i j : Fin 3} (ij : i ≠ j) (u : ThermalGauge.U 5) :
+    let C := ThermalGauge.correlation (y.2.2 h) b
+    u ∈ ThermalGauge.stabilizer C ∧ MatterAction.Isometry i j ((MatterAction.chart ij).action u) ↔
+      ∃! p : ThermalGauge.S32, ThermalGauge.embed p.val = u :=
+  MatterAction.fromSolution r h b ij u
+
+omit r in
+example {i j : Fin 3} (ij : i ≠ j) :
+    Function.Injective ((MatterAction.chart ij).onKernel ij) ∧
+    Module.finrank ℂ (MatterAction.nullSpace i j) = 51 ∧
+    Function.Bijective (MatterAction.address : MatterAction.Kept → Family.Words 3 5 ⊕ Fin 3) :=
+  ⟨(MatterAction.chart ij).faithful ij, MatterAction.dimension ij, MatterAction.packets⟩
+
 end
 
 open Lean in
@@ -459,6 +472,13 @@ run_cmd do
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
     `Physics.DeterminantOne.agree, `Physics.DeterminantOne.fromSolution,
     `Physics.KernelSymmetry.preserves_iff, `Physics.KernelSymmetry.direction, `Physics.KernelSymmetry.fromSolution,
+    `Physics.OccupationKernel.complete, `Physics.OccupationKernel.matches_iff, `Physics.OccupationKernel.cancellation,
+    `Physics.MatterAction.uniqueLayout, `Physics.MatterAction.charts, `Physics.MatterAction.Chart.graph,
+    `Physics.MatterAction.minors, `Physics.MatterAction.Chart.diagonal, `Physics.MatterAction.Chart.original,
+    `Physics.MatterAction.Chart.stabilizer, `Physics.MatterAction.Chart.isometry, `Physics.MatterAction.Chart.direction,
+    `Physics.MatterAction.fromSolution, `Physics.MatterAction.Chart.faithful, `Physics.MatterAction.packets,
+    `Physics.MatterAction.Chart.charges, `Physics.MatterAction.dimension, `Physics.MatterAction.Chart.families,
+    `Physics.MatterAction.equivalent,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
     `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
     `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.Corollaries.solution,

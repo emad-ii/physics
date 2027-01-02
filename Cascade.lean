@@ -7,7 +7,7 @@ public import Derivations.CommonSignal
 public import Derivations.ScoreDistance
 public import Derivations.VacuumBell
 public import Derivations.ModeRelabelling
-public import Derivations.KernelSymmetry
+public import Derivations.MatterFamilies
 
 @[expose] public section
 
