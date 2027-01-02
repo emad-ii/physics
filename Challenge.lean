@@ -459,6 +459,13 @@ end
 end Palomar
 
 namespace Physics
+
+/-
+Seven theorems, stated here and proved in Solution.lean.
+Each `sorry` is a deliberate blank. Solution.lean has none.
+`lake run verify` checks that the statements match exactly.
+-/
+
 universe u v
 
 set_option warningAsError false in
