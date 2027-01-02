@@ -65,7 +65,14 @@ def gaugeRoots : Array Name := #[
     `Physics.DeterminantOne.linear_iff, `Physics.DeterminantOne.cubic_iff, `Physics.DeterminantOne.agree,
     `Physics.DeterminantOne.direction, `Physics.DeterminantOne.fromSolution,
     `Physics.KernelSymmetry.preserves_iff, `Physics.KernelSymmetry.diagonal, `Physics.KernelSymmetry.in_basis,
-    `Physics.KernelSymmetry.direction, `Physics.KernelSymmetry.fromSolution]
+    `Physics.KernelSymmetry.direction, `Physics.KernelSymmetry.fromSolution,
+    `Physics.OccupationKernel.complete, `Physics.OccupationKernel.matches_iff, `Physics.OccupationKernel.cancellation,
+    `Physics.MatterAction.uniqueLayout, `Physics.MatterAction.charts, `Physics.MatterAction.Chart.graph,
+    `Physics.MatterAction.minors, `Physics.MatterAction.Chart.diagonal, `Physics.MatterAction.Chart.original,
+    `Physics.MatterAction.Chart.stabilizer, `Physics.MatterAction.Chart.isometry, `Physics.MatterAction.Chart.direction,
+    `Physics.MatterAction.fromSolution, `Physics.MatterAction.Chart.faithful, `Physics.MatterAction.packets,
+    `Physics.MatterAction.Chart.charges, `Physics.MatterAction.dimension, `Physics.MatterAction.Chart.families,
+    `Physics.MatterAction.equivalent]
 
 def currentRoots : Array Name := #[
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff]
@@ -361,8 +368,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 262 do
-    throw <| IO.userError s!"expected 262 proof modules, found {modules.size}"
+  unless modules.size == 269 do
+    throw <| IO.userError s!"expected 269 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -729,8 +736,18 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       `Physics.DeterminantOne.Pairs, `Physics.DeterminantOne.Cancels]
   for n in #[`Physics.Pairing.orderedForm, `Physics.Pairing.transported, `Physics.ThermalGauge.stabilizer] do
     unless kernel.contains n do throw <| IO.userError s!"missing kernel input {n}"
+  let action ← stats env owners "matter action and signed pairing"
+    #[`Physics.MatterAction.act, `Physics.MatterAction.actual, `Physics.MatterAction.Isometry,
+      `Physics.MatterAction.Preserves]
+    #[`Physics.ThermalGauge.special, `Physics.ThermalGauge.S32, `Physics.ThermalGauge.det,
+      `Physics.DeterminantOne.Pairs, `Physics.DeterminantOne.Cancels,
+      `Physics.Gauge.hypercharge, `Physics.Gauge.charge]
+  for n in #[`Physics.Pairing.orderedForm, `Physics.Pairing.transported, `Physics.MatterAction.cofactors,
+             `Physics.MatterAction.wedge, `Physics.MatterAction.contragredient] do
+    unless action.contains n do throw <| IO.userError s!"missing matter action input {n}"
   let _ ← stats env owners "thermal symmetry from a solution"
     #[`Physics.DeterminantOne.fromSolution, `Physics.KernelSymmetry.fromSolution,
+      `Physics.MatterAction.fromSolution, `Physics.MatterAction.Chart.families,
       `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
       `Physics.ThermalGauge.centerFromSolution] conclusions
   let consequences ← stats env owners "consequences of a model" #[`Physics.equationsFromModel]

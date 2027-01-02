@@ -37,7 +37,7 @@ private theorem fixed {u v : Addr} (h : anchor u = some v) : anchor v = some v :
   · exact h
   · rfl
 
-private theorem kernel : OrderedKernel := by
+theorem kernel : OrderedKernel := by
   have table := TwoClocks.proved Clock.facts Grade.facts
   have g := graphFacts table
   have m := Rotation.matchings table restriction Rotation.lift (Rotation.facts table restriction Grade.facts)
