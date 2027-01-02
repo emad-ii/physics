@@ -172,18 +172,16 @@ end
 
 noncomputable section
 namespace Palomar
-def Patch.stock (p : Patch) : Single.Patch := ⟨p.E, p.Γ, p.U⟩
-def patchEquiv : Patch ≃ Single.Patch where
-  toFun := Patch.stock
-  invFun p := ⟨p.E, p.Γ, p.U⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-def Geometry.stock (g : Geometry) : Single.Geometry :=
-  ⟨g.coefficient, g.planes, g.patch.stock⟩
-def geometryEquiv : Geometry ≃ Single.Geometry where
-  toFun := Geometry.stock
-  invFun g := ⟨g.coefficient, g.planes, patchEquiv.symm g.patch⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+def Spacetime.lift (p : Single.Patch) : Spacetime := ⟨3, p.E, p.Γ, p.U⟩
+theorem Spacetime.lift_injective : Function.Injective Spacetime.lift := by
+  rintro ⟨_,_,_⟩ ⟨_,_,_⟩ h
+  cases h
+  rfl
+def Geometry.lift (g : Single.Geometry) : Geometry :=
+  ⟨g.coefficient, g.planes, .lift g.patch⟩
+theorem Geometry.lift_injective : Function.Injective Geometry.lift := by
+  rintro ⟨a,b,p⟩ ⟨c,d,q⟩ h
+  obtain ⟨h1,h2,h3⟩ := Geometry.mk.inj h
+  exact congr (congrArg₂ _ h1 h2) (Spacetime.lift_injective h3)
 end Palomar
 end

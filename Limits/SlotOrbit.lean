@@ -1,6 +1,6 @@
 module
 
-public import Derivations.SignedMass
+public import Limits.SignedMass
 
 @[expose] public section
 

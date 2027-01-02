@@ -1,7 +1,7 @@
 module
 
-public import Derivations.BeforeProjection
-public import Derivations.Dirac
+public import Limits.BeforeProjection
+public import Limits.Dirac
 
 @[expose] public section
 

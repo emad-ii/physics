@@ -3,6 +3,7 @@ module
 import Lean
 public import Solution
 public import Cascade
+public import Limits.All
 
 @[expose] public section
 
@@ -44,15 +45,16 @@ example {L : Type u} {G : Type v} {S : Consequence L G} (m : S.MU) (H : ℝ) (x 
   · exact fields
   · exact ops
 
-example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
-    let J : Set Physics.Node := {i | i ≠ .words}
-    (∃! z, Physics.Scope.outputs S J z) ∧ ¬∃! y, Physics.Scope.retained S J y := by
-  refine ⟨(Physics.Scope.onMU S m _).mpr (fun _ h => h),fun one => ?_⟩
-  have e := (Physics.Scope.retained_onMU S m _).mp one
-  have h : Physics.Node.words ∈ ({i : Physics.Node | i ≠ .words} : Set Physics.Node) := by
-    rw [e]
-    exact Set.mem_univ _
-  exact h rfl
+example {L : Type u} {G : Type v} (S : Palomar.Consequence L G)
+    (h : Palomar.Cal) (n p C g) :
+    Palomar.relations S h.val n p C g ↔
+      ∃! z, z ∈ Palomar.physicalModels S ∧ ∃! r, (z.1 h).covers n p C g r :=
+  Physics.Cascade.uniqueCompletion S h n p C g
+
+example {L : Type u} {G : Type v} (S : Palomar.Consequence L G) (h : Palomar.Cal) :
+    ((∃ n p C g, Palomar.relations S h.val n p C g) ↔ S.MU) ∧
+      (S.MU ↔ ∃! z, z ∈ Palomar.physicalModels S) :=
+  Physics.Cascade.existence S h
 
 section
 variable {L : Type u} {G : Type v} (S : Consequence L G)
@@ -96,7 +98,11 @@ example (H : ℝ) (r) : (Uniform.uniform 3 H).admissible r ↔
     (Physics.RealContinuation.fourDimensional H).admissible r :=
   (Uniform.atFour H r.1 r.2).trans (Physics.Axes.matched H _ _).symm
 
-example : ∃! y, Entailment.run Corollaries.implication y ∧ Derived y.2 := Physics.fromTrue
+example {L : Type u} {G : Type v} (S : Consequence L G) (h : S.MU) (y) :
+    Entailment.run S y ↔ y = (values,determinedLaw) := Corollaries.solution S h y
+
+example {L : Type u} {G : Type v} (S : Consequence L G) :
+    S.MU ↔ ∃! y, Entailment.run S y ∧ Extended y.2 := extendedFromInference S
 
 example : ∃! law : Palomar.Candidate, ∀ (L : Type u) (G : Type v)
     (S : Palomar.Consequence L G) (z : Palomar.Candidate),
@@ -336,17 +342,6 @@ example {ι : Type} (e : ι → ℝ) (ψ : ℝ → ℓ²(ι, ℂ)) :
     Solves e ψ ↔ (∃ g, Graph e (ψ 0) g) ∧ ∀ t, ψ t = act e t (ψ 0) :=
   solution_iff ψ
 
-example (J : Set Physics.Node) :
-    (∃! law : Candidate, ∀ (L : Type u) (G : Type v) (T : Consequence L G) (z : Candidate),
-      Physics.Scope.outputs T J z ↔ T.MU ∧ z = law) ↔ J = Set.univ :=
-  Physics.Scope.oneLaw_iff J
-
-example (J : Set Physics.Node) :
-    (∃ e : Palomar.Candidate ≃ Candidate,
-      ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.Candidate),
-        z ∈ Palomar.physicalModels T ↔ Physics.Scope.outputs T.stock J (e z)) ↔ J = Set.univ :=
-  Physics.Scope.preservesModels_iff J
-
 example (H : ℝ) (n : ℕ) (a b : ℝ) :
     Uniform.Distinguish H n a b ↔ n + 1 = 4 ∧ ¬(a^2 = H^2 ↔ b^2 = H^2) :=
   Uniform.anyTwo H n a b
@@ -385,6 +380,21 @@ end
 
 open Lean in
 run_cmd do
+  unless getStructureFields (← getEnv) `Physics.Derived == #[
+    `base, `fibre, `comparison, `observers, `curvature, `dynamics,
+    `thermalClock, `common, `light, `defect, `nullPatch, `alignment,
+    `rotations, `reference, `orders, `rotatedPair, `fixed, `duality,
+    `settled, `moments, `projection, `balance, `odds, `horizon,
+    `dirac, `radiation, `neutral, `spin, `insertion, `flrw,
+    `cosmological, `thermalGauge, `chargeLattice, `kernelCenter] do
+    throwError "Changed Derived fields"
+  unless getStructureFields (← getEnv) `Physics.Extended == #[
+    `branch, `thermalCoordinates, `measuredClock, `freeFallReading, `freeFallMatrix, `freeFallClock,
+    `scalarMixture, `scalarChord] do
+    throwError "Changed Extended fields"
+  unless getStructureFields (← getEnv) `Physics.Applications == #[
+    `extended, `thermal, `spectrum, `rate, `fluctuations] do
+    throwError "Changed Applications fields"
   let axioms ← collectAxioms `Physics.determination
   unless axioms.qsort Name.lt == #[`propext, `Classical.choice, `Quot.sound].qsort Name.lt do
     throwError "Unexpected determination axioms {axioms}"
@@ -402,13 +412,21 @@ run_cmd do
     `Physics.ThermalClosure.classification, `Physics.OwnPlanes.repeated, `Physics.Recovery.complete,
     `Physics.Recovery.original, `Physics.Recovery.returned, `Physics.Recovery.consequences,
     `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw,
-    `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
-    `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff, `Physics.Uniform.anyTwo,
+    `Physics.Cascade.inferenceOfRelations, `Physics.Cascade.uniqueCompletion, `Physics.Cascade.existence,
+    `Physics.Cascade.pattern_iff, `Physics.Cascade.patternDetermination,
+    `Physics.ScoreDistance.nonzero_iff, `Physics.Operators.schrodingerRobertson,
+    `Physics.Operators.expectationRate, `Physics.ThermalReconstruction.public_iff,
+    `Physics.Uniform.anyTwo,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
     `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
-    `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue, `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
+    `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.Corollaries.solution,
+    `Physics.CurvatureLaw.together, `Physics.CurvatureLaw.recovery, `Physics.CurvatureLaw.substitute,
+    `Physics.Intrinsic.public_graph, `Physics.Intrinsic.decoder, `Physics.ScoreDistance.relations_iff,
+    `Palomar.ByDistance.exact_models, `Physics.Cascade.reconstruction,
+    `Physics.applicationsOfSolution, `Physics.applications, `Physics.reconstructionWithApplications, `Physics.extendedFromInference,
+    `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
     `Palomar.models_iff, `Palomar.geometric_iff, `Palomar.Spin.derivative_unique,
     `Palomar.fieldGraph_unique, `Palomar.field_pair_eq,
     `Limits.right_limit, `Limits.Spherical.mass,

@@ -1,7 +1,7 @@
 module
 
 public import Derivations.Comparison
-public import Derivations.OneVacuum
+public import Derivations.Corollaries
 
 @[expose] public section
 
