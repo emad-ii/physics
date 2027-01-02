@@ -151,6 +151,31 @@ def patches (c : ℝ) : Set Patch :=
     ∀ x ∈ v.U, internal (curvature v.E v.Γ x) = dual (curvature v.E v.Γ x) ∧
       -(scalarCurvature v x / 12) = c}
 
+/-- For an arbitrary tensor the trace-free equation and its scalar measurement
+    determine the whole contraction. -/
+theorem contraction_iff (c : ℝ) (K : Curvature) :
+    (tracePart K ∧ -((∑ i, mixedRicci K i i) / 12) = c) ↔
+    ∀ a b, curvatureRicci K a b = -3 * c * lorentzMetric a b := by
+  constructor
+  · rintro ⟨t,k⟩ a b
+    rw [t,← k]
+    ring
+  · intro ric
+    have d (i : Idx) : mixedRicci K i i = -3 * c := by
+      have m : lorentzMetric i i = sign i := by rw [lorentzMetric, ite_eq_left rfl]; rfl
+      rw [mixedRicci, ric, m]
+      unfold sign
+      split <;> ring
+    have s : (∑ i, mixedRicci K i i) = -12 * c := by
+      simp only [d, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      norm_num [Idx]
+      ring
+    refine ⟨fun a b => ?_,?_⟩
+    · rw [ric,s]
+      ring
+    · rw [s]
+      ring
+
 /-- The two duals and the scalar contraction characterize the patch
 for any real coefficient, before specializing to the scalar bracket. -/
 theorem patch_iff (c : ℝ) (v : Patch) :
@@ -158,32 +183,16 @@ theorem patch_iff (c : ℝ) (v : Patch) :
   constructor
   · rintro ⟨g,e,all⟩
     refine ⟨g,e,fun x hx i j => ?_⟩
-    have t := (patch_trace g e hx).mp (all x hx).1 i j
-    have s : scalarCurvature v x = -12 * c := by linarith [(all x hx).2]
-    change (∑ i, mixedRicci (curvature v.E v.Γ x) i i) = _ at s
-    rw [←curvature_congr v.E g.1 e hx,t,s,tangent_metric]
-    ring
+    rw [← curvature_congr v.E g.1 e hx, tangent_metric]
+    exact (contraction_iff c _).mp
+      ⟨(patch_trace g e hx).mp (all x hx).1, (all x hx).2⟩ i j
   · rintro ⟨g,e,h⟩
     refine ⟨g,e,fun x hx => ?_⟩
     have ric (i j : Idx) : curvatureRicci (curvature v.E v.Γ x) i j =
         -3 * c * lorentzMetric i j := by
       rw [curvature_congr v.E g.1 e hx,h x hx,tangent_metric]
-    have d (i : Idx) : mixedRicci (curvature v.E v.Γ x) i i = -3 * c := by
-      have m : lorentzMetric i i = sign i := by rw [lorentzMetric, ite_eq_left rfl]; rfl
-      rw [mixedRicci, ric, m]
-      unfold sign
-      split <;> ring
-    have s : (∑ i, mixedRicci (curvature v.E v.Γ x) i i) = -12 * c := by
-      simp only [d, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      norm_num [Idx]
-      ring
-    refine ⟨(patch_trace g e hx).mpr ?_,?_⟩
-    · intro a b
-      rw [ric,s]
-      ring
-    · have eq : scalarCurvature v x = -12 * c := s
-      rw [eq]
-      ring
+    obtain ⟨t,s⟩ := (contraction_iff c _).mpr ric
+    exact ⟨(patch_trace g e hx).mpr t,s⟩
 
 end
 end Physics.PlaneDuality
