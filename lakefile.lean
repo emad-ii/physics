@@ -12,7 +12,8 @@ lean_lib Physics where
   globs := #[.submodules `Physics]
 
 lean_lib Determination
-lean_lib Limits
+@[default_target] lean_lib Limits where
+  globs := #[.one `Limits, .submodules `Limits]
 lean_lib Derivations where
   globs := #[.submodules `Derivations]
 lean_lib Formulation
@@ -31,7 +32,7 @@ private def proofImports : IO (Array String) := do
       throw <| IO.userError s!"Non-Mathlib import in Challenge: {i.module}"
   let roots := #["Formulation", "Solution", "Cascade", "Determination", "Limits"]
   let files := (← System.FilePath.walkDir "Physics") ++ (← System.FilePath.walkDir "Bridge") ++
-    (← System.FilePath.walkDir "Derivations") ++
+    (← System.FilePath.walkDir "Derivations") ++ (← System.FilePath.walkDir "Limits") ++
     roots.map (fun name => System.FilePath.mk (name ++ ".lean"))
   for f in files do
     if f.extension != some "lean" then continue
@@ -99,7 +100,7 @@ script verify do
   let names ← checkSources
   for args in #[
       #["--rehash", "build", "+Challenge:olean"],
-      #["--rehash", "build", "+Solution:olean", "+Cascade:olean"],
+      #["--rehash", "build", "+Solution:olean", "+Cascade:olean", "+Limits.All:olean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "Checks.lean"],
       #["env", "lean", "-j1", "-DwarningAsError=true", "--run", "Replay.lean"]] do
     let child ← IO.Process.spawn {cmd := "lake", args}

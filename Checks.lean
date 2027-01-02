@@ -3,6 +3,7 @@ module
 import Lean
 public import Solution
 public import Cascade
+public import Limits.All
 
 @[expose] public section
 
@@ -96,7 +97,11 @@ example (H : ℝ) (r) : (Uniform.uniform 3 H).admissible r ↔
     (Physics.RealContinuation.fourDimensional H).admissible r :=
   (Uniform.atFour H r.1 r.2).trans (Physics.Axes.matched H _ _).symm
 
-example : ∃! y, Entailment.run Corollaries.implication y ∧ Derived y.2 := Physics.fromTrue
+example {L : Type u} {G : Type v} (S : Consequence L G) (h : S.MU) (y) :
+    Entailment.run S y ↔ y = (values,determinedLaw) := Corollaries.solution S h y
+
+example {L : Type u} {G : Type v} (S : Consequence L G) :
+    S.MU ↔ ∃! y, Entailment.run S y ∧ Extended y.2 := extendedFromInference S
 
 example : ∃! law : Palomar.Candidate, ∀ (L : Type u) (G : Type v)
     (S : Palomar.Consequence L G) (z : Palomar.Candidate),
@@ -342,9 +347,10 @@ example (J : Set Physics.Node) :
   Physics.Scope.oneLaw_iff J
 
 example (J : Set Physics.Node) :
-    (∃ e : Palomar.Candidate ≃ Candidate,
+    (∃ e : Candidate ↪ Palomar.Candidate,
       ∀ (L : Type u) (G : Type v) (T : Palomar.Consequence L G) (z : Palomar.Candidate),
-        z ∈ Palomar.physicalModels T ↔ Physics.Scope.outputs T.stock J (e z)) ↔ J = Set.univ :=
+        z ∈ Palomar.physicalModels T ↔
+          ∃ w, Physics.Scope.outputs T.stock J w ∧ z = e w) ↔ J = Set.univ :=
   Physics.Scope.preservesModels_iff J
 
 example (H : ℝ) (n : ℕ) (a b : ℝ) :
@@ -385,6 +391,21 @@ end
 
 open Lean in
 run_cmd do
+  unless getStructureFields (← getEnv) `Physics.Derived == #[
+    `base, `fibre, `comparison, `observers, `curvature, `dynamics,
+    `thermalClock, `common, `light, `defect, `nullPatch, `alignment,
+    `rotations, `reference, `orders, `rotatedPair, `fixed, `duality,
+    `settled, `moments, `projection, `balance, `odds, `horizon,
+    `dirac, `radiation, `neutral, `spin, `insertion, `flrw,
+    `cosmological, `thermalGauge, `chargeLattice, `kernelCenter] do
+    throwError "Changed Derived fields"
+  unless getStructureFields (← getEnv) `Physics.Extended == #[
+    `branch, `thermalCoordinates, `measuredClock, `freeFallReading, `freeFallMatrix, `freeFallClock,
+    `scalarMixture, `scalarChord] do
+    throwError "Changed Extended fields"
+  unless getStructureFields (← getEnv) `Physics.Applications == #[
+    `extended, `thermal, `bell, `spectrum, `registers] do
+    throwError "Changed Applications fields"
   let axioms ← collectAxioms `Physics.determination
   unless axioms.qsort Name.lt == #[`propext, `Classical.choice, `Quot.sound].qsort Name.lt do
     throwError "Unexpected determination axioms {axioms}"
@@ -408,7 +429,12 @@ run_cmd do
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
     `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
-    `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.fromTrue, `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
+    `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.Corollaries.solution,
+    `Physics.CurvatureLaw.together, `Physics.CurvatureLaw.recovery, `Physics.CurvatureLaw.substitute,
+    `Physics.Intrinsic.public_graph, `Physics.Intrinsic.decoder, `Physics.ScoreDistance.relations_iff,
+    `Palomar.ByDistance.exact_models, `Physics.Cascade.reconstruction,
+    `Physics.applications, `Physics.reconstructionWithApplications, `Physics.extendedFromInference,
+    `Physics.oneLaw, `Physics.commonLaw, `Palomar.oneLaw_iff,
     `Palomar.models_iff, `Palomar.geometric_iff, `Palomar.Spin.derivative_unique,
     `Palomar.fieldGraph_unique, `Palomar.field_pair_eq,
     `Limits.right_limit, `Limits.Spherical.mass,

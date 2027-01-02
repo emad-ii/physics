@@ -73,18 +73,19 @@ abbrev Planes := Fin 4 → Fin 4 → Mat
 abbrev Space := EuclideanSpace ℝ Ix
 abbrev Field := Lp ℂ 2 ((volume : Measure Space).toSphere)
 abbrev Cov := Field →L[ℂ] Field
-abbrev Point := Fin 4 → ℝ
-abbrev Frame := Point → (Point ≃L[ℝ] Point)
-abbrev Connection := Point → Fin 4 → Fin 4 → Fin 4 → ℝ
+abbrev Point (n : ℕ) := Fin (n+1) → ℝ
+abbrev Frame (n : ℕ) := Point n → (Point n ≃L[ℝ] Point n)
+abbrev Connection (n : ℕ) := Point n → Fin (n+1) → Fin (n+1) → Fin (n+1) → ℝ
 
-structure Patch where
-  E : Frame
-  Γ : Connection
-  U : Set Point
+structure Patch (n : ℕ) where
+  E : Frame n
+  Γ : Connection n
+  U : Set (Point n)
+abbrev Spacetime := Σ n, Patch n
 structure Geometry where
   coefficient : ℝ
   planes : Planes
-  patch : Patch
+  patch : Spacetime
 namespace Spin
 open MvPolynomial
 abbrev E := EuclideanSpace ℝ (Fin 4)
@@ -105,7 +106,7 @@ def embed (x : Spinor) : FullSpinor :=
   (WithLp.prodContinuousLinearEquiv 2 ℂ (Lp ℂ 2 μ) (Lp ℂ 2 μ)).symm
     ((unpack x).1.val, (unpack x).2.val)
 
-def axisTable (k : Fin 3) (x : Point) : Point :=
+def axisTable (k : Fin 3) (x : Point 3) : Point 3 :=
   ![![-x 1,x 0,x 3,-x 2], ![-x 2,-x 3,x 0,x 1], ![-x 3,x 2,-x 1,x 0]] k
 def rotate (k : Fin 3) (p : Pol) : Pol :=
   ∑ i, ∑ j, (axisTable k (Pi.single j 1) i : ℂ) • (X j * pderiv i p)
@@ -223,7 +224,7 @@ structure LawFor (A : Algebra) where
   scalars : Set Cov
   coefficient : ℝ
   planes : Planes
-  patches : Set Patch
+  patches : Set Spacetime
   report : ReportFor A
 def LawFor.covers {A : Algebra} (s : LawFor A) (n : ℕ) (p : Mat × Mat)
     (C : Cov) (g : Geometry) (r : ReportFor A) : Prop :=
@@ -240,33 +241,26 @@ noncomputable section
 open scoped Matrix ContDiff
 
 namespace Cartan
+variable {n : ℕ}
 
+abbrev Tensor (n : ℕ) := Fin (n+1) → Fin (n+1) → Fin (n+1) → Fin (n+1) → ℝ
+abbrev Torsion (n : ℕ) := Fin (n+1) → Fin (n+1) → Fin (n+1) → ℝ
+def sign (i : Fin (n+1)) : ℝ := if i = 0 then -1 else 1
+def metric (i j : Fin (n+1)) : ℝ := if i = j then sign i else 0
 
-abbrev J := Fin 4
-abbrev Tensor := J → J → J → J → ℝ
-abbrev Torsion := J → J → J → ℝ
-abbrev Matrix4 := J → J → ℝ
-def sign (i : J) : ℝ := if i = 0 then -1 else 1
-def metric (i j : J) : ℝ := if i = j then sign i else 0
-def inversion (i j : J) : ℕ := if j < i then 1 else 0
-def ε (a b c d : J) : ℝ :=
-  if a = b ∨ a = c ∨ a = d ∨ b = c ∨ b = d ∨ c = d then 0
-  else (-1) ^ (inversion a b + inversion a c + inversion a d +
-    inversion b c + inversion b d + inversion c d)
-
-def axis (E : Frame) (i : J) (x : Point) : Point := E x (Pi.single i 1)
-def along (E : Frame) (i : J) (f : Point → ℝ) (x : Point) : ℝ :=
+def axis (E : Frame n) (i : Fin (n+1)) (x : Point n) : Point n := E x (Pi.single i 1)
+def along (E : Frame n) (i : Fin (n+1)) (f : Point n → ℝ) (x : Point n) : ℝ :=
   fderiv ℝ f x (axis E i x)
-def bracket (E : Frame) (x : Point) (i j a : J) : ℝ :=
+def bracket (E : Frame n) (x : Point n) (i j a : Fin (n+1)) : ℝ :=
   sign a * ((E x).symm (fderiv ℝ (axis E j) x (axis E i x) -
     fderiv ℝ (axis E i) x (axis E j x))) a
-def torsion (E : Frame) (Γ : Connection) (x : Point) (a i j : J) : ℝ :=
+def torsion (E : Frame n) (Γ : Connection n) (x : Point n) : Torsion n := fun a i j =>
   sign a * (Γ x i j a - Γ x j i a - bracket E x i j a)
-def curvature (E : Frame) (Γ : Connection) (x : Point) (a b i j : J) : ℝ :=
+def curvature (E : Frame n) (Γ : Connection n) (x : Point n) : Tensor n := fun a b i j =>
   along E i (fun y => Γ y j b a) x - along E j (fun y => Γ y i b a) x +
     ∑ k, sign k * (Γ x j b k * Γ x i k a - Γ x i b k * Γ x j k a -
       bracket E x i j k * Γ x k b a)
-def regular (v : Patch) : Prop :=
+def regular (v : Patch n) : Prop :=
   IsOpen v.U ∧ v.U.Nonempty ∧ (∀ x ∈ v.U, ∀ i j k, v.Γ x i j k = -v.Γ x i k j) ∧
   (∀ x ∈ v.U, ∀ i, ContDiffAt ℝ 2 (axis v.E i) x) ∧
   (∀ x ∈ v.U, DifferentiableAt ℝ (fun y => (v.E y).symm.toContinuousLinearMap) x)
@@ -274,215 +268,63 @@ def regular (v : Patch) : Prop :=
 structure Input (I U V : Type) where
   one : I → U
   two : I → I → V
-abbrev Joint := J ⊕ (J × J) → ℝ
-abbrev Data := Input (Fin 3) Point Joint
-abbrev Biv := J → J → Data → ℝ
-abbrev VecRow := J → Data → ℝ
-abbrev Carrier := Option (Fin 3) → ℝ
-def pullback (d : Input (Option (Fin 3)) Point Joint) (x : Fin 3 → Carrier) : Data :=
+abbrev Joint (n : ℕ) := Fin (n+1) ⊕ (Fin (n+1) × Fin (n+1)) → ℝ
+abbrev Data (n : ℕ) := Input (Fin n) (Point n) (Joint n)
+abbrev Biv (n : ℕ) := Fin (n+1) → Fin (n+1) → Data n → ℝ
+abbrev VecRow (n : ℕ) := Fin (n+1) → Data n → ℝ
+abbrev Carrier (n : ℕ) := Option (Fin n) → ℝ
+def pullback (d : Input (Option (Fin n)) (Point n) (Joint n)) (x : Fin n → Carrier n) : Data n :=
   ⟨fun i => ∑ j, x i j • d.one j,
    fun i j => ∑ a, ∑ b, (x i a * x j b) • d.two a b⟩
-def natural (F : Data → ℝ) : Prop :=
-  ∀ d : Input (Option (Fin 3)) Point Joint, (∀ i, d.two i i = 0) →
+def natural (F : Data n → ℝ) : Prop :=
+  ∀ d : Input (Option (Fin n)) (Point n) (Joint n), (∀ i, d.two i i = 0) →
     (∀ i j, d.two i j = -d.two j i) →
-    ∃ A : Carrier [⋀^(Fin 3)]→ₗ[ℝ] ℝ, ∀ x, F (pullback d x) = A x
+    ∃ A : Carrier n [⋀^(Fin n)]→ₗ[ℝ] ℝ, ∀ x, F (pullback d x) = A x
 
-def proper (M : Matrix4) : Prop :=
+def proper (M : Fin (n+1) → Fin (n+1) → ℝ) : Prop :=
   (Matrix.of M).det = 1 ∧ 0 < M 0 0 ∧
     ∀ i j, (∑ p, sign p * M p i * M p j) = metric i j
-def move (M : Matrix4) (d : Data) : Data :=
+def move (M : Fin (n+1) → Fin (n+1) → ℝ) (d : Data n) : Data n :=
   ⟨fun k a => ∑ i, M a i * d.one k i,
    fun k l => Sum.elim (fun a => ∑ i, M a i * d.two k l (.inl i))
      (fun a => ∑ i, ∑ j, (M a.1 i * M a.2 j) * d.two k l (.inr (i,j)))⟩
-def covariant (M : Matrix4) (B : Biv) : Prop :=
-  ∀ d : Data, (∀ i, d.two i i = 0) → (∀ i j, d.two i j = -d.two j i) →
-    ∀ a : Fin 2 → J, (∑ b : Fin 2 → J, (∏ i, M (b i) (a i)) *
-      B (b 0) (b 1) (move M d)) = B (a 0) (a 1) d
-
-def basis (i : J) : Point := Pi.single i 1
-def raised (R : Tensor) (i j : J) (p : J × J) := sign p.1 * sign p.2 * R p.1 p.2 i j
-def samples (e : Fin 3 → J) (T : Torsion) (R : Tensor) : Data :=
-  ⟨basis ∘ e, fun p q => Sum.elim (fun c => T c (e p) (e q)) (raised R (e p) (e q))⟩
-def volumes (B : Biv) (V : VecRow) (T : Torsion) (R : Tensor) : Torsion × Matrix4 :=
-  let d (i j k : J) := samples ![i,j,k] T R
-  (fun s a b => (1 / 6) * ∑ i, ∑ j, ∑ k, ε i j k s * B a b (d i j k),
-   fun s a => (1 / 6) * ∑ i, ∑ j, ∑ k, ε i j k s * V a (d i j k))
-def torsionReading (B : Biv) (T : Torsion) (s a b : J) : ℝ :=
-  (1 / 6) * ∑ i, ∑ j, ∑ k, ε i j k s *
-    (let e : Fin 3 → J := ![i,j,k]
-     let d (t : Fin 3 → Fin 3 → Point) : Data :=
-       ⟨basis ∘ e, fun p q => Sum.elim (t p q) 0⟩
-     B a b (d fun p q c => T c (e p) (e q)) - B a b (d 0))
-def curvatureReading (V : VecRow) (R : Tensor) (s a : J) : ℝ :=
-  (1 / 6) * ∑ i, ∑ j, ∑ k, ε i j k s *
-    (let e : Fin 3 → J := ![i,j,k]
-     let d (r : Fin 3 → Fin 3 → J × J → ℝ) : Data :=
-       ⟨basis ∘ e, fun p q => Sum.elim 0 (r p q)⟩
-     V a (d fun p q => raised R (e p) (e q)) - V a (d 0))
-def reference (H : ℝ) (a b i j : J) :=
+def sample (T : Torsion n) (R : Tensor n) (e : Fin n → Fin (n+1)) : Data n :=
+  ⟨fun k => Pi.single (e k) 1, fun p q => Sum.elim (fun c => T c (e p) (e q))
+    (fun b => sign b.1 * sign b.2 * R b.1 b.2 (e p) (e q))⟩
+def reference (H : ℝ) : Tensor n := fun a b i j =>
   H^2 * (metric a i * metric b j - metric a j * metric b i)
 
-structure Response (H : ℝ) (B : Biv) (V : VecRow) : Prop where
+structure Response (H : ℝ) (B : Biv n) (V : VecRow n) : Prop where
   bivector : ∀ a b, natural (B a b)
   vector : ∀ a, natural (V a)
-  properB : ∀ M, proper M → covariant M B
+  properB : ∀ M, proper M → ∀ d : Data n, (∀ i, d.two i i = 0) →
+    (∀ i j, d.two i j = -d.two j i) → ∀ a : Fin 2 → Fin (n+1),
+      (∑ b : Fin 2 → Fin (n+1), (∏ i, M (b i) (a i)) * B (b 0) (b 1) (move M d)) = B (a 0) (a 1) d
   properV : ∀ M, proper M → ∀ d a, (∑ b, M b a * V b (move M d)) = V a d
-  detects : ∀ T : Torsion, (∀ a i j, T a i j = -T a j i) →
-    (∀ s a b, torsionReading B T s a b = 0) → T = 0
-  nonzero : ∃ R : Tensor, (∀ a b i j, R a b i j = -R b a i j) ∧
+  detects : ∀ T : Torsion n, (∀ a i j, T a i j = -T a j i) →
+    (∀ e a b, B a b (sample T 0 e) = B a b (sample 0 0 e)) → T = 0
+  nonzero : ∃ R : Tensor n, (∀ a b i j, R a b i j = -R b a i j) ∧
     (∀ a b i j, R a b i j = -R a b j i) ∧
     (∀ a i j k, R a i j k + R a j k i + R a k i j = 0) ∧
-    ∃ s a, curvatureReading V R s a ≠ 0
-  calibrated : ∀ a e, V a (samples e 0 (reference H)) = 0
+    ∃ e a, V a (sample 0 R e) ≠ V a (sample 0 0 e)
+  calibrated : ∀ e a, V a (sample 0 (reference H) e) = 0
+
+def vacuum (B : Biv n) (V : VecRow n) (v : Patch n) : Prop :=
+  ∀ x ∈ v.U, ∀ e,
+    (∀ a b, B a b (sample (torsion v.E v.Γ x) (curvature v.E v.Γ x) e) = 0) ∧
+      ∀ a, V a (sample (torsion v.E v.Γ x) (curvature v.E v.Γ x) e) = 0
+def realized (H : ℝ) (n : ℕ) (A : Set {v : Patch n // regular v}) : Prop :=
+  ∃ B V, Response H B V ∧ A = {v | vacuum B V v.val}
+def accepts (H : ℝ) (v : Spacetime) : Prop :=
+  (∃! A, realized H v.1 A) ∧ regular v.2 ∧ ∃ B V, Response H B V ∧ vacuum B V v.2
 
 end Cartan
-
-namespace Higher
-
-
-abbrev Rows (I : Type) := Matrix I I ℝ
-abbrev Vec (I : Type) := I → ℝ
-variable {I : Type} [Fintype I] [DecidableEq I]
-def wedge (u v : Vec I) : Rows I := Matrix.of fun a b => u a * v b - v a * u b
-def insert (K X : Rows I) (i j : I) : ℝ :=
-  (1/2) * ∑ a, ∑ b, K a b * ((X.updateRow i (Pi.single a 1)).updateRow j (Pi.single b 1)).det
-def twice (K L X : Rows I) (i j k l : I) : ℝ :=
-  (1/2) * ∑ a, ∑ b, L a b * insert K ((X.updateRow k (Pi.single a 1)).updateRow l (Pi.single b 1)) i j
-abbrev Block (I : Type) := Rows (Option I)
-abbrev Point (I : Type) := Vec (Option I)
-def relabel (X : Block I) (σ : Equiv.Perm I) : Block I :=
-  Matrix.of (fun p => X (σ.optionCongr p))
-def first (X : Block I) (K : I → I → Block I) (i j : I) : ℝ :=
-  (∑ σ : Equiv.Perm I, Equiv.Perm.sign σ •
-    insert (K (σ i) (σ j)) (relabel X σ) (some i) (some j)) /
-      (Fintype.card (Equiv.Perm I) : ℝ)
-def second (X : Block I) (K : I → I → Block I) (i j k l : I) : ℝ :=
-  (∑ σ : Equiv.Perm I, Equiv.Perm.sign σ •
-    twice (K (σ i) (σ j)) (K (σ k) (σ l)) (relabel X σ)
-      (some i) (some j) (some k) (some l)) / (Fintype.card (Equiv.Perm I) : ℝ)
-def area (X : Block I) (i j : I) := wedge (X (some i)) (X (some j))
-abbrev Slot (m : ℕ) := Fin (m+4)
-def row (m : ℕ) (b : Bool) (X : Block (Slot m)) (R : Slot m → Slot m → Block (Slot m)) :=
-  let K := R - area X
-  if b then first X K 0 1 - second X K 0 1 2 3 else first X K 0 1
-def common (m : ℕ) (X : Block (Slot m)) (v : Point (Slot m))
-    (T : Slot m → Slot m → Point (Slot m)) := first X (fun p q => wedge (T p q) v) 0 1
-def rows {E : Type} [AddCommGroup E] [Module ℝ E] (h : E →ₗ[ℝ] Point I)
-    (u : Point I) (x : I → E) : Block I := Matrix.of (fun k => k.elim u (fun i => h (x i)))
-
-structure Class (m : ℕ) (b : Bool) : Prop where
-  carrier : ∀ {E : Type} [AddCommGroup E] [Module ℝ E]
-      (h : E →ₗ[ℝ] Point (Slot m)) (u v : Point (Slot m))
-      (T : E →ₗ[ℝ] E →ₗ[ℝ] Point (Slot m)) (R : E →ₗ[ℝ] E →ₗ[ℝ] Block (Slot m)),
-      ∃ A B : E [⋀^(Slot m)]→ₗ[ℝ] ℝ, ∀ x,
-        common m (rows h u x) v (fun p q => T (x p) (x q)) = A x ∧
-        row m b (rows h u x) (fun p q => R (x p) (x q)) = B x
-  internal : ∀ (M X : Block (Slot m)), M.det = 1 →
-    ∀ (v : Point (Slot m)) (T : Slot m → Slot m → Point (Slot m))
-      (R : Slot m → Slot m → Block (Slot m)), (∀ i j a c, R i j a c = -R i j c a) →
-      common m (X*M) (v ᵥ* M) (fun p q => T p q ᵥ* M) = common m X v T ∧
-      row m b (X*M) (fun p q => Mᵀ * R p q * M) = row m b X R
-  skew : ∀ (X : Block (Slot m)) (u v : Point (Slot m)) (T : Slot m → Slot m → Point (Slot m)),
-    common m (X.updateRow none u) v T = -common m (X.updateRow none v) u T
-  calibration : ∀ (X : Block (Slot m)) (v : Point (Slot m)),
-    common m X v 0 = 0 ∧ row m b X (area X) = 0
-  detects : ∀ {E : Type} [AddCommGroup E] [Module ℝ E]
-    (h : E ≃ₗ[ℝ] Point (Slot m)) (T : E →ₗ[ℝ] E →ₗ[ℝ] Point (Slot m)),
-    (∀ a c, T a c = -T c a) →
-    ((∀ x : Slot m → E, ∀ a c : Point (Slot m),
-      common m (rows h.toLinearMap a x) c (fun p q => T (x p) (x q)) = 0) ↔ T = 0)
-
-def partialAt (f : Point I → ℝ) (i : Option I) (p : Point I) :=
-  deriv (fun u : ℝ => f (Function.update p i u)) (p i)
-def warp (H t : ℝ) := Real.exp (H*t)
-def scale (H : ℝ) (p : Point I) : Option I → ℝ
-  | none => 1
-  | some _ => warp H (p none)
-def solder (H c : ℝ) (p : Point I) (a i : Option I) := c * H * (if a = i then scale H p i else 0)
-def omega (H : ℝ) (p : Point I) (a b i : Option I) : ℝ :=
-  match a, b, i with
-  | some a, none, some i => if a = i then H * warp H (p none) else 0
-  | none, some b, some i => if b = i then H * warp H (p none) else 0
-  | _, _, _ => 0
-def eta : Option I → ℝ
-  | none => -1
-  | some _ => 1
-def curvature (H : ℝ) (p : Point I) (a b i j : Option I) :=
-  partialAt (fun q => omega H q a b j) i p - partialAt (fun q => omega H q a b i) j p +
-    ∑ d, (omega H p a d i * omega H p d b j - omega H p a d j * omega H p d b i)
-def torsion (H c : ℝ) (p : Point I) (a i j : Option I) :=
-  partialAt (fun q => solder H c q a j) i p - partialAt (fun q => solder H c q a i) j p +
-    ∑ b, (omega H p a b i * solder H c p b j - omega H p a b j * solder H c p b i)
-def evaluate (H c : ℝ) (p probe : Point I) (axes : I → Point I) : Block I :=
-  Matrix.of (fun i => i.elim probe (fun k a => ∑ j, axes k j * solder H c p a j))
-def value (H : ℝ) (p v w : Point I) : Block I :=
-  Matrix.of (fun a b => ∑ i, ∑ j, (v i * w j) * (curvature H p a b i j * eta b))
-def torsionFree (m : ℕ) (H c : ℝ) : Prop :=
-  ∀ p : Point (Slot m), ∀ a i j, torsion H c p a i j = 0
-def vanishes (m : ℕ) (H : ℝ) (b : Bool) (c : ℝ) : Prop :=
-  ∀ p probe : Point (Slot m), ∀ axes : Slot m → Point (Slot m),
-    row m b (evaluate H c p probe axes) (fun i j => value H p (axes i) (axes j)) = 0
-
-end Higher
-
-namespace Native
-open Cartan
-
-structure Problem where
-  response : Type
-  field : Type
-  permits : response → Prop
-  vacuum : response → field → Prop
-
-abbrev TwoInput := Input (Fin 1) (Fin 2 → ℝ) (Fin 2 → Fin 2 → ℝ)
-def two : Problem where
-  response := TwoInput → ℝ
-  field := {d : TwoInput // ∀ i, d.two i i = 0}
-  permits := fun r => (∀ u, r ⟨u,0⟩ = 0) ∧ ∃ d : TwoInput, (∀ i, d.two i i = 0) ∧ r d ≠ 0
-  vacuum := fun r f => r f.val = 0
-
-structure Weyl where
-  W : Fin 3 → Fin 3 → Fin 3 → Fin 3 → ℝ
-  left : ∀ a b c d, W a b c d = -W b a c d
-  right : ∀ a b c d, W a b c d = -W a b d c
-  pairs : ∀ a b c d, W a b c d = W c d a b
-  trace : ∀ b d, -W 0 b 0 d + W 1 b 1 d + W 2 b 2 d = 0
-def three : Problem := ⟨Weyl → Prop, Weyl, fun _ => True, fun r f => r f⟩
-
-def four (H : ℝ) : Problem where
-  response := Biv × VecRow
-  field := {v : Patch // regular v}
-  permits := fun r => Response H r.1 r.2
-  vacuum := fun r v => ∀ x ∈ v.val.U, volumes r.1 r.2
-    (torsion v.val.E v.val.Γ x) (curvature v.val.E v.val.Γ x) = 0
-
-def higher (m : ℕ) (H : ℝ) : Problem where
-  response := Bool
-  field := ℝ
-  permits := fun b => Higher.Class m b ∧
-    ∃ c, Higher.torsionFree m H c ∧ ¬ Higher.vanishes m H b c
-  vacuum := fun b c => Higher.torsionFree m H c ∧ Higher.vanishes m H b c
-
-def problem (H : ℝ) : ℕ → Problem
-  | 0 => two
-  | 1 => three
-  | 2 => four H
-  | m+3 => higher m H
-
-def realized (P : Problem) (V : Set P.field) : Prop :=
-  ∃ r, P.permits r ∧ V = {f | P.vacuum r f}
-
-def accepts (H : ℝ) (d : ℕ) (v : Patch) : Prop :=
-  let P := problem H d
-  (∃! V, realized P V) ∧ ∃ (f : P.field) (hv : regular v),
-    HEq f (⟨v,hv⟩ : {w : Patch // regular w}) ∧ ∃ r, P.permits r ∧ P.vacuum r f
-end Native
 
 universe u v
 variable {L : Type u} {G : Type v}
 
-def starts (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat) (v : Patch) :=
-  ∃ d, n = d+3 ∧ Native.accepts H d v ∧ ∃ q : M d × M d,
+def starts (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat) (v : Spacetime) :=
+  ∃ d, n = d+3 ∧ v.1 = d+1 ∧ Cartan.accepts H v ∧ ∃ q : M d × M d,
     matchesScores (patterns S (d+3)) q ∧ HEq q p
 
 namespace Scalar
