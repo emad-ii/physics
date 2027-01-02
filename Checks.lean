@@ -376,6 +376,15 @@ example (X : EightCurrent.Eight) : ThermalGauge.PreservesKernel X ↔
       X = ThermalGauge.extend M :=
   ThermalGauge.centerFromSolution r h b X
 
+example (u : ThermalGauge.U 5) : let C := ThermalGauge.correlation (y.2.2 h) b
+    u ∈ ThermalGauge.special C ↔ ∃ v ∈ ThermalGauge.stabilizer C, ∃ m,
+      DeterminantOne.Cancels 0 1 m ∧ u = DeterminantOne.along v m 1 :=
+  (DeterminantOne.fromSolution r h b (by decide)).2 u
+
+example (u : ThermalGauge.U 5) : let C := ThermalGauge.correlation (y.2.2 h) b
+    KernelSymmetry.Compatible C u ↔ u ∈ ThermalGauge.special C :=
+  KernelSymmetry.fromSolution r h b u
+
 end
 
 open Lean in
@@ -427,6 +436,16 @@ run_cmd do
     `Physics.WarmField.everywhere, `Physics.WarmField.weighted, `Physics.WarmUniverse.temperature,
     `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure, `Physics.WarmUniverse.measuredSource,
     `Physics.WarmUniverse.curved, `Physics.FromRotations.operator, `Physics.JoinedConnection.flat,
+    `Physics.FieldMemory.records_iff, `Physics.FieldMemory.conserved, `Physics.FieldMemory.two_times,
+    `Physics.FieldMemory.unique_input, `Physics.FieldMemory.weights, `Physics.FieldMemory.positive,
+    `Physics.FieldMemory.sector, `Physics.FieldMemory.move_cell, `Physics.FieldMemory.profile,
+    `Physics.FieldMemory.one_reading, `Physics.FieldMemory.future, `Physics.FieldMemory.reset,
+    `Physics.FieldMemory.relative, `Physics.FieldMemory.clock_iff, `Physics.FieldMemory.dense,
+    `Physics.FieldMemory.autonomous, `Physics.FreeMotion.trace_eq, `Physics.FreeMotion.connection_c1,
+    `Physics.FreeMotion.tide_joint, `Physics.FreeMotion.symbol_jet, `Physics.FreeMotion.characteristic,
+    `Physics.FreeMotion.dispersion, `Physics.FreeMotion.hamilton_eq, `Physics.FreeMotion.evolves_iff,
+    `Physics.FreeMotion.deterministic, `Physics.FreeMotion.necessary, `Physics.FreeMotion.localize,
+    `Physics.FreeMotion.from_solution,
     `Physics.EveryHorizon.focusing, `Physics.EveryHorizon.price, `Physics.EveryHorizon.einstein,
     `Physics.EveryHorizon.firstLaw_iff, `Physics.EveryHorizon.horizon_entropy,
     `Physics.EveryHorizon.nine_iff, `Physics.EveryHorizon.nine_balance, `Physics.EveryHorizon.finite,
@@ -438,6 +457,8 @@ run_cmd do
     `Physics.Units.field_finer, `Physics.Units.residual_iff, `Physics.Units.entropy, `Physics.Units.size,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
+    `Physics.DeterminantOne.agree, `Physics.DeterminantOne.fromSolution,
+    `Physics.KernelSymmetry.preserves_iff, `Physics.KernelSymmetry.direction, `Physics.KernelSymmetry.fromSolution,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
     `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
     `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.Corollaries.solution,

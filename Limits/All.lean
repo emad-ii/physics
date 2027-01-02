@@ -7,7 +7,9 @@ public import Limits.ColdEnergy
 public import Limits.CurvedField
 public import Limits.EveryHorizon
 public import Limits.EverySpace
+public import Limits.FieldMemory
 public import Limits.FrameSigns
+public import Limits.FreeMotion
 public import Limits.FromRotations
 public import Limits.HorizonRoots
 public import Limits.JoinedConnection
