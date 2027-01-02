@@ -5,6 +5,7 @@ public import Derivations.Direct
 public import Derivations.CurvatureLaw
 public import Derivations.ScoreDistance
 public import Derivations.VacuumBell
+public import Derivations.ModeRelabelling
 
 @[expose] public section
 
