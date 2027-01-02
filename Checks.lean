@@ -58,6 +58,22 @@ example {L : Type u} {G : Type v} (S : Consequence L G) (m : S.MU) :
 section
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 
+-- The reduced equations admit a table even when the source cannot produce any law.
+example (m : ¬ S.MU) :
+    ∃ y : Entries.Pair, Physics.Scope.retained S {.words}ᶜ y ∧
+      ¬ ∃ x, Entailment.run S (x,y.2) := by
+  refine ⟨Entries.other S .words 0, (Physics.Scope.retained_iff S _ _).mpr ?_,
+    SourceCheck.noRun S m _⟩
+  exact Entries.free S (i := .words) (by simp) (.inr (.inl rfl)) 0
+
+-- A table obtained with T can be tested against S at a single scale.
+example {A B : Type*} (T : Consequence A B) (y : Entries.Pair) (h : ℝ)
+    (q : Physics.Scope.retained T {.words}ᶜ y) :
+    (∀ f : Fin 3 → Bool, f ∈ (y.1 h .words : Words) 3 → Equilibrium.Context.Attainable S f) ↔
+      ∃ x, Entailment.run S (x,y.2) :=
+  SourceCheck.sourceTest S y h
+    ((SourceCheck.erased T S y).mp ((Physics.Scope.retained_iff T _ _).mp q))
+
 example (h : ℝ) (i : Physics.Node) (x : Trial) :
     Physics.Comparison.step S h i x ↔ Entailment.step (source S) h i x :=
   Physics.Comparison.step_iff S h i x
@@ -424,6 +440,8 @@ run_cmd do
     `Physics.Recovery.original, `Physics.Recovery.returned, `Physics.Recovery.consequences,
     `Physics.Cascade.models_iff, `Physics.Cascade.law_iff, `Physics.Cascade.oneLaw,
     `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
+    `SourceCheck.erased, `SourceCheck.triples, `SourceCheck.restore,
+    `SourceCheck.oneTriple, `SourceCheck.sourceTest, `SourceCheck.noRun,
     `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff, `Physics.Uniform.anyTwo,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,

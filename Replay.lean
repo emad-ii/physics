@@ -58,7 +58,9 @@ def scopeRoots : Array Name := #[
     `Physics.Scope.fixedWidth_iff, `Physics.Scope.fixedPredicates_iff,
     `Physics.Scope.retained_iff, `Physics.Scope.twoOutputs, `Physics.Scope.outputs_full,
     `Physics.Scope.oneLaw_iff, `Physics.Scope.preservesModels_iff,
-    `Physics.Scope.outputs_of_mu, `Physics.Scope.onMU, `Physics.Scope.retained_onMU]
+    `Physics.Scope.outputs_of_mu, `Physics.Scope.onMU, `Physics.Scope.retained_onMU,
+    `SourceCheck.erased, `SourceCheck.triples, `SourceCheck.restore,
+    `SourceCheck.oneTriple, `SourceCheck.sourceTest, `SourceCheck.noRun]
 
 def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.affine,
