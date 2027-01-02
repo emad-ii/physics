@@ -49,6 +49,24 @@ Here implementation means that the recovered dynamics realize the specified
 protocol. The preparation and pulses define the experiment. Equality of
 models allows different source vocabularies and validity relations.
 
+## When a law comes from the source
+
+[SourceCheck.lean](SourceCheck.lean) compares the full cascade with the
+equations that remain after dropping the words condition. `erased` proves
+that any other source, even one with different sentences and contexts,
+satisfies exactly the same reduced equations for a given table and law.
+
+The score condition requires every three-bit word to appear in the table.
+The source must be able to realize those words for a full run to exist.
+For a reduced solution, `sourceTest` proves that checking their attainability
+at any one scale is equivalent to the existence of a full run of the original
+source with the same law. By `oneTriple`, the all-true triple alone suffices.
+It witnesses one valid judgment in a consistent context.
+
+`restore` supplies the source's own words at every scale and preserves the
+other five entries and the law. The shorter words can change. By `noRun`,
+a source without a consistent inference has no full run for any law.
+
 ## Checking the proofs
 
 From the repository root, run
