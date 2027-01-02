@@ -417,6 +417,8 @@ run_cmd do
     `Physics.ScoreDistance.nonzero_iff, `Physics.Operators.schrodingerRobertson,
     `Physics.Operators.expectationRate, `Physics.ThermalReconstruction.public_iff,
     `Physics.Uniform.anyTwo,
+    `Physics.VacuumBell.commonSettings, `Physics.VacuumBell.fromInference,
+    `Physics.VacuumBell.quantum, `Physics.VacuumBell.mixture,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
