@@ -186,12 +186,15 @@ def applicationRoots : Array Name := #[
     `Physics.AnySpacetime.law, `Physics.AnySpacetime.conformal, `Physics.AnySpacetime.split,
     `Physics.CurvedField.labels, `Physics.CurvedField.conformal, `Physics.CurvedField.wave,
     `Physics.CurvedField.blackHole, `Physics.JoinedConnection.edge, `Physics.JoinedConnection.corner,
+    `Physics.JoinedConnection.lastRow, `Physics.JoinedConnection.lastEntry, `Physics.JoinedConnection.frameRows,
     `Physics.JoinedConnection.flat, `Physics.JoinedConnection.labels, `Physics.FromRotations.operator,
     `Physics.FromRotations.no_first, `Physics.FromRotations.cold, `Physics.FromRotations.orbit,
     `Physics.WarmField.no_flow, `Physics.WarmField.weighted, `Physics.WarmField.uniform,
     `Physics.WarmField.everywhere, `Physics.RoundUniverse.regular, `Physics.RoundUniverse.friedmann,
     `Physics.RoundUniverse.exact, `Physics.RoundUniverse.every, `Physics.WarmUniverse.occupation,
-    `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved]
+    `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved, `Physics.WarmUniverse.energy,
+    `Physics.WarmUniverse.total, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure,
+    `Physics.WarmUniverse.measuredSource]
 
 def results : Array (Array Name) := #[
   #[`Physics.Result.informative],
@@ -242,7 +245,7 @@ def results : Array (Array Name) := #[
   #[`Limits.Static.poisson_from_tree],
   #[`Physics.Gravity.kottler],
   #[`Physics.CurvedField.conformal, `Physics.CurvedField.wave, `Physics.CurvedField.blackHole],
-  #[`Physics.WarmField.everywhere, `Physics.WarmUniverse.curved],
+  #[`Physics.WarmField.everywhere, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.measuredSource],
   #[`Physics.FromRotations.operator, `Physics.JoinedConnection.flat],
   #[`Limits.Slow.spin_to_slow],
   #[`Limits.Particle.trajectory_iff]]

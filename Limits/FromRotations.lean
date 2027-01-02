@@ -150,7 +150,7 @@ def half : M4 := !![1,0,0,0; 0,-1,0,0; 0,0,-1,0; 0,0,0,1]
 theorem proper : boostᵀ * η * boost = η ∧ cycleᵀ * η * cycle = η ∧ halfᵀ * η * half = η := by
   refine ⟨?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [boost, cycle, half, η, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal] <;> norm_num
-/-- A stress unchanged by every boost and rotation is a multiple of the metric. -/
+/-- One boost and two spatial rotations suffice to force an invariant tensor to be a multiple of the metric. -/
 theorem cold (T : M4) (b : boostᵀ * T * boost = T) (c : cycleᵀ * T * cycle = T) (h : halfᵀ * T * half = T) :
     T = T 1 1 • η := by
   have e (A : M4) (p : Aᵀ * T * A = T) (i j) : ∑ k, ∑ l, A l i * T l k * A k j = T i j := by

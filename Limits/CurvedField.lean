@@ -76,7 +76,8 @@ theorem bracket_stretched {E : Frame} {w : Point → ℝ} (pos : ∀ p, 0 < w p)
   simp only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.smulRight_apply, map_smul, map_add, map_sub, ax,
     Pi.smul_apply, Pi.sub_apply, Pi.add_apply, Pi.single_apply, smul_eq_mul]
   split_ifs <;> field_simp <;> ring
-/-- On every spacetime, stretching the frame by any positive factor w and the field by w^(3/2) keeps every solution. -/
+/-- For a differentiable frame with its metric connection, rescaling the frame by a positive
+differentiable factor w and the field by w^(3/2) carries solutions to solutions. -/
 theorem conformal {v : Single.Patch} (metric : ∀ x ∈ v.U, v.Γ x = levi v.E x)
     (smooth : ∀ x ∈ v.U, ∀ i, DifferentiableAt ℝ (axis v.E i) x) {w : Point → ℝ} (pos : ∀ p, 0 < w p)
     (hw : ∀ x ∈ v.U, DifferentiableAt ℝ w x) {ψ : Point → Fin 2 → ℂ} (s : Solves v ψ) :
@@ -128,7 +129,7 @@ theorem conformal {v : Single.Patch} (metric : ∀ x ∈ v.U, v.Γ x = levi v.E 
       ContinuousLinearMap.comp_apply, Pi.smul_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul, Complex.ofRealCLM_apply, Complex.real_smul]
     rw [← rc]; push_cast; field_simp; ring
 
-/-- A pulse of any shape moving with the law's gravitational wave. -/
+/-- A differentiable pulse moving with the gravitational wave. -/
 def pulse (g : ℝ → ℂ) (p : Point) : Fin 2 → ℂ := g (phase p) • ![1,-1]
 theorem still (w : Pulse) (p : Point) (a : Idx) : lift ((patch w).Γ p) a *ᵥ ![1,-1] = 0 := by
   have e : (patch w).Γ p = Γ w p := congrFun (connection w) p
@@ -281,7 +282,7 @@ theorem hole_d {f : ℝ → ℝ} {F' : ℝ} {x : Point} (hx : x ∈ region f) (h
     · change (g (p 1) * g (Real.sin (p 2)))⁻¹ = _; rw [h.1, h.2]; rfl
     · ext v
       simp [slopes, Function.comp_def]; field_simp; ring
-/-- The field falling straight through: one fixed weight times any wave shape G in the time t - ρ(r). -/
+/-- A radial field with fixed weight and profile G in the retarded time t − ρ(r). -/
 def weight (f : ℝ → ℝ) (p : Point) : ℝ :=
   Real.exp (-(1/4)*Real.log (f (p 1)) - Real.log (p 1) - (1/2)*Real.log (Real.sin (p 2)))
 def falling (f ρ : ℝ → ℝ) (G : ℝ → ℂ) (p : Point) : Fin 2 → ℂ := ((weight f p : ℂ) * G (p 0 - ρ (p 1))) • ![0,1]
@@ -316,7 +317,8 @@ theorem falling_d {f ρ : ℝ → ℝ} {F' : ℝ} {x : Point} (hx : x ∈ region
   have F'' : (f (x 1) : ℂ) ≠ 0 := by exact_mod_cast F.ne'
   have s' : Complex.sin (x 2) ≠ 0 := by rw [← Complex.ofReal_sin]; exact_mod_cast s.ne'
   field_simp
-/-- On every static round space, with any radial profile f, a field of any wave shape solves the equation. -/
+/-- On the static chart r > 0, f(r) > 0 and sin θ > 0, any differentiable profile G gives a
+solution when ρ' = 1/f. The chart admits the Kottler profile on each such interval. -/
 theorem blackHole {f f' ρ : ℝ → ℝ} (hf : ∀ r, 0 < r → 0 < f r → HasDerivAt f (f' r) r)
     (hρ : ∀ r, 0 < r → 0 < f r → HasDerivAt ρ (1/f r) r) {G : ℝ → ℂ} (hG : Differentiable ℝ G) :
     Solves (outside f) (falling f ρ G) := by
