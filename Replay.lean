@@ -219,6 +219,15 @@ def applicationRoots : Array Name := #[
     `Physics.WarmField.everywhere, `Physics.RoundUniverse.regular, `Physics.RoundUniverse.friedmann,
     `Physics.RoundUniverse.exact, `Physics.RoundUniverse.every, `Physics.WarmUniverse.occupation,
     `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved, `Physics.WarmUniverse.energy,
+    `Physics.EveryHorizon.focusing, `Physics.EveryHorizon.price, `Physics.EveryHorizon.einstein,
+    `Physics.EveryHorizon.firstLaw_iff, `Physics.EveryHorizon.horizon_entropy,
+    `Physics.EveryHorizon.nine_iff, `Physics.EveryHorizon.nine_balance, `Physics.EveryHorizon.finite,
+    `Physics.ColdEnergy.split, `Physics.ColdEnergy.cold, `Physics.ColdEnergy.finitePart,
+    `Physics.ColdEnergy.curved, `Physics.EverySpace.conserved, `Physics.EverySpace.quantum,
+    `Physics.EverySpace.vanishes, `Physics.EverySpace.pairing, `Physics.EverySpace.identifies,
+    `Physics.BlackHole.retained, `Physics.BlackHole.field, `Physics.BlackHole.around,
+    `Physics.BlackHole.unit_top, `Physics.BlackHole.nonzero, `Physics.Units.one_number,
+    `Physics.Units.field_finer, `Physics.Units.residual_iff, `Physics.Units.entropy, `Physics.Units.size,
     `Physics.WarmUniverse.total, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure,
     `Physics.WarmUniverse.measuredSource]
 
@@ -338,8 +347,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 253 do
-    throw <| IO.userError s!"expected 253 proof modules, found {modules.size}"
+  unless modules.size == 258 do
+    throw <| IO.userError s!"expected 258 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do

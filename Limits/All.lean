@@ -2,7 +2,11 @@ module
 
 public import Limits.Alike
 public import Limits.AmbientCurrent
+public import Limits.BlackHole
+public import Limits.ColdEnergy
 public import Limits.CurvedField
+public import Limits.EveryHorizon
+public import Limits.EverySpace
 public import Limits.FrameSigns
 public import Limits.FromRotations
 public import Limits.HorizonRoots
@@ -14,6 +18,7 @@ public import Limits.PlaneSpectrum
 public import Limits.Recovered
 public import Limits.ScalarReadout
 public import Limits.ThermalReconstruction
+public import Limits.Units
 public import Limits.WarmField
 public import Limits.WarmUniverse
 
