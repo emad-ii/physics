@@ -1,5 +1,5 @@
 First day of 2027,\
-Physics draws conclusions from [consistent premises](https://github.com/emad-ii/tfp). Every system that does has the same [unique law]. This is the law of physics, stated in [Challenge.lean](Challenge.lean) and proved in [Solution.lean](Solution.lean).
+Physics draws conclusions from [consistent premises](https://github.com/emad-ii/tfp). Every system that does has the same [law]. This is the law of physics, stated in [Challenge.lean](Challenge.lean) and proved in [Solution.lean](Solution.lean).
 
 Its consequences include [four dimensions], [gravity], [relativity], [electromagnetism], [quantum mechanics], [thermodynamics], the [Standard Model gauge group], [three families], etc. Pure Lean, no new axioms. Old friends [Newton], [Schwarzschild], [Schrödinger], [Dirac] and [Friedmann] are here too.
 
@@ -7,7 +7,7 @@ To check it, run `lake run cacheDeps` and then `lake run verify`. The seven `sor
 
 Cogito, ergo physics.
 
-[unique law]: https://github.com/emad-ii/physics/blob/963a01927b672411b564f89a43264238e93ed479/Solution.lean#L64-L67
+[law]: https://github.com/emad-ii/physics/blob/963a01927b672411b564f89a43264238e93ed479/Solution.lean#L64-L67
 [four dimensions]: https://github.com/emad-ii/physics/blob/963a01927b672411b564f89a43264238e93ed479/Solution.lean#L26-L27
 [gravity]: https://github.com/emad-ii/physics/blob/963a01927b672411b564f89a43264238e93ed479/Solution.lean#L31-L39
 [relativity]: https://github.com/emad-ii/physics/blob/963a01927b672411b564f89a43264238e93ed479/Determination.lean#L135-L136
