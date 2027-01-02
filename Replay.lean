@@ -61,7 +61,11 @@ def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.mem_special, `Physics.ThermalGauge.mem_S32, `Physics.ThermalGauge.determinant,
     `Physics.ThermalGauge.center_iff_preserves, `Physics.ThermalGauge.center_iff_turn,
     `Physics.ThermalGauge.preservesKernel_iff, `Physics.ThermalGauge.fixesKernel,
-    `Physics.ThermalGauge.centerFromSolution]
+    `Physics.ThermalGauge.centerFromSolution,
+    `Physics.DeterminantOne.linear_iff, `Physics.DeterminantOne.cubic_iff, `Physics.DeterminantOne.agree,
+    `Physics.DeterminantOne.direction, `Physics.DeterminantOne.fromSolution,
+    `Physics.KernelSymmetry.preserves_iff, `Physics.KernelSymmetry.diagonal, `Physics.KernelSymmetry.in_basis,
+    `Physics.KernelSymmetry.direction, `Physics.KernelSymmetry.fromSolution]
 
 def currentRoots : Array Name := #[
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff]
@@ -219,6 +223,16 @@ def applicationRoots : Array Name := #[
     `Physics.WarmField.everywhere, `Physics.RoundUniverse.regular, `Physics.RoundUniverse.friedmann,
     `Physics.RoundUniverse.exact, `Physics.RoundUniverse.every, `Physics.WarmUniverse.occupation,
     `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved, `Physics.WarmUniverse.energy,
+    `Physics.FieldMemory.records_iff, `Physics.FieldMemory.conserved, `Physics.FieldMemory.two_times,
+    `Physics.FieldMemory.unique_input, `Physics.FieldMemory.weights, `Physics.FieldMemory.positive,
+    `Physics.FieldMemory.sector, `Physics.FieldMemory.move_cell, `Physics.FieldMemory.profile,
+    `Physics.FieldMemory.one_reading, `Physics.FieldMemory.future, `Physics.FieldMemory.reset,
+    `Physics.FieldMemory.relative, `Physics.FieldMemory.clock_iff, `Physics.FieldMemory.dense,
+    `Physics.FieldMemory.autonomous, `Physics.FreeMotion.trace_eq, `Physics.FreeMotion.connection_c1,
+    `Physics.FreeMotion.tide_joint, `Physics.FreeMotion.symbol_jet, `Physics.FreeMotion.characteristic,
+    `Physics.FreeMotion.dispersion, `Physics.FreeMotion.hamilton_eq, `Physics.FreeMotion.evolves_iff,
+    `Physics.FreeMotion.deterministic, `Physics.FreeMotion.necessary, `Physics.FreeMotion.localize,
+    `Physics.FreeMotion.from_solution,
     `Physics.EveryHorizon.focusing, `Physics.EveryHorizon.price, `Physics.EveryHorizon.einstein,
     `Physics.EveryHorizon.firstLaw_iff, `Physics.EveryHorizon.horizon_entropy,
     `Physics.EveryHorizon.nine_iff, `Physics.EveryHorizon.nine_balance, `Physics.EveryHorizon.finite,
@@ -347,8 +361,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 258 do
-    throw <| IO.userError s!"expected 258 proof modules, found {modules.size}"
+  unless modules.size == 262 do
+    throw <| IO.userError s!"expected 262 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -710,8 +724,14 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Physics.ThermalGauge.centerFromSolution, `Physics.ThermalGauge.latticeFromSolution]
     #[`Physics.Gauge.hypercharge, `Physics.Gauge.charge, `Physics.Gauge.energy, `Physics.Gauge.facts,
       `Physics.EightCircle.turn, `Physics.EightCircle.facts, `Physics.ThermalGauge.recovered]
+  let kernel ← stats env owners "kernel compatibility" #[`Physics.KernelSymmetry.Compatible]
+    #[`Physics.ThermalGauge.special, `Physics.ThermalGauge.S32, `Physics.ThermalGauge.det,
+      `Physics.DeterminantOne.Pairs, `Physics.DeterminantOne.Cancels]
+  for n in #[`Physics.Pairing.orderedForm, `Physics.Pairing.transported, `Physics.ThermalGauge.stabilizer] do
+    unless kernel.contains n do throw <| IO.userError s!"missing kernel input {n}"
   let _ ← stats env owners "thermal symmetry from a solution"
-    #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
+    #[`Physics.DeterminantOne.fromSolution, `Physics.KernelSymmetry.fromSolution,
+      `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
       `Physics.ThermalGauge.centerFromSolution] conclusions
   let consequences ← stats env owners "consequences of a model" #[`Physics.equationsFromModel]
   for n in #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
