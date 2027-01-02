@@ -193,6 +193,11 @@ def applicationRoots : Array Name := #[
     `Physics.WarmField.everywhere, `Physics.RoundUniverse.regular, `Physics.RoundUniverse.friedmann,
     `Physics.RoundUniverse.exact, `Physics.RoundUniverse.every, `Physics.WarmUniverse.occupation,
     `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved, `Physics.WarmUniverse.energy,
+    `Physics.EveryHorizon.focusing, `Physics.EveryHorizon.price, `Physics.EveryHorizon.einstein,
+    `Physics.ColdEnergy.split, `Physics.ColdEnergy.cold, `Physics.ColdEnergy.curved,
+    `Physics.EverySpace.conserved, `Physics.EverySpace.quantum, `Physics.BlackHole.retained,
+    `Physics.BlackHole.field, `Physics.BlackHole.around, `Physics.Units.one_number,
+    `Physics.Units.entropy, `Physics.Units.size,
     `Physics.WarmUniverse.total, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure,
     `Physics.WarmUniverse.measuredSource]
 
@@ -307,8 +312,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 245 do
-    throw <| IO.userError s!"expected 245 proof modules, found {modules.size}"
+  unless modules.size == 250 do
+    throw <| IO.userError s!"expected 250 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
