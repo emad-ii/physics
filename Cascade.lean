@@ -3,15 +3,17 @@ module
 public import Bridge.Laws
 public import Derivations.Direct
 public import Derivations.CurvatureLaw
+public import Derivations.CommonSignal
 public import Derivations.ScoreDistance
 public import Derivations.VacuumBell
 public import Derivations.ModeRelabelling
+public import Derivations.KernelSymmetry
 
 @[expose] public section
 
 /-!
 `Physics.oneLaw` in `Solution` is the public theorem. This file gives the
-comparison proof and the equivalence of the score and curvature descriptions.
+comparison proof and the equivalence of the score, curvature and common-signal descriptions.
 `Limits.All` collects applications with specified data.
 -/
 

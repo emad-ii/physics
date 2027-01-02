@@ -61,7 +61,11 @@ def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.mem_special, `Physics.ThermalGauge.mem_S32, `Physics.ThermalGauge.determinant,
     `Physics.ThermalGauge.center_iff_preserves, `Physics.ThermalGauge.center_iff_turn,
     `Physics.ThermalGauge.preservesKernel_iff, `Physics.ThermalGauge.fixesKernel,
-    `Physics.ThermalGauge.centerFromSolution]
+    `Physics.ThermalGauge.centerFromSolution,
+    `Physics.DeterminantOne.linear_iff, `Physics.DeterminantOne.cubic_iff, `Physics.DeterminantOne.agree,
+    `Physics.DeterminantOne.direction, `Physics.DeterminantOne.fromSolution,
+    `Physics.KernelSymmetry.preserves_iff, `Physics.KernelSymmetry.diagonal, `Physics.KernelSymmetry.in_basis,
+    `Physics.KernelSymmetry.direction, `Physics.KernelSymmetry.fromSolution]
 
 def currentRoots : Array Name := #[
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff]
@@ -95,6 +99,25 @@ def derivedRoots : Array Name := #[
     `Physics.Uniform.explicit_three, `Physics.Corollaries.stable_complete]
 
 def reconstructionRoots : Array Name := #[
+    `Physics.SoundDistinction.descent_iff_recovery, `Physics.SoundDistinction.exact_ties,
+    `Physics.SoundDistinction.sameTies, `Physics.SoundDistinction.translate,
+    `Physics.SoundDistinction.descends_iff, `Physics.SoundDistinction.exact_iff_support,
+    `Physics.SoundDistinction.exact_iff_descent, `Physics.SoundDistinction.support_eq,
+    `Physics.SoundDistinction.operator_descent, `Physics.SoundDistinction.spectrum_descent,
+    `Physics.SoundDistinction.operator_recovery, `Physics.Uniform.two_events,
+    `Physics.Uniform.joint_failure, `Physics.Uniform.signal_iff_common,
+    `Physics.Uniform.extend_iff, `Physics.Uniform.observational_four,
+    `Physics.Uniform.observational_iff, `Physics.Uniform.observational_gravity,
+    `Physics.PlaneDuality.contraction_iff, `Physics.CommonSignal.local_iff,
+    `Physics.CommonSignal.reads, `Physics.CommonSignal.least, `Physics.CommonSignal.row,
+    `Physics.CommonSignal.four_samples, `Physics.CommonSignal.realize,
+    `Physics.CommonSignal.probe_iff, `Physics.CommonSignal.scalar_iff,
+    `Physics.CommonSignal.resolved, `Physics.CommonSignal.available,
+    `Physics.CommonSignal.measured_eq, `Physics.CommonSignal.classified,
+    `Physics.CommonSignal.agrees_iff, `Physics.CommonSignal.forced,
+    `Physics.CommonSignal.unique_vacuum, `Physics.CommonSignal.every,
+    `Physics.CommonSignal.region_iff, `Physics.CommonSignal.substitute,
+    `Physics.CommonSignal.same_models, `Physics.CommonSignal.together,
     `Physics.ModeResponse.commutator_iff, `Physics.ModeResponse.returns_iff,
     `Physics.ModeSources.source_iff,
     `Physics.MotionModes.fromInference, `Physics.MotionModes.identified,
@@ -200,6 +223,25 @@ def applicationRoots : Array Name := #[
     `Physics.WarmField.everywhere, `Physics.RoundUniverse.regular, `Physics.RoundUniverse.friedmann,
     `Physics.RoundUniverse.exact, `Physics.RoundUniverse.every, `Physics.WarmUniverse.occupation,
     `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved, `Physics.WarmUniverse.energy,
+    `Physics.FieldMemory.records_iff, `Physics.FieldMemory.conserved, `Physics.FieldMemory.two_times,
+    `Physics.FieldMemory.unique_input, `Physics.FieldMemory.weights, `Physics.FieldMemory.positive,
+    `Physics.FieldMemory.sector, `Physics.FieldMemory.move_cell, `Physics.FieldMemory.profile,
+    `Physics.FieldMemory.one_reading, `Physics.FieldMemory.future, `Physics.FieldMemory.reset,
+    `Physics.FieldMemory.relative, `Physics.FieldMemory.clock_iff, `Physics.FieldMemory.dense,
+    `Physics.FieldMemory.autonomous, `Physics.FreeMotion.trace_eq, `Physics.FreeMotion.connection_c1,
+    `Physics.FreeMotion.tide_joint, `Physics.FreeMotion.symbol_jet, `Physics.FreeMotion.characteristic,
+    `Physics.FreeMotion.dispersion, `Physics.FreeMotion.hamilton_eq, `Physics.FreeMotion.evolves_iff,
+    `Physics.FreeMotion.deterministic, `Physics.FreeMotion.necessary, `Physics.FreeMotion.localize,
+    `Physics.FreeMotion.from_solution,
+    `Physics.EveryHorizon.focusing, `Physics.EveryHorizon.price, `Physics.EveryHorizon.einstein,
+    `Physics.EveryHorizon.firstLaw_iff, `Physics.EveryHorizon.horizon_entropy,
+    `Physics.EveryHorizon.nine_iff, `Physics.EveryHorizon.nine_balance, `Physics.EveryHorizon.finite,
+    `Physics.ColdEnergy.split, `Physics.ColdEnergy.cold, `Physics.ColdEnergy.finitePart,
+    `Physics.ColdEnergy.curved, `Physics.EverySpace.conserved, `Physics.EverySpace.quantum,
+    `Physics.EverySpace.vanishes, `Physics.EverySpace.pairing, `Physics.EverySpace.identifies,
+    `Physics.BlackHole.retained, `Physics.BlackHole.field, `Physics.BlackHole.around,
+    `Physics.BlackHole.unit_top, `Physics.BlackHole.nonzero, `Physics.Units.one_number,
+    `Physics.Units.field_finer, `Physics.Units.residual_iff, `Physics.Units.entropy, `Physics.Units.size,
     `Physics.WarmUniverse.total, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure,
     `Physics.WarmUniverse.measuredSource]
 
@@ -219,6 +261,9 @@ def results : Array (Array Name) := #[
   #[`Physics.Consequences.spin, `Physics.Consequences.solutions],
   #[`Physics.Consequences.car, `Equilibrium.Heat.mixed, `Equilibrium.Heat.square],
   #[`Physics.Consequences.generator],
+  #[`Physics.SoundDistinction.exact_iff_descent, `Physics.Uniform.signal_iff_common,
+    `Physics.CommonSignal.four_samples, `Physics.CommonSignal.unique_vacuum,
+    `Physics.CommonSignal.forced, `Physics.CommonSignal.together],
   #[`Physics.MotionModes.fromInference, `Physics.MotionModes.identified, `Physics.MotionModes.clock,
     `Physics.ModeRelabelling.matches_iff, `Physics.ModeRelabelling.projector],
   #[`Physics.VacuumBell.fromInference, `Physics.VacuumBell.mixture],
@@ -316,8 +361,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 249 do
-    throw <| IO.userError s!"expected 249 proof modules, found {modules.size}"
+  unless modules.size == 262 do
+    throw <| IO.userError s!"expected 262 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -530,6 +575,36 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       `Physics.PlaneDuality.internal, `Physics.PlaneDuality.dual, `Physics.PlaneDuality.patches] do
     unless relation.contains n do throw <| IO.userError s!"Missing defining dependency {n}"
   IO.println s!"Law relation {relation.size} entries, {denied.size} checked exclusions"
+  let shared ← stats env owners "scalar and vacuum agreement" #[`Physics.CommonSignal.agrees]
+    #[`Physics.Uniform.Admissible, `Physics.Uniform.Observational, `Physics.Uniform.uniform,
+      `Physics.SoundDistinction.supports, `Physics.SoundDistinction.addressable,
+      `Physics.SoundDistinction.operator, `Single.einstein]
+  for n in #[`Physics.SoundDistinction.Descends, `Physics.SoundDistinction.signal,
+      `Physics.measuredBracket, `Physics.PlaneDuality.internal, `Physics.PlaneDuality.dual,
+      `Physics.PlaneDuality.patches] do
+    unless shared.contains n do throw <| IO.userError s!"missing agreement dependency {n}"
+  let raw ← stats env owners "vacuum recovery from unrestricted samples"
+    #[`Physics.CommonSignal.unique_vacuum, `Physics.CommonSignal.forced]
+    #[`Physics.Uniform.Admissible, `Physics.Uniform.Observational, `Physics.Uniform.uniform,
+      `Physics.Uniform.Explicit, `Physics.Uniform.universalGravity, `Physics.SoundDistinction.linear_signal,
+      `FieldTheory.Cartan.FourDimensions.Admissible, `Physics.SoundDistinction.supports,
+      `Physics.SoundDistinction.addressable, `Physics.SoundDistinction.operator,
+      `Physics.CurvatureLaw.scalar_iff, `Single.einstein, `Physics.PlaneDuality.patch_iff,
+      `Physics.determinedLaw, `Physics.CurvatureLaw.fitsLaw, `Physics.Direct.complete]
+  for n in #[`Physics.SoundDistinction.sameTies, `Physics.SoundDistinction.exact_iff_descent,
+      `Physics.Uniform.joint_failure, `Physics.CommonSignal.row, `Physics.CommonSignal.four_samples,
+      `Physics.CommonSignal.realize, `Physics.PlaneDuality.contraction_iff,
+      `Physics.CommonSignal.probe_iff] do
+    unless raw.contains n do throw <| IO.userError s!"missing vacuum recovery dependency {n}"
+  let common ← stats env owners "common-signal law" #[`Physics.CommonSignal.fitsLaw]
+    #[`Physics.SoundDistinction.operator, `Physics.SoundDistinction.supports,
+      `Physics.SoundDistinction.addressable, `Physics.CurvatureLaw.fitsLaw]
+  for n in denied do
+    if n != `Physics.SoundDistinction.signal && common.contains n then
+      throw <| IO.userError s!"common-signal law refers to {n}"
+  for n in #[`Physics.CommonSignal.agrees, `Physics.CurvatureLaw.contrast, `Physics.Uniform.Distinguish,
+      `Physics.CommonSignal.scalar, `Physics.CommonSignal.region] do
+    unless common.contains n do throw <| IO.userError s!"missing law dependency {n}"
   let proof ← closure env #[`Physics.CurvatureLaw.substitute, `Physics.CurvatureLaw.every,
     `Physics.CurvatureLaw.recovery] (some owners)
   for n in #[`Physics.Direct.complete, `Physics.Direct.atParameter_iff,
@@ -539,6 +614,10 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     if (env.find? n).isNone then throw <| IO.userError s!"Unknown exclusion {n}"
     if proof.contains n then throw <| IO.userError s!"Substitution proof reaches {n}"
   IO.println s!"Local substitution and recovery {proof.size} entries, independent of the global uniqueness proofs"
+  let _ ← stats env owners "common-signal substitution" #[`Physics.CommonSignal.substitute]
+    #[`Physics.Direct.complete, `Physics.Direct.atParameter_iff, `Physics.Direct.exists_meeting,
+      `Physics.determinedLaw, `Physics.geometryFacts, `Physics.atScale, `Physics.determination,
+      `Physics.oneLaw, `Physics.Intrinsic.together, `Physics.CurvatureLaw.together]
   let distance ← stats env owners "one measured distance" #[`Physics.ScoreDistance.relations]
     #[`Palomar.Consequence.MU, `Palomar.relations, `Palomar.matchesScores,
       `Single.ground, `FieldTheory.Foundation.thetaMatrix, `Physics.determinedLaw, `Physics.oneLaw]
@@ -578,8 +657,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       else if cascadeRoots.contains n || n == `Physics.Cascade.fourDimensions then `Cascade
       else `Limits.Applications
     unless owners[n]? == some owner do throw <| IO.userError s!"unexpected owner of {n}"
-  unless results.size == 46 && results.toList.eraseDups.length == 46 && results.all (fun row => !row.isEmpty) do
-    throw <| IO.userError "expected 46 distinct nonempty results"
+  unless results.size == 47 && results.toList.eraseDups.length == 47 && results.all (fun row => !row.isEmpty) do
+    throw <| IO.userError "expected 47 distinct nonempty results"
   for n in results.flatten do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
   let _ ← stats env owners s!"{results.size} results" results.flatten
@@ -645,8 +724,14 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
     #[`Physics.ThermalGauge.centerFromSolution, `Physics.ThermalGauge.latticeFromSolution]
     #[`Physics.Gauge.hypercharge, `Physics.Gauge.charge, `Physics.Gauge.energy, `Physics.Gauge.facts,
       `Physics.EightCircle.turn, `Physics.EightCircle.facts, `Physics.ThermalGauge.recovered]
+  let kernel ← stats env owners "kernel compatibility" #[`Physics.KernelSymmetry.Compatible]
+    #[`Physics.ThermalGauge.special, `Physics.ThermalGauge.S32, `Physics.ThermalGauge.det,
+      `Physics.DeterminantOne.Pairs, `Physics.DeterminantOne.Cancels]
+  for n in #[`Physics.Pairing.orderedForm, `Physics.Pairing.transported, `Physics.ThermalGauge.stabilizer] do
+    unless kernel.contains n do throw <| IO.userError s!"missing kernel input {n}"
   let _ ← stats env owners "thermal symmetry from a solution"
-    #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
+    #[`Physics.DeterminantOne.fromSolution, `Physics.KernelSymmetry.fromSolution,
+      `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.latticeFromSolution,
       `Physics.ThermalGauge.centerFromSolution] conclusions
   let consequences ← stats env owners "consequences of a model" #[`Physics.equationsFromModel]
   for n in #[`Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,

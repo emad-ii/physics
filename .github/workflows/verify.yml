@@ -1,4 +1,4 @@
-name: Lean verification
+name: Lean checks
 
 on:
   push:
@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: lean-${{ github.ref }}
-  cancel-in-progress: true
+  group: lean-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   verify:
@@ -35,15 +35,24 @@ jobs:
           tar -xzf elan.tar.gz elan-init
           ./elan-init -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check the seven statements and proof imports
+        if: github.event_name != 'workflow_dispatch'
+        run: lake run checkChallenge
       - name: Fetch the imported Mathlib modules
+        if: github.event_name == 'workflow_dispatch'
         run: lake run cacheDeps
       - name: Build the equations and spectrum
+        if: github.event_name == 'workflow_dispatch'
         run: lake build Physics.Cascade.Equations Physics.Cascade.Spectrum
       - name: Build the signed roots and the Maxwell response of the five modes
+        if: github.event_name == 'workflow_dispatch'
         run: lake build Physics.Cascade.Roots Physics.Cascade.ResponseField
       - name: Check the signed actions and mixed roots
+        if: github.event_name == 'workflow_dispatch'
         run: lake build Physics.Cascade.EightBridge
       - name: Build the solution, cascade and consequences
+        if: github.event_name == 'workflow_dispatch'
         run: lake build
       - name: Check the public statements and replay all proofs in an empty kernel
+        if: github.event_name == 'workflow_dispatch'
         run: lake run verify
