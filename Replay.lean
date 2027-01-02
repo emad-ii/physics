@@ -61,7 +61,9 @@ def gaugeRoots : Array Name := #[
     `Physics.ThermalGauge.mem_special, `Physics.ThermalGauge.mem_S32, `Physics.ThermalGauge.determinant,
     `Physics.ThermalGauge.center_iff_preserves, `Physics.ThermalGauge.center_iff_turn,
     `Physics.ThermalGauge.preservesKernel_iff, `Physics.ThermalGauge.fixesKernel,
-    `Physics.ThermalGauge.centerFromSolution]
+    `Physics.ThermalGauge.centerFromSolution,
+    `Physics.DeterminantOne.linear_iff, `Physics.DeterminantOne.cubic_iff, `Physics.DeterminantOne.agree,
+    `Physics.DeterminantOne.direction, `Physics.DeterminantOne.fromSolution]
 
 def currentRoots : Array Name := #[
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff]
@@ -316,8 +318,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 249 do
-    throw <| IO.userError s!"expected 249 proof modules, found {modules.size}"
+  unless modules.size == 250 do
+    throw <| IO.userError s!"expected 250 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do

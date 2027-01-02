@@ -376,6 +376,11 @@ example (X : EightCurrent.Eight) : ThermalGauge.PreservesKernel X ↔
       X = ThermalGauge.extend M :=
   ThermalGauge.centerFromSolution r h b X
 
+example (u : ThermalGauge.U 5) : let C := ThermalGauge.correlation (y.2.2 h) b
+    u ∈ ThermalGauge.special C ↔ ∃ v ∈ ThermalGauge.stabilizer C, ∃ m,
+      DeterminantOne.Cancels 0 1 m ∧ u = DeterminantOne.along v m 1 :=
+  (DeterminantOne.fromSolution r h b (by decide)).2 u
+
 end
 
 open Lean in
@@ -429,6 +434,7 @@ run_cmd do
     `Physics.WarmUniverse.curved, `Physics.FromRotations.operator, `Physics.JoinedConnection.flat,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,
+    `Physics.DeterminantOne.agree, `Physics.DeterminantOne.fromSolution,
     `Physics.Radiation.source_injective, `Physics.EightCurrent.silent_iff,
     `Physics.ScalarRecovery.fromTwoModes, `Physics.RadialComparison.twoModes,
     `Physics.equationsFromModel, `Physics.equationsFromInference, `Physics.Corollaries.solution,
