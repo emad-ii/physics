@@ -4,6 +4,7 @@ public import Bridge.Laws
 public import Derivations.Direct
 public import Derivations.CurvatureLaw
 public import Derivations.ScoreDistance
+public import Derivations.VacuumBell
 
 @[expose] public section
 

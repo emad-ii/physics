@@ -95,6 +95,9 @@ def derivedRoots : Array Name := #[
     `Physics.Uniform.explicit_three, `Physics.Corollaries.stable_complete]
 
 def reconstructionRoots : Array Name := #[
+    `Physics.VacuumBell.quantum, `Physics.VacuumBell.fromVacuum, `Physics.VacuumBell.fromRun,
+    `Physics.VacuumBell.commonSettings, `Physics.VacuumBell.fromInference,
+    `Physics.VacuumBell.classical, `Physics.VacuumBell.mixture, `Physics.VacuumBell.Violation.noReproduction,
     `Physics.Uniform.ordinary, `Physics.Uniform.separates_iff, `Physics.Uniform.one_answer,
     `Physics.Uniform.full_iff, `Physics.Uniform.flat, `Physics.Uniform.zero,
     `Physics.Uniform.actual_answer, `Physics.Uniform.invariant, `Palomar.Cartan.correspondence,
@@ -197,6 +200,7 @@ def results : Array (Array Name) := #[
   #[`Physics.Consequences.spin, `Physics.Consequences.solutions],
   #[`Physics.Consequences.car, `Equilibrium.Heat.mixed, `Equilibrium.Heat.square],
   #[`Physics.Consequences.generator],
+  #[`Physics.VacuumBell.fromInference, `Physics.VacuumBell.mixture],
   #[`Physics.Consequences.spectrum, `Physics.Consequences.realized],
   #[`Physics.Consequences.parity, `Physics.Consequences.period, `Physics.Consequences.least],
 
@@ -288,8 +292,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 237 do
-    throw <| IO.userError s!"expected 237 proof modules, found {modules.size}"
+  unless modules.size == 238 do
+    throw <| IO.userError s!"expected 238 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -550,8 +554,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       else if cascadeRoots.contains n || n == `Physics.Cascade.fourDimensions then `Cascade
       else `Limits.Applications
     unless owners[n]? == some owner do throw <| IO.userError s!"unexpected owner of {n}"
-  unless results.size == 41 && results.toList.eraseDups.length == 41 && results.all (fun row => !row.isEmpty) do
-    throw <| IO.userError "expected 41 distinct nonempty results"
+  unless results.size == 42 && results.toList.eraseDups.length == 42 && results.all (fun row => !row.isEmpty) do
+    throw <| IO.userError "expected 42 distinct nonempty results"
   for n in results.flatten do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
   let _ ← stats env owners s!"{results.size} results" results.flatten
@@ -568,6 +572,10 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
   let _ ← stats env owners "applications" applicationRoots
   let more ← stats env owners "derived equations" (equations ++ dimensionRoots ++ derivedRoots ++
     comparisonRoots ++ gaugeRoots ++ reconstructionRoots ++ applicationRoots)
+  let bell ← stats env owners "vacuum CHSH" #[`Physics.VacuumBell.fromInference]
+  for n in #[`Physics.oneLaw, `Palomar.field_pair_eq, `Physics.VacuumBell.quantum,
+      `Physics.VacuumBell.commonSettings, `Physics.VacuumBell.mixture] do
+    unless bell.contains n do throw <| IO.userError s!"missing vacuum CHSH dependency {n}"
   let _ ← stats env owners "thermal measurements"
     #[`Physics.ThermalGauge.correlation, `Physics.ThermalGauge.chargeMatrix,
       `Physics.ThermalGauge.stabilizer, `Physics.ThermalGauge.special, `Physics.ThermalGauge.PreservesKernel]
