@@ -5,7 +5,6 @@ public import Physics.Cascade.Affine
 
 @[expose] public section
 
-/-! ## Orthogonal projection and the relative energy phase -/
 namespace Physics.Connection
 noncomputable section
 open scoped Matrix Matrix.Norms.Operator
@@ -17,8 +16,6 @@ local notation "E" => Matrix (Fin 2) (Fin 5) ℂ
 
 def comm (A B : M) := A * B - B * A
 
-/-- For a projection W this multiplies the range of W by exp(it) and fixes the range of 1 - W.
-`orbit` conjugates P by it. -/
 def phase (W : M) (t : ℝ) := 1 - W + Complex.exp (t * I) • W
 def orbit (W P : M) (t : ℝ) := phase W t * P * phase W (-t)
 
@@ -62,7 +59,6 @@ structure Facts : Prop where
     T*P = T → U*P + T*X = U → U - T * comm P X = U*P
   derivative : ∀ {p y : ℝ → M} {X Z t}, HasDerivAt p X t → HasDerivAt y Z t →
     HasDerivAt (fun u => comm (p u) (y u)) (comm X (y t) + comm (p t) Z) t
-  /-- X and Y are the first derivatives. Z is their common mixed derivative. -/
   curvature : ∀ {P X Y : M}, P*P = P → P*X + X*P = X → P*Y + Y*P = Y → ∀ Z,
     (comm X Y + comm P Z) - (comm Y X + comm P Z) + comm (comm P X) (comm P Y) = comm X Y
   time : ∀ {W : M}, W*W = W → ∀ P t,
@@ -136,7 +132,6 @@ theorem facts : Facts where
 end
 end Physics.Connection
 
-/-! ## Charge transport across a signed normal -/
 namespace Physics.Gauge
 noncomputable section
 open FieldTheory.Vacuum.Finite
@@ -186,7 +181,6 @@ private theorem neutral (q : Fin 5 → ℤ) (i : Fin 5) :
 end
 end Physics.Gauge
 
-/-! ## The two planes of the five affine modes -/
 namespace Physics.Gauge
 noncomputable section
 open Matrix FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
@@ -381,7 +375,6 @@ private theorem poly (F : Rows) (f : F * Fᴴ = 1) (X : Two) (a b : ℂ) :
   rw [e]
   simp only [lift,Matrix.mul_smul,Matrix.smul_mul,Matrix.mul_sub,Matrix.sub_mul]
 
-/-- Inside SU(5) these are the determinant-one 3+2 blocks. -/
 def blocks (U : Five) := ∀ i j, w i ≠ w j → U i j = 0
 
 private theorem central (U : Five) : U * W = W * U ↔ blocks U := by
@@ -533,8 +526,6 @@ private theorem relative (z : Pair) (t : ℝ) :
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc (phase W (-t)),o,one_mul]
 
-/-- The plane P z conjugated by 1 - 2W, the relative phase at π. `turn` proves that it equals P
-(-z), and `atHalf` is the projected overlap P z * P (-z) * P z. -/
 def halfPlane (z : Pair) := (1 - (2:ℂ) • W) * P z * (1 - (2:ℂ) • W)
 def atHalf (z : Pair) := P z * P (-z) * P z
 
@@ -624,7 +615,6 @@ private theorem levels :
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [energy,w,hypercharge,diagonal]
 
-/-- Integer weights are y = 6Y and q = 3Q, hence t = 6T₃. -/
 def RelativeTrace : Prop :=
   let y := total hypercharge
   let q := total charge
@@ -699,7 +689,6 @@ theorem facts : Facts where
 end
 end Physics.Gauge
 
-/-! ## Recovering position from electric charge -/
 namespace Physics.Position
 noncomputable section
 open Matrix Gauge FieldTheory.Vacuum.Geometry FieldTheory.Vacuum.ConcreteWeyl
@@ -770,7 +759,6 @@ noncomputable section
 open FieldTheory.Vacuum.Finite Matrix
 set_option maxHeartbeats 900000
 
-/-- The normal-ordered occupation action on the first five slots. -/
 def action (n : ℕ) (X : Gauge.Five) : Mat (5+n) :=
   ∑ i, ∑ j, X i j • (c (i.castAdd n,true) * c (j.castAdd n,false))
 
@@ -838,7 +826,6 @@ open Matrix
 open scoped ComplexOrder
 local notation "M" => Matrix (Fin 5) (Fin 5) ℂ
 
-/-- Squared Hilbert–Schmidt length. -/
 def lengthSq (A : M) := (Aᴴ*A).trace.re
 
 def Reversible : Prop := ∀ {P X : M}, P*P = P → P*X + X*P = X →

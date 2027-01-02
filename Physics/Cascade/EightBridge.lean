@@ -9,23 +9,17 @@ namespace Physics.EightBridge
 open Physics.TwoClocks Physics.Pairing
 set_option maxHeartbeats 16000000
 
-/-- The doubled weight of the matrix unit from mode f of the three to mode a of the five. -/
 def mixed (f : Fin 3) (a : Fin 5) : Weight := fun n =>
   if n = a.castAdd 3 then 2 else if n = f.natAdd 5 then -2 else 0
 
-/-- The mode from the complementary three in each clock packet. -/
 def slot (i j k : Fin 3) := 2 - ![i,-i-j,j] k
 
-/-- Index of a mode among the five in the ordering of the contraction graph. -/
 def address (k : Fin 3) (a : Fin 5) : Fin 5 :=
   if k = 1 then ![2,3,4,1,0] a else ![4,3,2,0,1] a
 
-/-- The occupation-basis sign of an ordered quadratic on unlike bits. -/
 def unitSign (a b : Fin 8) : ℤ :=
   if Physics.OccupationSigns.twist a b (fun n => if n = b then 1 else -1) % 2 = 0 then 1 else -1
 
-/-- The same matrix unit in the signed clock presentation. First order the three complementary
-modes, then lift the reflection with the Cartan phase. -/
 def clockSign (i j k : Fin 3) (a : Fin 5) : ℤ :=
   let x := mixed (slot i j k) a
   let d := unitSign (a.castAdd 3) ((2-k).natAdd 5)
@@ -34,8 +28,6 @@ def clockSign (i j k : Fin 3) (a : Fin 5) : ℤ :=
 def column (i j k : Fin 3) (a : Fin 5) : List (Weight × ℤ) :=
   [(transported i j (mixed (slot i j k) a),clockSign i j k a)]
 
-/-- A lowering matrix unit has creation in the later slot, giving a minus
-sign in ordered quadratic coordinates. Raising is its transpose. -/
 def Intertwines : Prop := ∀ i j : Fin 3, i ≠ j → ∀ k a (r : Fin 4) (down : Bool),
   let p := if down then r.castSucc else r.succ
   let q := if down then r.succ else r.castSucc
@@ -53,7 +45,6 @@ def Incoming : Prop := ∀ i j : Fin 3, i ≠ j → ∀ k a,
 open scoped Matrix Kronecker
 noncomputable section
 
-/-- Read the weight directly on the mixed block of the current coordinates. -/
 def MixedAction : Prop := ∀ f a n,
   let E := EightCurrent.assemble (0,Matrix.single a f 1,0)
   let H : EightCurrent.Eight := Matrix.diagonal fun k => if n = k then 1 else 0
@@ -80,7 +71,6 @@ private theorem mixedAction : MixedAction := by
     grind
   · simp [q]
 
-/-- The signed contraction evaluated on the transported matrix units. -/
 def coupling (i j : Fin 3) : Matrix Output Input ℂ := fun r u =>
   let x := mixed (slot i j u.1) u.2
   contraction i j (vertex i j (.inr r)) (transported i j x) * clockSign i j u.1 u.2

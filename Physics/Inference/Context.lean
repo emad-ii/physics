@@ -1,63 +1,12 @@
 module
 
+public import Physics.Inference.Records
 public import Physics.Dimension.Uniqueness
 public import Physics.Scalar.HeatFlow
 
 @[expose] public section
 
 section
-namespace Foundation.Root
-
-universe u v
-
-/-- An inference system specifies which contexts are consistent and which sentences each context
-entails. Both predicates are arbitrary. `Physics.Consequences` collects the physical properties of
-the law. -/
-structure Consequence (L : Type u) (Ctx : Type v) where
-  consistent : Ctx → Prop
-  valid : Ctx → L → Prop
-
-namespace Consequence
-
-variable {L : Type u} {Ctx : Type v} (S : Consequence L Ctx)
-
-/-- A consistent inference pairs a consistent context with a sentence it entails. -/
-def CI (instance_ : Ctx × L) : Prop :=
-  S.consistent instance_.1 ∧ S.valid instance_.1 instance_.2
-
-/-- A system has a consistent inference when some consistent context entails some sentence. -/
-def MU : Prop := ∃ instance_, S.CI instance_
-
-end Consequence
-
-end Foundation.Root
-end
-
-section
-namespace Equilibrium.Context
-open Foundation.Root
-universe u v
-variable {L : Type u} {G : Type v} (S : Consequence L G)
-
-def Attainable {n : Nat} (f : Fin n → Bool) : Prop :=
-  ∃ (g : G) (c : L) (T : Fin n → G → L → Prop),
-    (∀ i a b, T i a b → S.CI (a,b)) ∧ (∀ i, f i = true ↔ T i g c)
-
-theorem all_of_mu (m : S.MU) {n} (f : Fin n → Bool) : Attainable S f := by
-  obtain ⟨⟨g,c⟩,h⟩ := m
-  exact ⟨g,c,fun i a b => f i = true ∧ S.CI (a,b),fun _ _ _ t => t.2,
-    fun _ => ⟨fun e => ⟨e,h⟩,fun t => t.1⟩⟩
-
-/-- Encoding on pairs is total even if one sort is empty. -/
-def premise (x : G × L) : Prop := S.consistent x.1
-def step (x y : G × L) : Prop := S.valid x.1 y.2
-
-end Equilibrium.Context
-end
-
-section
-/-! Equality of pattern sets, including empty carriers, before any scoring.
-The public comparison itself uses contextual tests. -/
 namespace Equilibrium.Context
 noncomputable section
 open Foundation.Root Single Single.Dimension Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat
@@ -65,33 +14,6 @@ open FieldTheory.Vacuum.ModeReadings
 universe u v
 variable {L : Type u} {G : Type v} (S : Consequence L G)
 set_option maxHeartbeats 1500000
-
-theorem bridge_mu : FieldTheory.Foundation.MU (premise S) (step S) ↔ S.MU := by
-  constructor
-  · rintro ⟨x,y,h⟩
-    exact ⟨(x.1,y.2),h⟩
-  · rintro ⟨x,h⟩
-    exact ⟨x,x,h⟩
-
-theorem bridge_flags {n} (f : Fin n → Bool) :
-    InferenceOpening.attainable (premise S) (step S) f ↔ Attainable S f := by
-  constructor
-  · rintro ⟨x,y,T,ok,bits⟩
-    exact ⟨x.1,y.2,fun i a b => T i (a,x.2) (y.1,b),
-      fun i a b h => ok i (a,x.2) (y.1,b) h,bits⟩
-  · rintro ⟨g,c,T,ok,bits⟩
-    exact ⟨(g,c),(g,c),fun i x y => T i x.1 y.2,
-      fun i x y h => ok i x.1 y.2 h,bits⟩
-
-def patterns (n : ℕ) : Finset (Fin n → Bool) := by
-  classical
-  exact Finset.univ.filter (Attainable S)
-
-theorem bridge_patterns (n : ℕ) :
-    patterns S n = InferenceOpening.patterns (premise S) (step S) n := by
-  classical
-  ext f
-  simp only [patterns,InferenceOpening.patterns,Finset.mem_filter,bridge_flags]
 
 def beginsAt (h : Cal) (k : ℕ) (x : Start h k) : Prop :=
   InferenceOpening.matchesScores (patterns S (k+3)) x.1 ∧
@@ -111,23 +33,45 @@ def comparison (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
   (fits (solution h) r.1 ∧ Extends r.1 r.2.1 a ∧
     ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
 
-theorem bridge_comparison (h n p C g r a) :
-    comparison S h n p C g r a ↔ Heat.comparison (premise S) (step S) h n p C g r a := by
-  simp only [comparison,Heat.comparison,starts,InferenceOpening.starts,beginsAt,
-    InferenceOpening.beginAt,bridge_patterns]
-
 theorem case_iff (h n p C g r a) :
     comparison S h n p C g r a ↔
       S.MU ∧ (Equilibrium.selectedLaw h).covers n p C g r ∧ a = resolved := by
-  rw [bridge_comparison,Heat.case_iff,bridge_mu]
+  constructor
+  · rintro ⟨⟨⟨k,⟨q,D,v⟩,hd,hn,⟨sc,mass,b,hb,e⟩,hp,hC,hv⟩,co,pl⟩,fit,ext,obs⟩
+    obtain rfl := selected h k hd
+    change p = q at hp
+    change C = D at hC
+    change g.patch = v.val at hv
+    obtain ⟨m,hq⟩ := (Equilibrium.Context.scored S 2 q).mp sc
+    obtain rfl : p = ground := hp.trans hq
+    subst D
+    change C ∈ Observables.acceptedCovariances (0 : Ix) at mass
+    rw [Observables.scalarCovarianceFibre (0 : Ix) (by decide)] at mass
+    obtain ⟨vac,prof⟩ := (extends_iff fit _ _).mp ext
+    refine ⟨m,⟨hn,rfl,mass,(readCoefficient_iff h C mass _).mp co,(readPlanes_iff C mass _).mp pl,?_,
+      (Equilibrium.complete h r).mp ⟨fit,vac,obs⟩⟩,prof⟩
+    change einstein ground (-(h.val^2)) g.patch
+    rw [hv]
+    exact (fourVacuum h b hb v).mp e
+  · rintro ⟨m,⟨hn,hp,mass,co,pl,hv,hr⟩,rfl⟩
+    change p = ground at hp
+    subst p
+    change einstein ground (-(h.val^2)) g.patch at hv
+    obtain ⟨b,hb⟩ := (fourPass h).1
+    obtain ⟨fit,vac,obs⟩ := (Equilibrium.complete h r).mpr hr
+    have mass' : C ∈ Observables.acceptedCovariances (0 : Ix) := by
+      rw [Observables.scalarCovarianceFibre (0 : Ix) (by decide)]
+      exact mass
+    exact ⟨⟨⟨2,(ground,C,⟨g.patch,hv.1⟩),fourPass h,hn,
+      ⟨(Equilibrium.Context.scored S 2 _).mpr ⟨m,rfl⟩,mass',b,hb,(fourVacuum h b hb _).mpr hv⟩,rfl,rfl,rfl⟩,
+      (readCoefficient_iff h C mass _).mpr co,(readPlanes_iff C mass _).mpr pl⟩,
+      fit,(extends_iff fit _ _).mpr ⟨vac,rfl⟩,obs⟩
 
 end
 end Equilibrium.Context
 end
 
 section
-/-! For any family with `Coverage` at every scale the relation equals the reference one. The
-coordinates and the thermal relation are the same in both. -/
 namespace Equilibrium.Wide
 noncomputable section
 open Foundation.Root Single Single.Dimension Dynamics.OneStructure Dynamics.SolutionLaw Equilibrium.Heat

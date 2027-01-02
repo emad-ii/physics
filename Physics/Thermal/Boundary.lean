@@ -7,9 +7,6 @@ public import Physics.Thermal.Spectrum
 @[expose] public section
 
 section
-/-! Determine every decreasing, compositional exchange ratio at once.
-No continuity assumption and no prescribed exponential. The positive
-index is recovered from the ratio at unit frequency. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -103,9 +100,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! Use the rotated coordinate z = a - it so that Re z is the height
-of the physical strip. Hadamard interpolation gives uniqueness already
-from the lower boundary, as well as uniform control on differences. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -210,9 +204,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! Full bounded analytic Kubo–Martin–Schwinger boundary condition for
-arbitrary algebra elements. In z = a - it the two edges are a = 0,b.
-The lower edge alone determines a unique function on the entire strip. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -294,9 +285,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! Analytic continuation of all correlation functions for this same
-field. The left observable is arbitrary throughout. Completeness enters
-through the uniform estimate on the right observable. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -391,9 +379,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The continuation uses no mode measurements, no basis and no formula for a state.
-Given a velocity fitting the solution curves, the vacuum report is equivalent to the cold end of
-this family. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -405,9 +390,8 @@ set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
 
 open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
+open Single
 open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
 
 abbrev Temp := Set.Ioi (0 : ℝ)
 
@@ -428,32 +412,29 @@ def resolved : Profile := ⟨fieldEvolution,fun b => state b.val⟩
 theorem flow_iff {h : Cal} {F : Velocity} (hf : fits (solution h) F) (α : Flow) :
     HeatFlow F α ↔ α = fieldEvolution := by
   rw [(determined h F).mp hf]
-  let L : strip → Op := fun _ => dirac
-  have hl (t : strip) : SliceTest (L t) (slope t.val) := (instant _ _).mpr rfl
-  rw [← carries_iff L hl α]
   constructor
-  · intro p x ν he
-    exact p x ν (fun t => congrArg ((-Complex.I) • ·) (he t))
-  · intro p x ν he
-    exact p x ν (fun t => smul_right_injective Spinor
-      (neg_ne_zero.mpr Complex.I_ne_zero) (he t))
+  · intro p
+    apply flow_unique
+    intro t k
+    rw [fieldEvolution_mode, ← field_mode, completedBasis_apply]
+    exact p (coreMode k) (omega k)
+      (fun _ => congrArg ((-Complex.I) • ·) (coreMode_frequency k)) t
+  · rintro rfl x ν e s
+    have he : dirac x = (ν : ℂ) • x := smul_right_injective Spinor
+      (neg_ne_zero.mpr Complex.I_ne_zero)
+      (e ⟨0,by have p := Real.pi_pos; constructor <;> linarith⟩)
+    apply Subtype.ext
+    exact (implements_physicalEvolution s (embedIsometry x)).trans
+      ((congrArg physicalField (eigen_phase x ν he s)).trans (map_smul physicalField _ _))
 
 theorem cold_end (x : A) :
     Tendsto (fun b => resolved.family b x) atTop (𝓝 (completedWeylState x)) :=
   (tendsto_comp_val_Ioi_atTop (a := 0) (f := fun b => state b x)).mpr (cold x)
 
-theorem old_state (φ : St) :
-    Equilibrium.reads Set.univ φ ↔ φ = completedWeylState := by
-  rw [Equilibrium.original_readings]
-  obtain ⟨_,_,uniq⟩ := Dynamics.SignedExtension.original
-  have ok : Dynamics.SignedExtension.signed completedWeylState :=
-    (Single.ground_iff _).mp Single.ground_state
-  exact ⟨fun h => (uniq _ h).trans (uniq _ ok).symm,by rintro rfl; exact ok⟩
-
 theorem extends_iff {h : Cal} {F : Velocity} (hf : fits (solution h) F)
     (φ : St) (p : Profile) :
     Extends F φ p ↔ Equilibrium.reads Set.univ φ ∧ p = resolved := by
-  rw [Extends,flow_iff hf,old_state]
+  rw [Extends,flow_iff hf,Equilibrium.reads_iff]
   rcases p with ⟨α,w⟩
   constructor
   · rintro ⟨rfl,good,lim⟩
@@ -468,125 +449,8 @@ theorem extends_iff {h : Cal} {F : Velocity} (hf : fits (solution h) F)
     obtain ⟨rfl,rfl⟩ := Profile.mk.inj eq
     exact ⟨rfl,fun b => (kms_iff b.property _).mpr rfl,cold_end⟩
 
-end
-end Equilibrium.Heat
-end
-
-section
-/-! The comparison with a thermal profile. It is InferenceOpening.question with Extends as the
-relation for the state. By the theorem pointwise, it holds exactly when InferenceOpening.question
-holds and the profile is resolved, the field evolution with its KMS states. -/
-
-namespace Equilibrium.Heat
-noncomputable section
-open Single hiding Report
-open Dynamics.SolutionLaw FieldTheory.Foundation AtTheRecord
-open FieldTheory.Vacuum.ModeReadings
-open scoped Matrix BigOperators
-set_option maxHeartbeats 1200000
-set_option synthInstance.maxHeartbeats 150000
-
-variable {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
-
-def comparison (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
-    (r : Report) (a : Profile) : Prop :=
-  (InferenceOpening.starts valid entails h n p C g.patch ∧
-    readCoefficient h C g.coefficient ∧ readPlanes p C g.planes) ∧
-  (fits (solution h) r.1 ∧ Extends r.1 r.2.1 a ∧
-    ∀ u, r.2.2 u = r.2.1 (field u * star (field u)))
-
 abbrev Candidate := (Cal → Equilibrium.Law) × (Cal → Profile)
 def fixedLaw : Candidate := (Equilibrium.selectedLaw,fun _ => resolved)
-def answers : Set Candidate :=
-  {z | (∀ h, ∃ n p C g r a, comparison valid entails h n p C g r a) ∧
-    (∀ h n p C g r a, comparison valid entails h n p C g r a ↔
-      (z.1 h).covers n p C g r ∧ a = z.2 h)}
-
-theorem pointwise (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
-    (r : Report) (a : Profile) :
-    comparison valid entails h n p C g r a ↔
-      InferenceOpening.question valid entails h n p C g r ∧ a = resolved := by
-  constructor
-  · rintro ⟨baseReport,hf,ext,w⟩
-    obtain ⟨read,eq⟩ := (extends_iff hf _ _).mp ext
-    exact ⟨⟨baseReport,hf,read,w⟩,eq⟩
-  · rintro ⟨⟨baseReport,hf,read,w⟩,eq⟩
-    exact ⟨baseReport,hf,(extends_iff hf _ _).mpr ⟨read,eq⟩,w⟩
-
-theorem unchanged (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry)
-    (r : Report) :
-    InferenceOpening.question valid entails h n p C g r ↔
-      ∃! a, comparison valid entails h n p C g r a := by
-  simp_rw [pointwise valid entails h n p C g r]
-  exact ⟨fun q => ⟨resolved,⟨q,rfl⟩,fun _ e => e.2⟩,fun ⟨_,e,_⟩ => e.1⟩
-
-theorem graph (z : Candidate) :
-    z ∈ answers valid entails ↔
-      z.1 ∈ Equilibrium.answersTo (InferenceOpening.question valid entails) ∧
-      z.2 = (fun _ => resolved) := by
-  constructor
-  · rintro ⟨ok,precise⟩
-    have single (h : Cal) : z.2 h = resolved := by
-      obtain ⟨n,p,C,g,r,a,pass⟩ := ok h
-      exact ((precise h n p C g r a).mp pass).2.symm.trans
-        ((pointwise valid entails h n p C g r a).mp pass).2
-    refine ⟨⟨fun h => ?_,fun h n p C g r => ?_⟩,funext single⟩
-    · obtain ⟨n,p,C,g,r,a,pass⟩ := ok h
-      exact ⟨n,p,C,g,r,((pointwise valid entails h n p C g r a).mp pass).1⟩
-    · have eq := (pointwise valid entails h n p C g r resolved).symm.trans
-        (precise h n p C g r resolved)
-      simpa only [single,and_true] using eq
-  · rintro ⟨⟨ok,precise⟩,eq⟩
-    refine ⟨fun h => ?_,fun h n p C g r a => ?_⟩
-    · obtain ⟨n,p,C,g,r,q⟩ := ok h
-      exact ⟨n,p,C,g,r,resolved,(pointwise valid entails h n p C g r _).mpr ⟨q,rfl⟩⟩
-    · rw [eq,pointwise,precise]
-
-/-- If, for every x, the points with the same profile as x are exactly x and M x, then some p and q
-satisfy valid p and entails p q. Without such a pair the profile takes the same value at zero and at
-a nonzero difference of labels, while M fixes zero. -/
-theorem necessary {k : ℕ} {M : Matrix (Fin (k+3)) (Fin (k+3)) ℝ}
-    (ok : Complete (InferenceOpening.profile (InferenceOpening.patterns valid entails (k+3)))
-      (fun x => M *ᵥ x)) : MU valid entails := by
-  classical
-  by_contra none
-  let a : Fin (k+3) := ⟨0,by omega⟩
-  let b : Fin (k+3) := ⟨1,by omega⟩
-  have ne : a ≠ b := fun h => Nat.noConfusion (congrArg Fin.val h)
-  let v := BinaryComparison.label a - BinaryComparison.label b
-  have nonzero : v ≠ 0 := by
-    intro e
-    have bad := congrFun e a
-    simp [v,BinaryComparison.label,ne] at bad
-  let A := InferenceOpening.patterns valid entails (k+3)
-  have eq : InferenceOpening.profile A v = InferenceOpening.profile A 0 := by
-    funext i
-    unfold InferenceOpening.profile InferenceOpening.score
-    congr 1
-    apply Finset.sum_congr rfl
-    intro f hf
-    obtain ⟨x,y,T,sound,bits⟩ := (Finset.mem_filter.mp hf).2
-    have h (j : Fin (k+3)) : Dynamics.Opening.sign f j = -1 :=
-      ite_eq_right (fun t => none ⟨x,y,sound j x y ((bits j).mp t)⟩)
-    simp only [h,mul_neg_one,Finset.sum_neg_distrib,Finset.sum_add_distrib,Pi.zero_apply]
-    simp [v,BinaryComparison.label,Finset.sum_sub_distrib]
-  exact nonzero (((ok 0 v).mp ⟨v,eq,rfl⟩).elim id (fun h => h.trans (Matrix.mulVec_zero _)))
-
-theorem trigger {z : Candidate} (hz : z ∈ answers valid entails) : MU valid entails := by
-  obtain ⟨_,_,_,_,_,_,⟨⟨_,_,_,_,⟨sf,_⟩,_⟩,_⟩,_⟩ := hz.1 ⟨1,zero_lt_one⟩
-  exact necessary valid entails sf.2
-
-theorem exact_class (z : Candidate) :
-    z ∈ answers valid entails ↔ MU valid entails ∧ z = fixedLaw := by
-  constructor
-  · intro hz
-    have m := trigger valid entails hz
-    obtain ⟨baseReport,eq⟩ := (graph valid entails z).mp hz
-    rw [InferenceOpening.determination valid entails m,Set.mem_singleton_iff] at baseReport
-    exact ⟨m,Prod.ext baseReport eq⟩
-  · rintro ⟨m,rfl⟩
-    rw [graph,InferenceOpening.determination valid entails m]
-    exact ⟨rfl,rfl⟩
 
 end
 end Equilibrium.Heat

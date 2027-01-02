@@ -17,9 +17,6 @@ public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 @[expose] public section
 
 section
-/-! # The finite-degree core shared by scalar fields and Weyl spinors
-Finite dimensionality comes from polynomial degree. Density comes once,
-from Stone−Weierstrass followed by the continuous map into L². -/
 
 open scoped BigOperators
 open Set MeasureTheory
@@ -31,7 +28,6 @@ variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 variable [MeasurableSpace K] [BorelSpace K]
 variable {d : ℕ}
 
-/-- Evaluate a polynomial in `d` variables at `d` continuous functions on `K` with values in `𝕜`. -/
 def eval (coordinates : Fin d → C(K, 𝕜)) :
     MvPolynomial (Fin d) 𝕜 →ₐ[𝕜] C(K, 𝕜) := MvPolynomial.aeval coordinates
 
@@ -62,7 +58,6 @@ theorem eval_dense (coordinates : Fin d → C(K, 𝕜))
 
 variable (μ : Measure K) [IsFiniteMeasure μ]
 
-/-- Evaluation of a polynomial in the given coordinates as an L² class. -/
 def evalL2 (coordinates : Fin d → C(K, 𝕜)) :
     MvPolynomial (Fin d) 𝕜 →ₗ[𝕜] Lp 𝕜 2 μ :=
   (ContinuousMap.toLp 2 μ 𝕜).toLinearMap.comp (eval coordinates).toLinearMap
@@ -92,9 +87,6 @@ theorem degreePiece_exhaust (coordinates : Fin d → C(K, 𝕜)) :
     apply (le_iSup (degreePiece μ coordinates) p.totalDegree)
     exact ⟨p, (MvPolynomial.mem_restrictTotalDegree (Fin d) _ p).mpr le_rfl, rfl⟩
 
-/-- If the coordinate functions are real and separate the points of `K`, then the union of the
-polynomial degree pieces is dense in L² of the finite weakly regular measure `μ`. The pieces are
-increasing by `degreePiece_mono` and finite-dimensional by `degreePiece_finite`. -/
 theorem degreePiece_dense [T2Space K] [SecondCountableTopology K] [μ.WeaklyRegular]
     (coordinates : Fin d → C(K, 𝕜))
     (real : ∀ j, star (coordinates j) = coordinates j)
@@ -104,8 +96,6 @@ theorem degreePiece_dense [T2Space K] [SecondCountableTopology K] [μ.WeaklyRegu
   exact (ContinuousMap.toLp_denseRange (E := 𝕜) (𝕜 := 𝕜) (p := 2) μ (by norm_num)).comp
     (eval_dense coordinates real separates) (ContinuousMap.toLp 2 μ 𝕜).continuous
 
-/-- Radius and ambient dimension are both variable: the same space covers
-the scalar Sᴰ and the Weyl S³ slice without duplicating approximation. -/
 abbrev Round (d : ℕ) (r : ℝ) := Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) r
 
 def roundCoord (𝕜 : Type*) [RCLike 𝕜] (d : ℕ) (r : ℝ) (j : Fin d) :
@@ -134,7 +124,6 @@ theorem spherical_degreePieces_dense (r : ℝ) (ν : Measure (Round d r))
     Dense (↑(⨆ N, degreePiece ν (roundCoord 𝕜 d r) N) : Set (Lp 𝕜 2 ν)) :=
   degreePiece_dense ν (roundCoord 𝕜 d r) (roundCoord_star r) fun _ _ => roundCoord_separates r
 
--- The complex L² space of the measure `ν`.
 local notation "H(" ν ")" => Lp ℂ 2 ν
 
 section PolynomialOperators
@@ -142,8 +131,6 @@ open MvPolynomial
 
 abbrev Pol (𝕜 : Type*) [CommSemiring 𝕜] (d : ℕ) := MvPolynomial (Fin d) 𝕜
 
-/-- A coordinate times a partial derivative, the atoms of both rotation
-generators and tangent quaternion frame derivatives. -/
 def coordDeriv (i j : Fin d) : Pol 𝕜 d →ₗ[𝕜] Pol 𝕜 d where
   toFun p := X j * pderiv i p
   map_add' p q := by rw [map_add, mul_add]
@@ -172,9 +159,6 @@ theorem degree_preservation_of_homogeneous (D : Pol 𝕜 d →ₗ[𝕜] Pol 𝕜
   have hp' := (hom n _ (homogeneousComponent_isHomogeneous n p)).totalDegree_le
   exact hp'.trans ((Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)).trans degree)
 
-/-- The first-order operator `∑ A i j X_j ∂_i` with linear coefficients. Skew matrices `A` include
-the scalar rotations and the three right-quaternion matrices. The theorem
-`linearField_preserves_degree` shows that it does not raise the degree. -/
 def linearField (A : Fin d → Fin d → 𝕜) : Pol 𝕜 d →ₗ[𝕜] Pol 𝕜 d :=
   ∑ i, ∑ j, A i j • coordDeriv i j
 
@@ -194,8 +178,6 @@ theorem linearField_preserves_degree (A : Fin d → Fin d → 𝕜)
 section Curves
 variable {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A]
 
-/-- Chain rule for the evaluation of an ambient multivariate polynomial
-along a differentiable curve, proved on the polynomial's generators. -/
 theorem hasDerivAt_eval_curve (p : Pol A d) {c : ℝ → Fin d → A}
     {t : ℝ} {v : Fin d → A} (hc : ∀ i, HasDerivAt (fun a => c a i) (v i) t) :
     HasDerivAt (fun a => MvPolynomial.eval (c a) p)
@@ -235,9 +217,6 @@ theorem hasDerivAt_eval_curve (p : Pol A d) {c : ℝ → Fin d → A}
     change HasDerivAt ((fun a => MvPolynomial.eval (c a) p) * fun a => c a j) _ t
     exact HasDerivAt.mul hp (hc j)
 
-/-- Tangential descent: if the two polynomial representatives agree along
-a curve, they give the same directional derivative there. This is the
-step that prevents a hidden dependence on an off-sphere extension. -/
 theorem directional_derivative_congr (p q : Pol A d) {c : ℝ → Fin d → A}
     {t : ℝ} {v : Fin d → A} (hc : ∀ i, HasDerivAt (fun a => c a i) (v i) t)
     (same : ∀ a, MvPolynomial.eval (c a) p = MvPolynomial.eval (c a) q) :
@@ -257,7 +236,6 @@ theorem eval_apply (coordinates : Fin d → C(K, 𝕜)) (p : Pol 𝕜 d) (x : K)
   rw [MvPolynomial.comp_aeval_apply, MvPolynomial.aeval_eq_eval]
   rfl
 
-/-- An orthonormal pair in the ambient space traces a circle on the unit sphere. -/
 def roundCurve (x v : EuclideanSpace ℝ (Fin d)) (hx : ‖x‖ = 1) (hv : ‖v‖ = 1)
     (orth : inner ℝ x v = 0) (t : ℝ) : Round d 1 :=
   ⟨Real.cos t • x + Real.sin t • v, by
@@ -273,9 +251,6 @@ def roundCurve (x v : EuclideanSpace ℝ (Fin d)) (hx : ‖x‖ = 1) (hv : ‖v�
     · linarith
     · linarith [norm_nonneg (Real.cos t • x + Real.sin t • v)]⟩
 
-/-- For a finite measure with full support, polynomial
-representatives of the same L² class have equal directional
-derivatives along every unit tangent vector to the sphere. -/
 theorem round_derivative_descends (ν : Measure (Round d 1)) [IsFiniteMeasure ν]
     [ν.IsOpenPosMeasure] (p q : Pol ℂ d)
     (same : evalL2 ν (roundCoord ℂ d 1) p = evalL2 ν (roundCoord ℂ d 1) q)
@@ -304,7 +279,6 @@ theorem round_derivative_descends (ν : Measure (Round d 1)) [IsFiniteMeasure ν
   have h := directional_derivative_congr p q hc hc_same
   simpa [c,e] using h
 
-/-- Tangential descent for any tangent, including a vanishing rotation field. -/
 theorem round_derivative_descends_any (ν : Measure (Round d 1)) [IsFiniteMeasure ν]
     [ν.IsOpenPosMeasure] (p q : Pol ℂ d)
     (same : evalL2 ν (roundCoord ℂ d 1) p = evalL2 ν (roundCoord ℂ d 1) q)
@@ -327,7 +301,6 @@ theorem round_derivative_descends_any (ν : Measure (Round d 1)) [IsFiniteMeasur
       ← Finset.mul_sum]
     exact congrArg ((‖v‖ : ℂ) * ·) hd
 
-/-- Coordinate representation of a linear real ambient field. -/
 def ambientCoeffs (T : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
     (i j : Fin d) : ℂ :=
   let e := EuclideanSpace.equiv (Fin d) ℝ
@@ -357,9 +330,6 @@ theorem linearField_eval (A : Fin d → Fin d → ℂ) (p : Pol ℂ d) (x : Fin 
     MvPolynomial.smul_eq_C_mul, map_mul, eval_C, coordDeriv, LinearMap.coe_mk,
     AddHom.coe_mk, eval_X, Finset.sum_mul, mul_assoc]
 
-/-- Applying a tangent linear field to polynomial representatives
-of the same L² class gives representatives of the same output
-class. The operator thus acts on restrictions to the sphere. -/
 theorem round_linearField_well_defined (ν : Measure (Round d 1))
     [IsFiniteMeasure ν] [ν.IsOpenPosMeasure]
     (T : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -381,13 +351,10 @@ theorem round_linearField_well_defined (ν : Measure (Round d 1))
   simp only [ambientCoeffs_apply]
   exact h
 
-/-- The dense operator core, written as a subtype of the L² space. -/
 abbrev roundCore (ν : Measure (Round d 1)) [IsFiniteMeasure ν] :
     Submodule ℂ (Lp ℂ 2 ν) :=
   (evalL2 ν (roundCoord ℂ d 1)).range
 
-/-- Descend a tangent linear field to a linear endomorphism of the
-polynomial L² core. The quotient kernel is protected by the great-circle proof. -/
 def roundGenerator (ν : Measure (Round d 1)) [IsFiniteMeasure ν] [ν.IsOpenPosMeasure]
     (T : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
     (tangent : ∀ x, ‖x‖ = 1 → inner ℝ x (T x) = 0) :
@@ -427,8 +394,6 @@ theorem roundGenerator_invariant (ν : Measure (Round d 1))
   rw [h, roundGenerator_eval]
   exact ⟨linearField (ambientCoeffs T) p, linearField_preserves_degree _ p hp, rfl⟩
 
-/-- Each degree subspace lies in the operator domain, where
-the restriction admits finite-dimensional diagonalization. -/
 def roundCorePiece (ν : Measure (Round d 1)) [IsFiniteMeasure ν] (N : ℕ) :
     Submodule ℂ (roundCore ν) :=
   (degreePiece ν (roundCoord ℂ d 1) N).comap (roundCore ν).subtype

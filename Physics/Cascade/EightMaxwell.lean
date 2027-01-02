@@ -11,9 +11,6 @@ open Complex (I)
 open Module
 set_option maxHeartbeats 1800000
 
-/-- One scalar band of eight coefficients, two further triplets and one further quartet. The band
-contains a constant, a triplet and a quartet. The three triplets have frequency zero and each
-quartet contains two doublets at frequencies +1 and −1. -/
 abbrev Hist := Band × (Fin 3 → ℂ) × (Fin 3 → ℂ) × (Fin 4 → ℂ)
 abbrev Vector := Fin 3 → Hist
 abbrev Source := Hist × Vector
@@ -233,9 +230,6 @@ open scoped Matrix
 open Module
 set_option maxHeartbeats 2400000
 
-/-- A basis of the three adjoint triplets can be obtained by varying the
-unit column in the two-dimensional multiplicity space. The final column
-supplies the second quartet of degree-one functions. -/
 def a : Fin 4 → ℂ := ![1,3/5,3/5,0]
 def b : Fin 4 → ℂ := ![0,4/5,4*I/5,1]
 
@@ -245,8 +239,6 @@ def column (p : Fin 4) (r : ℂ) (z : Pair) : Pair :=
 def read (r : ℂ) (z : Pair) (f : Hist) : ℂ :=
   ∑ p, Radiation.read (column p r z) (cut p f)
 
-/-- The source q evaluates to the density and the three current components of M at every unit phase
-and every unit spinor. -/
 def records (M : Eight) (q : Source) : Prop :=
   ∀ r : ℂ, r * star r = 1 → ∀ z, unitPoint z →
     read r z q.1 = (observe M r z).trace ∧
@@ -306,8 +298,6 @@ private theorem put_observe (p) (M : Five) (r z) :
   change EightCurrent.T r z * (basis p * M * (basis p)ᴴ) * _ = _
   simp only [MaxCurrent.lifted,← columns p r z,Matrix.conjTranspose_mul,Matrix.mul_assoc]
 
-/-- Part p of the charge and of the field, written in the eight coefficients of a scalar band. The
-whole charge belongs to part zero. -/
 def slot (p : Fin 4) : Data →ₗ[ℂ] ℂ × Radiation.Vector where
   toFun x := (mass p x.1, part p x.2)
   map_add' x y := Prod.ext (by by_cases h : p = 0 <;> simp [mass,h]) (part_add _ _ _)
@@ -445,9 +435,6 @@ private theorem noLinear (i : Radiation.Inverse.Facts) (x : Data)
 def representatives (i : Radiation.Inverse.Facts) : Data →ₗ[ℂ] Blocks :=
   EightCurrent.normalize.comp (lift i)
 
-/-- The normalized blocks determine the charge and the field. The proof separates the two further
-triplets by the opposite phases of the two mixed projections, then treats the further quartet and
-the band. -/
 private theorem independent (k : Kernel) (i : Radiation.Inverse.Facts) :
     Function.Injective (representatives i) := by
   suffices ∀ x, representatives i x = 0 → x = 0 from
@@ -600,7 +587,6 @@ private theorem split_dims (i : Radiation.Inverse.Facts) :
   omega
 
 
-/-- Unit-speed phase and the three great circles in the marked frame. -/
 def phase (r : ℂ) (s : ℝ) := (Real.cos s + I * Real.sin s) * r
 def move (j : Fin 3) (z : Pair) (s : ℝ) :=
   (Real.cos s : ℂ) • z - (Real.sin s : ℂ) • (clifford j *ᵥ z)
@@ -684,7 +670,6 @@ def evaluation (r : ℂ) (z : Pair) : Hist →ₗ[ℂ] ℂ where
     intro p _
     simp [Radiation.read]; ring
 
-/-- Vanishing on all unit phases and all unit spinors forces every coefficient to vanish. -/
 def Faithful : Prop := ∀ f : Hist, (∀ r : ℂ, r * star r = 1 → ∀ z, unitPoint z →
     read r z f = 0) → f = 0
 
@@ -742,8 +727,6 @@ private theorem pointwise (m : Maxwell.Facts) (h : Derivatives) (f : Faithful) (
   exact ⟨sub_eq_zero.mp (f _ fun r hr z hz => (s r hr z hz).1),
     sub_eq_zero.mp (funext fun j => f _ fun r hr z hz => (s r hr z hz).2 j)⟩
 
-/-- Setting the three-by-three block to zero removes the directions hidden from the currents. The
-other three blocks vary freely. -/
 structure Transport : Prop where
   derivatives : Derivatives
   faithful : Faithful

@@ -4,7 +4,6 @@ public import Physics.Cascade.Clocks
 
 @[expose] public section
 
-/-! ## Neutral exchange, the alternating contraction and scalar matching -/
 namespace Physics.Pairing
 noncomputable section
 open scoped Matrix
@@ -15,21 +14,17 @@ abbrev Input := Fin 3 × Fin 5
 abbrev Output := ((Fin 3 × Fin 3) × Fin 5) ⊕ Fin 21
 abbrev Addr := Input ⊕ Output
 
-/-- The three clock families, in increasing frequency order. -/
 def K : M := Matrix.diagonal ![-5,1,4]
 def P : M := Matrix.diagonal ![0,1,0]
 def Y : M := Matrix.diagonal ![1/6,-5/6,1/6]
 def neutral (U : M) := (1-P)*U
 
-/-- Three slices of the alternating family tensor. -/
 def alt : Fin 3 → M :=
   ![!![0,0,0; 0,0,1; 0,-1,0], !![0,0,-1; 0,0,0; 1,0,0], !![0,1,0; -1,0,0; 0,0,0]]
 
-/-- The multiplicity factor of the pairing leaves the five mode indices fixed. -/
 def L (S : M) : Matrix (Fin 3 × Fin 3) (Fin 3) ℂ :=
   fun ji k => (Sᵀ * alt ji.1) ji.2 k
 
-/-- Positive right normalization of the multiplicity factor. -/
 def normal (s : ℝ) : M := Matrix.diagonal ![Real.sqrt s,Real.sqrt (s/2),Real.sqrt s]
 
 private theorem gram_general (S : M) :
@@ -71,8 +66,6 @@ theorem weights : 1+P = Matrix.diagonal ![1,2,1] := by
   rw [P,← Matrix.diagonal_one, Matrix.diagonal_add]
   congr 1; funext i; fin_cases i <;> norm_num
 
-/-- The contraction from the 15 inputs to the 45 outputs, extended by zero to 21 further
-coordinates. `skew` is the skew form built from it. -/
 def extended (S : M) :
     Matrix (((Fin 3 × Fin 3) × Fin 5) ⊕ Fin 21) (Fin 3 × Fin 5) ℂ :=
   fun | .inl i => (L S ⊗ₖ I₅) i | .inr _ => fun _ => 0
@@ -85,35 +78,44 @@ def Spectrum (S : M) : Prop :=
   let G := (skew S)ᴴ * skew S
   G.charpoly = X^51 * (X-1)^20 * (X-2)^10
 
-private theorem spectrum {S : M} (g : (L S)ᴴ * L S = 1+P) : Spectrum S := by
-  let A := extended S
-  let T := Aᴴ * A
-  let B := A * Aᴴ
-  have e : T = (1+P) ⊗ₖ I₅ := by
-    have x : T = (L S ⊗ₖ I₅)ᴴ * (L S ⊗ₖ I₅) := by
-      ext i j
-      rw [show T = Aᴴ*A by rfl, Matrix.mul_apply, Fintype.sum_sum_type]
-      simp [A,extended, Matrix.mul_apply]
-    rw [x,Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-      Matrix.conjTranspose_one,one_mul,g]
-  have c : (skew S)ᴴ * skew S = Matrix.fromBlocks T 0 0 Bᵀ := by
-    simp [skew,Matrix.fromBlocks_conjTranspose,Matrix.fromBlocks_multiply,
-      T,B,A, Matrix.transpose_mul]
+private theorem block_charpoly {I J : Type} [Fintype I] [Fintype J]
+    [DecidableEq I] [DecidableEq J] (A : Matrix J I ℂ) (le : Fintype.card I ≤ Fintype.card J) :
+    let K := Matrix.fromBlocks (0 : Matrix I I ℂ) (-Aᵀ) A (0 : Matrix J J ℂ)
+    (Kᴴ * K).charpoly =
+      X ^ (Fintype.card J - Fintype.card I) * ((Aᴴ * A).charpoly)^2 := by
+  let K := Matrix.fromBlocks (0 : Matrix I I ℂ) (-Aᵀ) A (0 : Matrix J J ℂ)
+  have c : Kᴴ * K = Matrix.fromBlocks (Aᴴ * A) 0 0 (A * Aᴴ)ᵀ := by
+    simp [K,Matrix.fromBlocks_conjTranspose,Matrix.fromBlocks_multiply,Matrix.transpose_mul]
     rfl
+  dsimp only
+  rw [c,Matrix.charpoly_fromBlocks_zero₁₂,Matrix.charpoly_transpose,
+    Matrix.charpoly_mul_comm_of_le A Aᴴ le]
+  ring
+
+private theorem extended_gram {S : M} (g : (L S)ᴴ * L S = 1+P) :
+    (extended S)ᴴ * extended S = (1+P) ⊗ₖ I₅ := by
+  have x : (extended S)ᴴ * extended S = (L S ⊗ₖ I₅)ᴴ * (L S ⊗ₖ I₅) := by
+    ext i j
+    rw [Matrix.mul_apply,Fintype.sum_sum_type]
+    simp [extended,Matrix.mul_apply]
+  rw [x,Matrix.conjTranspose_kronecker,← Matrix.mul_kronecker_mul,
+    Matrix.conjTranspose_one,one_mul,g]
+
+private theorem small_spectrum :
+    ((1+P) ⊗ₖ I₅).charpoly = (X-1)^10 * (X-2)^5 := by
+  rw [weights,← Matrix.diagonal_one,Matrix.diagonal_kronecker_diagonal,Matrix.charpoly_diagonal,
+    Fintype.prod_prod_type,Fin.prod_univ_three]
+  norm_num [map_ofNat]
+  exact (show ∀ u v : Polynomial ℂ, u^5*v^5*u^5=u^10*v^5 by intros; ring) _ _
+
+private theorem spectrum {S : M} (g : (L S)ᴴ * L S = 1+P) : Spectrum S := by
+  have q := block_charpoly (extended S) (by norm_num)
+  norm_num only [Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at q
   unfold Spectrum
   dsimp only
-  rw [c]
-  have h : T.charpoly = (X-1)^10 * (X-2)^5 := by
-    rw [e,weights,← Matrix.diagonal_one,Matrix.diagonal_kronecker_diagonal,Matrix.charpoly_diagonal,
-      Fintype.prod_prod_type, Fin.prod_univ_three]
-    norm_num [map_ofNat]
-    exact (show ∀ u v : Polynomial ℂ, u^5*v^5*u^5=u^10*v^5 by intros; ring) _ _
-  have q := Matrix.charpoly_mul_comm_of_le A Aᴴ (by norm_num)
-  norm_num only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] at q
-  rw [Matrix.charpoly_fromBlocks_zero₁₂,Matrix.charpoly_transpose]
-  exact Eq.trans (congrArg₂ (· * ·) h (q.trans (congrArg (X^51 * ·) h))) (by
-    exact (show ∀ u v w : Polynomial ℂ, u^10*v^5*(w^51*(u^10*v^5))=w^51*u^20*v^10 by
-      intros; ring) _ _ _)
+  rw [skew,q,extended_gram g,small_spectrum]
+  exact (show ∀ u v w : Polynomial ℂ, w^51*(u^10*v^5)^2 = w^51*u^20*v^10 by
+    intros;ring) _ _ _
 
 open scoped Matrix.Norms.Operator MatrixOrder in
 private theorem polar {S : M} (g : (L S)ᴴ * L S = 1+P)
@@ -146,7 +148,6 @@ private theorem polar {S : M} (g : (L S)ᴴ * L S = 1+P)
   have e : (normal s ⊗ₖ I₅) * ((1+P) ⊗ₖ I₅) * (normal s ⊗ₖ I₅) = (s : ℂ) • (1 : F) := by
     rw [← Matrix.mul_kronecker_mul,← Matrix.mul_kronecker_mul,m,one_mul, one_mul,
       Matrix.smul_kronecker,Matrix.one_kronecker_one]
-  -- Reverse the inverse to place the two copies of B together.
   have turn (B : F) (b : B * ((1+P) ⊗ₖ I₅) * B = (s : ℂ) • (1 : F)) :
       B * B * ((1+P) ⊗ₖ I₅) = (s : ℂ) • (1 : F) := by
     have z : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
@@ -210,8 +211,6 @@ private theorem compensate (U : M) (l : Uᴴ * U = 1) (r : U * Uᴴ = 1) (X : M)
     · rw [neutral, ← mul_assoc, k, mul_assoc, mul_assoc (1-P) U,
         ← mul_assoc U, ← mul_assoc U, r, one_mul]
 
-/-- Reciprocal transport fixes the Gram matrix on the nonzero clock levels.
-The squared levels separate the axes, even for a clock of mixed sign. -/
 private theorem support (X D : M) (d : Fin 3 → ℂ) (e : D = Matrix.diagonal d)
     (sep : ∀ i j, i ≠ j → d i * d i ≠ d j * d j)
     (h : (X * Xᴴ) * D * (X * Xᴴ) = D) : D * (X * Xᴴ) = D := by
@@ -255,9 +254,6 @@ private theorem reciprocal (X : M) :
   · rintro ⟨_,r⟩
     rw [← mul_assoc, ← mul_assoc,r,one_mul,mul_assoc,r,mul_one]
 
-/-- For S with P*S = 0, the return equation (S*Sᴴ)*(K-1)*(S*Sᴴ) = K-1 holds exactly when S*Sᴴ = 1-P.
-If in addition S*T = 1-P for some T, then K*S = S*(Sᴴ*K*S + (1 - Sᴴ*S)), the intertwinement of the
-completed clock, is also equivalent to S*Sᴴ = 1-P. -/
 private theorem neutral_tests (S : M) :
     (P*S = 0 ∧ (S*Sᴴ)*(K-1)*(S*Sᴴ) = K-1 ↔ S*Sᴴ = 1-P) ∧
     (P*S = 0 ∧ (∃ T : M, S*T = 1-P) ∧
@@ -306,8 +302,6 @@ private theorem neutral_tests (S : M) :
     simpa only [Matrix.conjTranspose_mul,Matrix.conjTranspose_conjTranspose,dh] using
       congrArg Matrix.conjTranspose q.symm
 
-/-- For S with P*S = 0, the completed clock Sᴴ*K*S + (1 - Sᴴ*S) is intertwined with K by S and has
-trace zero exactly when S*Sᴴ = 1-P. -/
 private theorem trace_iff (S : M) :
     P*S = 0 ∧ K*S = S*(Sᴴ*K*S + (1 - Sᴴ*S)) ∧
       (Sᴴ*K*S + (1 - Sᴴ*S)).trace = 0 ↔ S*Sᴴ = 1-P := by
@@ -417,8 +411,6 @@ private theorem neutral_ranks (S : M) (e : S*Sᴴ = 1-P) :
       norm_num
     exact_mod_cast (dim _ r).symm.trans w
 
-/-- For any reciprocal identification of the two triples, the same spectral
-line fixes hypercharge, the pairing strengths and the scalar normalization. -/
 def Statement (s : ℝ) : Prop :=
   (1/18 : ℂ) • (K * (K + 5) * (4-K)) = P ∧
   Y = (1/6 : ℂ) • (1 : M) - P ∧
@@ -487,25 +479,21 @@ theorem proved {s : ℝ} (hs : 0 < s) : Statement s := by
 end
 end Physics.Pairing
 
-/-! ## The clock and the hypercharge restricted to the colour and weak centralizer -/
 namespace Physics.Pairing
 noncomputable section
 open TwoClocks
 
-/-- Six covectors modulo common translation. Differences are doubled roots. -/
 def six : Fin 6 → Weight :=
   ![![0,0,0,0,0,-2,-2,0], ![1,1,1,-1,-1,-1,-1,1], ![1,1,1,1,1,-1,-1,1],
     ![0,0,0,0,0,0,0,0], ![0,0,0,0,0,0,-2,2], ![0,0,0,0,0,-2,0,2]]
 
 def y6 (x : Weight) := (∑ i, Gauge.hypercharge i * x (i.castAdd 3)) / 2
 
-/-- Product of the three orthogonal reflections matching the triples in order. -/
 def exchange (x : Weight) : Weight :=
   let r (j : Fin 3) := six (j.castAdd 3) - six (j.natAdd 3)
   let h (j : Fin 3) := (∑ i, x i * r j i) / 4
   fun i => x i - ∑ j, h j * r j i
 
-/-- The two Cartan values on all thirty differences, with the traces fixed. -/
 structure Restriction : Prop where
   exhaust : ∀ x ∈ shell, (x 0 = x 1 ∧ x 1 = x 2 ∧ x 3 = x 4) ↔
     ∃ i j, x = six i - six j
@@ -547,7 +535,6 @@ def timed (t : ℝ) : M := Matrix.diagonal ![phase (-5*t),phase t,phase (4*t)]
 private theorem plus (x y : ℝ) : phase (x+y) = phase x * phase y := by
   simp [phase,add_mul,Complex.exp_add]
 
-/-- Two samples extract the neutral part of every matrix. -/
 def Extraction : Prop := ∀ U : M,
     phase (4*tau) ≠ phase tau ∧
     (phase (4*tau)-phase tau)⁻¹ • (timed tau*U - phase tau • U) = neutral U
@@ -585,7 +572,6 @@ private theorem bracket (S : M) : br (br (E S) (E S)ᴴ) (E S) = (2:ℂ) • E S
   · intro h
     rw [h]
 
-/-- Neutrality and full image make the partial isometry criterion exact. -/
 private theorem onto (S : M) (h : P*S=0) (r : ∃ T : M, S*T=1-P) :
     S*Sᴴ*S = S ↔ S*Sᴴ = 1-P := by
   obtain ⟨T,e⟩ := r
@@ -602,7 +588,6 @@ private theorem onto (S : M) (h : P*S=0) (r : ∃ T : M, S*T=1-P) :
 def move (d : Fin 3 → ℂ) (S : M) : Matrix (Fin 3 × Fin 3) (Fin 3) ℂ :=
   fun ji k => d ji.1 * L S ji k
 
-/-- The compression is independent of the chosen neutral identification. -/
 def Compression : Prop := ∀ S : M, S*Sᴴ=1-P → ∀ d : Fin 3 → ℂ,
     (L S)ᴴ * move d S = Matrix.diagonal ![d 1,d 0+d 2,d 1]
 
@@ -648,7 +633,6 @@ def outputGram (S : M) := (L S)ᴴᵀ * (L S)ᵀ
 
 def completedClock (S : M) := Sᴴ * K * S + (1 - Sᴴ * S)
 
-/-- The two independent output legs of the frequency-one column. -/
 def TwoChannels : Prop := ∀ S : M, S*Sᴴ=1-P →
   let u := leg S 2 0
   let v := leg S 0 2
@@ -746,8 +730,6 @@ end
 open TwoClocks
 set_option maxHeartbeats 4800000
 
-/-- The doubled root between clock family a and mode i of the three, written as a difference of two
-covectors of `six`. -/
 def root (a i : Fin 3) : Weight := six (a.castAdd 3) - six (i.natAdd 3)
 
 def partner (a i : Fin 3) (x : Weight) : Weight := -(root a i + x)
@@ -759,8 +741,6 @@ def transported (i j : Fin 3) (x : Weight) : Weight :=
 def simpleWeights (y : Weight) :=
   ((y 0-y 1)/2,(y 1-y 2)/2,(y 3-y 4)/2)
 
-/-- Two colour weights, weak weight, then 6Y and 3Q in the fixed and
-transported presentations. -/
 def outcome (i j : Fin 3) (y : Weight) :=
   (simpleWeights y, y6 y, electric y, y6 (transported i j y), electric (transported i j y))
 
@@ -769,8 +749,6 @@ def pairs (i j : Fin 3) :=
     (∑ m, partner 0 i x m ^ 2) = 8 ∧ (∑ m, partner 2 j x m ^ 2) = 8)).map fun x =>
       (x,partner 0 i x,partner 2 j x)
 
-/-- There are six ordered pairs of distinct modes among the three. Evaluate the transported charge
-using the exchange for each matching. -/
 def Inventory : Prop := ∀ i j : Fin 3, i ≠ j →
     let p := pairs i j
     let time := fun x => TwoClocks.K x + TwoClocks.K (transported i j x)

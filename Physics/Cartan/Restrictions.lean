@@ -74,8 +74,6 @@ private theorem wick_basis (u v : ℝ) :
   fin_cases a <;> fin_cases b <;> fin_cases i <;> fin_cases j <;>
     norm_num [phase, delta, sign, volZ, inv, Complex.I_mul_I]
 
-/-- A real tensor skew in its first pair with the integer boost and spatial quarter-turn
-invariances is a combination of the Lorentz metric wedge and the volume tensor. -/
 theorem invariant_real_tensor (S : Curvature) (skew : SkewLeft S)
     (boosts : ∀ b, b ≠ 0 → ∀ n a c i j,
       transform (fun p q => evaluate (posUnit n) (boost 0 b p q)) (wick S) a c i j =
@@ -99,10 +97,6 @@ end FieldTheory.Cartan.RealCoefficients
 end
 
 section
-/-! For a natural vector row, the coefficient tensor read on sparse input determines the volume
-coefficients of the centered response on curvature arrays skew in both pairs. Its metric-wedge part
-gives twice the volume coefficient of the Bianchi sum, and its volume part gives the contraction
-qVolume. -/
 
 namespace FieldTheory.Cartan.VectorContraction
 
@@ -115,7 +109,6 @@ abbrev InternalTwo := Idx × Idx → ℝ
 
 def axis (i : Idx) : Internal := Pi.single i 1
 
-/-- Ordered real bivector generators; switching their entries negates them. -/
 def wedgeAxis (b c : Idx) : InternalTwo :=
   Pi.single (b, c) 1 - Pi.single (c, b) 1
 
@@ -163,8 +156,6 @@ theorem sparse_axis_eq_sum (F : VectorResponse) (nF : ∀ a, NaturalAlt (F a))
   simp only [map_smul, map_sum, smul_eq_mul]
   rfl
 
-/-- Curvature components with both internal indices raised; carrier
-indices remain the ordered arguments of the two-form. -/
 def raised (K : Curvature) (i j : Idx) : InternalTwo :=
   fun p => sign p.1 * sign p.2 * K p.1 p.2 i j
 
@@ -178,8 +169,6 @@ def volume (S K : Curvature) (s a : Idx) : ℝ :=
   (1 / 2) * ∑ i, ∑ j, ∑ d, ∑ b, ∑ c,
     epsilon i j d s * (raised K i j (b,c) * S b c a d)
 
-/-- For a natural F and a curvature array skew in its first pair, contracting the coefficient tensor
-of F gives the oriented sum of the coefficients of F on the raised curvature components. -/
 theorem volume_extract (F : VectorResponse) (nF : ∀ a, NaturalAlt (F a))
     (K : Curvature) (hl : SkewLeft K) (s a : Idx) :
     volume (tensor F) K s a =
@@ -237,8 +226,6 @@ private theorem paired_metric (K : Curvature) (hl : SkewLeft K) (a d i j : Idx) 
   rw [on a d, on d a, hl d a i j]
   ring
 
-/-- The metric-wedge vector coefficient is twice the oriented Bianchi
-contraction; wedge factor normalization accounts for the two. -/
 theorem metric_volume (K : Curvature) (hl : SkewLeft K) (s a : Idx) :
     volume (constantCurvature 1) K s a = 2 * FieldVacuum.bVolume K s a := by
   have rot₁ :
@@ -333,8 +320,6 @@ private theorem sum_reorder {I : Type*} [Fintype I] (f : I → I → I → I →
         rw [Finset.sum_comm]
       rw [Finset.sum_comm]
 
-/-- The epsilon coefficient gives exactly the checked Einstein
-trace-reversal channel. -/
 theorem epsilon_volume (K : Curvature) (s a : Idx) :
     volume epsilon K s a = qVolume K s a := by
   unfold volume qVolume
@@ -354,9 +339,6 @@ theorem epsilon_volume (K : Curvature) (s a : Idx) :
   unfold raised
   ring
 
-/-- Let K be skew in its first pair. If the coefficient tensor is α times the metric wedge plus β
-times the volume tensor, its volume contraction with K is 2α times the Bianchi contraction bVolume
-plus β times the contraction qVolume. -/
 theorem volume_normal_form (S K : Curvature) (hl : SkewLeft K)
     (α β : ℝ)
     (fit : S = fun a b i j => α * constantCurvature 1 a b i j + β * epsilon a b i j)
@@ -425,9 +407,6 @@ end FieldTheory.Cartan.VectorContraction
 end
 
 section
-/-! On an open coframe patch, evaluating
-the original response recovers the vector
-coefficients of the separated response. -/
 
 namespace FieldTheory.Cartan.RawVacuum
 
@@ -439,8 +418,6 @@ abbrev VectorResponse := VectorContraction.VectorResponse
 abbrev BivectorResponse := Idx → Idx → Data (U := VectorContraction.Internal)
   (V := VectorContraction.Internal) → ℝ
 
-/-- Oriented volume coefficients of the bivector row evaluated on torsion, with its value at zero
-torsion subtracted. -/
 def bivectorVolume (F : BivectorResponse) (T : Torsion) (s a b : Idx) : ℝ :=
   (1 / 6) * ∑ i, ∑ j, ∑ d, epsilon i j d s *
     (let e : Fin 3 → Idx := ![i,j,d]
@@ -496,9 +473,6 @@ private theorem bianchi_zero (K : Curvature) (h : ∀ a i j d, bianchiRow K a i 
     (s a : Idx) : FieldVacuum.bVolume K s a = 0 := by
   simp [FieldVacuum.bVolume, h]
 
-/-- If a natural vector row satisfies BoostTest and SpatialTest and is nonzero on some curvature
-array with the Riemann skew symmetries and the first Bianchi identity, its volume coefficient tensor
-V 0 1 2 3 is nonzero. -/
 theorem volume_coefficient_ne_zero (V : VectorResponse)
     (nV : ∀ a, NaturalAlt (V a))
     (boosts : BoostTest (VectorContraction.tensor V))
@@ -516,11 +490,6 @@ theorem volume_coefficient_ne_zero (V : VectorResponse)
   rw [bianchi_zero K hB s a, hz, mul_zero, zero_mul, add_zero] at hv
   exact hn ((mul_eq_zero.mp hv).resolve_left (by norm_num))
 
-/-- Let the bivector row detect torsion, and let the natural vector row satisfy BoostTest and
-SpatialTest and be nonzero on some algebraic curvature. On an open patch with a regular frame
-and a metric connection, the volume coefficients of both rows vanish, the vector row being evaluated
-on the curvature minus the constant curvature H², exactly when the connection is Levi-Civita and its
-Ricci tensor is 3H² times the metric. -/
 theorem separated_raw_iff_einstein
     (B : BivectorResponse) (V : VectorResponse)
     (nV : ∀ a, NaturalAlt (V a))
@@ -587,8 +556,6 @@ end FieldTheory.Cartan.RawVacuum
 end
 
 section
-/-! A change of input coordinates recovers the
-separate channels of the original response. -/
 
 namespace FieldTheory.Cartan.RawRestrictions
 
@@ -663,8 +630,6 @@ private theorem eval_combined (F : RawData → ℝ)
   funext z
   rcases z with (⟨i,a⟩ | ⟨p,a | b⟩) <;> rfl
 
-/-- The exact central-sign equivariance of the raw components; the sign
-is + for the bivector output and - for the vector output. -/
 abbrev Parity (σ : ℝ) (F : RawData → ℝ) : Prop :=
   ∀ h t r, AlternatingTwo t → AlternatingTwo r →
     F (combined (-h) (-t) r) = σ * F (combined h t r)
@@ -674,9 +639,6 @@ private theorem natural_of_alt (F : RawData → ℝ) (hf : NaturalAlt F) : Natur
   obtain ⟨A,hA⟩ := hf d hd hs
   exact ⟨A.toMultilinearMap, hA⟩
 
-/-- For alternating inputs, the difference between the original vector
-row and the separated curvature row is exactly zero by calibration. The
-original bivector row is already equal to the centered torsion row. -/
 theorem original_eq_separated (B : RawBiv) (V : RawVec)
     (nB : ∀ a b, NaturalAlt (B a b)) (nV : ∀ a, NaturalAlt (V a))
     (pB : ∀ a b, Parity 1 (B a b)) (pV : ∀ a, Parity (-1) (V a))
@@ -686,8 +648,6 @@ theorem original_eq_separated (B : RawBiv) (V : RawVec)
     (cal : ∀ a, V a (combined h 0 r₀) = 0) (a b : Idx) :
     B a b (combined h t (r₀ + k)) = centered (restrictBiv B a b) h t ∧
       V a (combined h t (r₀ + k)) = centered (restrictVec V a) h k := by
-  -- Every encoded test decodes to alternating arrays, so the parity
-  -- equations hold for the entire affine response.
   let x := readOne h
   have parity (F : RawData → ℝ) (σ : ℝ) (pF : Parity σ F)
       (u : Right Idx → ℝ) (w : Right (Idx × Idx) → ℝ) :
@@ -751,8 +711,6 @@ theorem original_eq_separated (B : RawBiv) (V : RawVec)
     exact hb'
   · exact hv'
 
-/-- From the original two response rows, retain all oriented components
-by evaluating on each triple of coframe-dual axes. -/
 def originalVolumes (B : RawBiv) (V : RawVec) (T : Torsion) (R : Curvature) :
     (Idx → Idx → Idx → ℝ) × (Idx → Idx → ℝ) :=
   let d (i j d : Idx) : RawData :=
@@ -762,8 +720,6 @@ def originalVolumes (B : RawBiv) (V : RawVec) (T : Torsion) (R : Curvature) :
   (fun s a b => (1 / 6) * ∑ i, ∑ j, ∑ k, epsilon i j k s * B a b (d i j k),
    fun s a => (1 / 6) * ∑ i, ∑ j, ∑ k, epsilon i j k s * V a (d i j k))
 
-/-- Calibration on the normalized background axis data, which suffices
-for the field equations after carrier naturality and internal parity. -/
 abbrev CalibratedAxes (V : RawVec) (H : ℝ) : Prop :=
   ∀ (a : Idx) (e : Fin 3 → Idx),
     V a (combined (VectorContraction.axis ∘ e) 0
@@ -834,9 +790,6 @@ private theorem separatedVolumes (B : RawBiv) (V : RawVec)
     simp_rw [(step ![_,_,_] a 0).2]
     rfl
 
-/-- The equivalence of separated_raw_iff_einstein for rows that take torsion and curvature together.
-The rows are natural, have the stated central parity, and the vector row is calibrated at H; the
-detection, nonvanishing, boost and quarter-turn hypotheses are placed on their restrictions. -/
 theorem original_raw_iff_einstein
     (B : RawBiv) (V : RawVec)
     (nB : ∀ a b, NaturalAlt (B a b)) (nV : ∀ a, NaturalAlt (V a))

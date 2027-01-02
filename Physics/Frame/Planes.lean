@@ -17,9 +17,6 @@ public import Physics.Frame.Pairing
 @[expose] public section
 
 section
-/-! The linear algebra of the Cartan vacuum, after evaluating the response in
-a coframe. The geometric identifications of the component maps are separate
-from the algebra below. -/
 
 namespace FieldTheory.Cartan
 
@@ -32,7 +29,6 @@ variable {D : ℕ}
 def torsionTrace (T : Fin D → Fin D → Fin D → ℝ) (b : Fin D) : ℝ :=
   ∑ a, T a a b
 
-/-- The entries of the all-dimensional torsion detector in a coframe. -/
 def torsionDetector (T : Fin D → Fin D → Fin D → ℝ) (s a b : Fin D) : ℝ :=
   T s a b + (if s = b then torsionTrace T a else 0) -
     (if s = a then torsionTrace T b else 0)
@@ -63,8 +59,6 @@ theorem torsionDetector_zero_iff (hD : 3 ≤ D) (T : Fin D → Fin D → Fin D �
     funext s a b
     simp [torsionDetector, torsionTrace]
 
-/-- Minus two times the usual trace reversal: (tr r) δ − 2r. Up to sign this is the coframe
-component formula of the torsion-free vector equation in four dimensions. -/
 def traceReverse (r : Fin D → Fin D → ℝ) (s a : Fin D) : ℝ :=
   (if s = a then ∑ b, r b b else 0) - 2 * r s a
 
@@ -92,15 +86,10 @@ end Trace
 
 section Bianchi
 
-/-- Components of the coefficient cyclic sum of K contracted with the
-coframe. In this formula the coframe has already been set to the basis. -/
 def bianchiRow {D : ℕ} (K : Fin D → Fin D → Fin D → Fin D → ℝ)
     (a i j k : Fin D) : ℝ :=
   K a i j k + K a j k i + K a k i j
 
-/-- The constant-curvature subtraction contributes zero to the cyclic
-component sum. The formula uses an arbitrary symmetric metric component
-array, after lowering the first internal index. -/
 theorem constant_curvature_bianchi {D : ℕ} (g : Fin D → Fin D → ℝ)
     (hg : ∀ i j, g i j = g j i) (a i j k : Fin D) :
     bianchiRow (fun a b i j => g a i * g b j - g a j * g b i) a i j k = 0 := by
@@ -115,15 +104,12 @@ section Bracket
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 variable (q : E →ₗ[ℝ] E →ₗ[ℝ] ℝ)
 
-/-- The elementary q-skew operator with labelled bivector u ∧ v. -/
 def generator (u v : E) (w : E) : E :=
   q v w • u - q u w • v
 
 def displacement (H : ℝ) (n u w : E) : E :=
   H • generator q u n w
 
-/-- The displacement bracket retains the curvature scale before any
-rescaling of its labels. -/
 theorem displacement_bracket (symm : ∀ x y, q x y = q y x)
     (H : ℝ) (n u v : E) (hn : q n n = 1) (hu : q n u = 0) (hv : q n v = 0)
     (w : E) :
@@ -146,8 +132,6 @@ def lorentzMetric (i j : Fin 4) : ℝ := if i = j then lorentzSign i else 0
 
 def onePlane (i : Fin 4) : Bool := decide (i.val < 2)
 
-/-- Pointwise curvature model of a product of two surfaces of curvature k.
-All mixed curvature components vanish. -/
 def productCurvature (k : ℝ) (i j r s : Fin 4) : ℝ :=
   if onePlane i = onePlane j ∧ onePlane i = onePlane r ∧ onePlane i = onePlane s then
     k * (lorentzMetric i r * lorentzMetric j s - lorentzMetric i s * lorentzMetric j r)
@@ -167,7 +151,6 @@ end FieldTheory.Cartan
 end
 
 section
-/- A coordinate change on the five-label sector, with no chosen basis from an existence proof. -/
 namespace Single
 noncomputable section
 open FieldTheory.Foundation FieldTheory.Cartan FieldTheory.RealForm

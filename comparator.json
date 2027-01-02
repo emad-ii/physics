@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Physics.patternsComplete",
+    "Physics.scorePair",
+    "Physics.vacuumDimension",
+    "Physics.vacuumGeometry",
+    "Physics.scalarResolution",
+    "Physics.curvatureCoefficient",
+    "Physics.oneLaw"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

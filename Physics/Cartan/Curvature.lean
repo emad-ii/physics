@@ -12,8 +12,6 @@ public import Physics.Frame.Planes
 @[expose] public section
 
 section
-/-! Four-dimensional epsilon contractions, evaluated in an
-oriented orthonormal coframe. -/
 
 namespace FieldTheory.Cartan.Contractions
 
@@ -23,23 +21,17 @@ abbrev Curvature := Idx → Idx → Idx → Idx → ℝ
 
 def inversion (i j : Idx) : ℕ := if j < i then 1 else 0
 
-/-- Levi-Civita symbol in the oriented coframe. -/
 def epsilon (a b c d : Idx) : ℝ :=
   if a = b ∨ a = c ∨ a = d ∨ b = c ∨ b = d ∨ c = d then 0
   else (-1) ^ (inversion a b + inversion a c + inversion a d +
     inversion b c + inversion b d + inversion c d)
 
-/-- Raising one diagonal Lorentz index. -/
 def sign (a : Idx) : ℝ := if a = 0 then -1 else 1
 
-/-- Coefficient of Q_a(K) ∧ hˢ in the oriented volume, where Q_a(K) is the sum over b, c and d of
-ε(a,b,c,d) Kᵇᶜ ∧ hᵈ. The factor 1/2 is the standard expansion of a two-form whose components are
-evaluations on ordered pairs. -/
 noncomputable def qVolume (K : Curvature) (s a : Idx) : ℝ :=
   (1 / 2) * ∑ b, ∑ c, ∑ d, ∑ i, ∑ j,
     epsilon a b c d * epsilon i j d s * sign b * sign c * K b c i j
 
-/-- Mixed Ricci components, with the first index raised. -/
 def mixedRicci (K : Curvature) (s a : Idx) : ℝ :=
   sign s * curvatureRicci K s a
 
@@ -79,8 +71,6 @@ private theorem ricci_sum (K : Curvature) (a b : Idx) :
     curvatureRicci K a b = ∑ i, sign i * K i a i b := rfl
 
 set_option maxHeartbeats 2000000 in
-/-- With the orientation Q ∧ h^s, the geometric vector
-contraction equals the negative of the trace reversal. -/
 theorem q_is_trace_reversal (K : Curvature) (hl : SkewLeft K) (hr : SkewRight K)
     (s a : Idx) : qVolume K s a = -traceReverse (mixedRicci K) s a := by
   simp only [traceReverse, mixedRicci, ricci_sum, qVolume]
@@ -90,48 +80,6 @@ theorem q_is_trace_reversal (K : Curvature) (hl : SkewLeft K) (hr : SkewRight K)
 
 abbrev Torsion := Idx → Idx → Idx → ℝ
 
-/-- Coefficient in the oriented volume of the connection row, the sum over c and d of
-ε(a,b,c,d) Tᶜ ∧ hᵈ, wedged with hˢ. -/
-noncomputable def torsionVolume (T : Torsion) (s a b : Idx) : ℝ :=
-  (1 / 2) * ∑ c, ∑ d, ∑ i, ∑ j,
-    epsilon a b c d * epsilon i j d s * T c i j
-
-def canonicalT (T : Torsion) (c i j : Idx) : ℝ :=
-  if i = j then 0 else (if i ≤ j then 1 else -1) * T c (min i j) (max i j)
-
-private theorem canonicalT_eq (T : Torsion) (hs : ∀ c i j, T c i j = -T c j i)
-    (c i j : Idx) : T c i j = canonicalT T c i j := by
-  by_cases h : i = j
-  · subst j
-    simp only [canonicalT, ite_true]
-    linear_combination hs c i i / 2
-  by_cases hj : i ≤ j
-  · simp [canonicalT, h, hj]
-  · rw [hs c i j]
-    have hj' : j ≤ i := (lt_of_not_ge hj).le
-    simp [canonicalT, h, hj, hj']
-
-set_option maxHeartbeats 2000000 in
-/-- The geometric epsilon contraction is the negative of the component
-torsion detector. Unlike the coframe itself, the matrix indices here are
-internal and the calculation takes place in an oriented coframe. -/
-theorem torsion_is_detector (T : Torsion) (hs : ∀ c i j, T c i j = -T c j i)
-    (s a b : Idx) : torsionVolume T s a b = -torsionDetector T s a b := by
-  simp only [torsionVolume, torsionDetector, torsionTrace]
-  simp_rw [canonicalT_eq T hs]
-  fin_cases s <;> fin_cases a <;> fin_cases b <;>
-    norm_num [Fin.sum_univ_succ, epsilon, inversion, canonicalT] <;> ring
-
-/-- The full torsion equation is equivalent to zero torsion. -/
-theorem torsionVolume_zero_iff (T : Torsion) (hs : ∀ c i j, T c i j = -T c j i) :
-    torsionVolume T = 0 ↔ T = 0 := by
-  have he : torsionVolume T = -torsionDetector T := by
-    funext s a b
-    exact torsion_is_detector T hs s a b
-  rw [he, neg_eq_zero, torsionDetector_zero_iff (by decide)]
-
-/-- The four-dimensional geometric Q equation is equivalent to
-vanishing mixed Ricci of shifted curvature. -/
 theorem qVolume_zero_iff (K : Curvature) (hl : SkewLeft K) (hr : SkewRight K) :
     qVolume K = 0 ↔ mixedRicci K = 0 := by
   have he : qVolume K = -traceReverse (mixedRicci K) := by
@@ -142,7 +90,6 @@ theorem qVolume_zero_iff (K : Curvature) (hl : SkewLeft K) (hr : SkewRight K) :
 private theorem metricEntry (a b : Idx) :
     lorentzMetric a b = if a = b then sign a else 0 := rfl
 
-/-- Background constant-curvature tensor in the same coframe. -/
 def constantCurvature (c : ℝ) (a b i j : Idx) : ℝ :=
   c * (lorentzMetric a i * lorentzMetric b j - lorentzMetric a j * lorentzMetric b i)
 
@@ -152,8 +99,6 @@ theorem constantRicci (c : ℝ) (a b : Idx) :
   fin_cases a <;> fin_cases b <;>
     norm_num [Fin.sum_univ_succ, constantCurvature, metricEntry, sign] <;> ring
 
-/-- The geometric Q equation for shifted curvature is precisely Einstein
-with Ricci constant 3c, in the same orthonormal coframe. -/
 theorem q_of_shift_zero_iff (R : Curvature) (hl : SkewLeft R) (hr : SkewRight R) (c : ℝ) :
     qVolume (fun a b i j => R a b i j - constantCurvature c a b i j) = 0 ↔
       ∀ a b, curvatureRicci R a b = 3 * c * lorentzMetric a b := by
@@ -188,14 +133,9 @@ end FieldTheory.Cartan.Contractions
 end
 
 section
-/-! The map from a connection difference to its torsion difference, its inverse on skew arrays, and
-the identity Λ = −3c between the vacuum constant Λ = 3H² and the displacement coefficient
-c = −H². -/
 
 namespace FieldTheory.Projections
 
-/-- `a,b` label the two form slots of the torsion difference.
-The connection difference has its internal slots in positions `b,c`. -/
 def solder {I : Type*} (χ : I → I → I → ℝ) (a b c : I) : ℝ :=
   χ a b c - χ b a c
 
@@ -227,8 +167,6 @@ theorem contorsion_solder {I : Type*} (χ : I → I → I → ℝ)
 
 section Scale
 
-/-- The coefficient −H² of generator q u v in the commutator of two displacements, as in
-displacement_bracket. -/
 def displacementCoefficient (H : ℝ) : ℝ := -H^2
 
 def vacuumLambda (H : ℝ) : ℝ := 3*H^2
@@ -243,9 +181,6 @@ end FieldTheory.Projections
 end
 
 section
-/-! The two vacuum equations use an invertible
-moving frame on an open chart. The connection and
-its first derivatives determine the curvature. -/
 namespace FieldTheory.Cartan.FieldVacuum
 
 open FieldTheory.Cartan.Contractions FieldTheory.Projections
@@ -256,14 +191,11 @@ abbrev Point := Idx → ℝ
 abbrev Frame := Point → (Point ≃L[ℝ] Point)
 abbrev Connection := Point → Idx → Idx → Idx → ℝ
 
-/-- The columns of the inverse coframe are the moving tangent vectors. -/
 def axis (E : Frame) (i : Idx) (x : Point) : Point := E x (Pi.single i 1)
 
 def along (E : Frame) (i : Idx) (f : Point → ℝ) (x : Point) : ℝ :=
   fderiv ℝ f x (axis E i x)
 
-/-- Structure coefficients of the Lie bracket of the two frame
-fields, with the output index lowered in the Lorentz frame. -/
 def bracket (E : Frame) (x : Point) (i j a : Idx) : ℝ :=
   sign a * ((E x).symm
     (fderiv ℝ (axis E j) x (axis E i x) -
@@ -274,20 +206,14 @@ private theorem bracket_skew (E : Frame) (x : Point) (i j a : Idx) :
   simp only [bracket, map_sub, Pi.sub_apply]
   ring
 
-/-- Connection coefficients have all indices lowered:
-Γᵢⱼₖ = ⟨∇ᵢEⱼ,Eₖ⟩. Since the frame metric is constant, metric
-compatibility is precisely skewness in the last two slots. -/
 def LorentzOn (U : Set Point) (Γ : Connection) : Prop :=
   ∀ x ∈ U, ∀ i j k, Γ x i j k = -Γ x i k j
 
-/-- The moving-frame Koszul formula is the existing algebraic inverse of
-the solder map applied to the bracket. -/
 def levi (E : Frame) : Connection := fun x => contorsion (bracket E x)
 
 theorem levi_lorentz (E : Frame) (U : Set Point) : LorentzOn U (levi E) :=
   fun x _ => contorsion_internal_skew _ (bracket_skew E x)
 
-/-- T(Eᵢ,Eⱼ) = ∇ᵢEⱼ − ∇ⱼEᵢ − [Eᵢ,Eⱼ], with output index raised. -/
 def torsion (E : Frame) (Γ : Connection) (x : Point) (a i j : Idx) : ℝ :=
   sign a * (solder (Γ x) i j a - bracket E x i j a)
 
@@ -307,8 +233,6 @@ theorem torsion_zero_iff (E : Frame) (Γ : Connection) (x : Point)
     funext a i j
     simp [torsion, h, levi, solder_contorsion _ (bracket_skew E x)]
 
-/-- Lowered coefficients of R(Eᵢ,Eⱼ)E_b. The last term subtracts the
-covariant derivative along [Eᵢ,Eⱼ]; it is essential in a moving frame. -/
 def curvature (E : Frame) (Γ : Connection) (x : Point) (a b i j : Idx) : ℝ :=
   along E i (fun y => Γ y j b a) x - along E j (fun y => Γ y i b a) x +
   ∑ k, sign k * (Γ x j b k * Γ x i k a - Γ x i b k * Γ x j k a -
@@ -350,8 +274,6 @@ theorem curvature_left (E : Frame) (Γ : Connection) {U : Set Point}
     rw [hg x hx j b k, hg x hx i b k, hg x hx i k a, hg x hx j k a, hg x hx k b a]
     ring
 
-/-- Curvature depends on the germ of the connection through its first derivatives.
-The torsion equation therefore holds on an open patch in this argument. -/
 theorem curvature_congr (E : Frame) {Γ Γ' : Connection} {U : Set Point}
     (hU : IsOpen U) (h : Set.EqOn Γ Γ' U) {x : Point} (hx : x ∈ U) :
     curvature E Γ x = curvature E Γ' x := by
@@ -369,9 +291,6 @@ end FieldTheory.Cartan.FieldVacuum
 end
 
 section
-/-! The first Bianchi identity for the moving-frame curvature of the Levi-Civita connection, also
-after a constant-curvature tensor is subtracted. The only second-order identity used is the Jacobi
-identity for vector fields in the chart. -/
 namespace FieldTheory.Cartan.FieldVacuum
 
 open FieldTheory.Cartan.Contractions FieldTheory.Projections
@@ -412,7 +331,6 @@ private theorem sum_bracket (V : Point → Point) (W : Idx → Point → Point)
       VectorField.lieBracket_add_right (hW n) hS
     rw [Finset.sum_insert hn, Finset.sum_insert hn, ha, ih]
 
-/-- Smoothness of the frame through the only two derivatives used below. -/
 def RegularAt (E : Frame) (x : Point) : Prop :=
   (∀ i, ContDiffAt ℝ 2 (axis E i) x) ∧
   DifferentiableAt ℝ (fun y => (E y).symm.toContinuousLinearMap) x
@@ -504,9 +422,6 @@ private theorem raised (E : Frame) (x : Point) (i j k : Idx) :
   have h : sign k * sign k = 1 := by unfold sign; split <;> norm_num
   rw [h, one_mul]
 
-/-- The first Bianchi identity for the curvature in the Q contraction
-follows by reducing the cyclic sum of derivative and product
-terms to the Jacobi identity for the frame vector fields. -/
 theorem levi_bianchi (E : Frame) (x : Point)
     (hframe : ∀ i, ContDiffAt ℝ 2 (axis E i) x)
     (hdual : DifferentiableAt ℝ (fun y => (E y).symm.toContinuousLinearMap) x)
@@ -541,8 +456,6 @@ theorem levi_bianchi (E : Frame) (x : Point)
   unfold bianchiRow curvature
   linear_combination sumprod + eq1 + eq2 + eq3 + sign a * h
 
-/-- Subtracting the calibrated space-form curvature leaves the same cyclic
-row. This is a statement about the curvature germ of a torsion-free field. -/
 theorem shifted_bianchi (E : Frame) (Γ : Connection) {U : Set Point} (hU : IsOpen U)
     (he : Set.EqOn Γ (levi E) U) {x : Point} (hx : x ∈ U)
     (hframe : ∀ i, ContDiffAt ℝ 2 (axis E i) x)
@@ -566,8 +479,6 @@ end FieldTheory.Cartan.FieldVacuum
 end
 
 section
-/-! The curvature minus the constant-curvature tensor of curvature H², and the oriented volume
-coefficient of the first Bianchi sum. -/
 namespace FieldTheory.Cartan.FieldVacuum
 
 open FieldTheory.Cartan.Contractions FieldTheory.Projections
@@ -577,8 +488,6 @@ noncomputable section
 def shifted (E : Frame) (Γ : Connection) (x : Point) (H : ℝ) : Curvature :=
   fun a b i j => curvature E Γ x a b i j - constantCurvature (H^2) a b i j
 
-/-- B(K) wedged with the s-th coframe element in the same oriented volume
-convention as Q. The alternating array is summed over all ordered triples. -/
 def bVolume (K : Curvature) (s a : Idx) : ℝ :=
   (1/6) * ∑ i, ∑ j, ∑ k, epsilon i j k s * bianchiRow K a i j k
 

@@ -18,8 +18,6 @@ public import Physics.Analysis.Symmetry
 @[expose] public section
 
 section
-/-! The spatial Weyl operator on the polynomial core of S³. The derivatives are taken along the
-right-quaternion frame, and the inner product uses the round measure. -/
 namespace FieldTheory.Vacuum.ConcreteWeyl
 open PolynomialDensity PolynomialSymmetry Geometry MeasureTheory
 open scoped ComplexConjugate
@@ -106,8 +104,6 @@ theorem clifford_skew (k : Fin 3) (i j : Fin 2) :
 def principal (k : Fin 3) : Spinor →ₗ[ℂ] Spinor :=
   (pauli (clifford k)).comp (deriv k)
 
-/-- The unit-round Weyl operator in the quaternion frame; the −3/2
-connection term is scalar and this sign agrees with the doubled spin square. -/
 def dirac : Spinor →ₗ[ℂ] Spinor :=
   principal 0 + principal 1 + principal 2 - ((3/2 : ℂ) • LinearMap.id)
 
@@ -123,7 +119,6 @@ theorem dirac_symmetric : LinearMap.IsSymmetric (𝕜 := ℂ) (E := Spinor) dira
   exact (LinearMap.IsSymmetric.id (𝕜 := ℂ) (E := Spinor)).smul (by
     convert Complex.conj_ofReal (3/2 : ℝ) using 1 <;> norm_num)
 
-/-- Both components use the same finite degree cutoff. -/
 def piece (N : ℕ) : Submodule ℂ Spinor :=
   ((roundCorePiece μ N).prod (roundCorePiece μ N)).comap unpack.toLinearEquiv.toLinearMap
 
@@ -263,7 +258,6 @@ private theorem spin_bracket_descends (i j k : Fin 3)
   · exact (bracket_descends i j k h _).trans (two_smul _ _)
   · exact (bracket_descends i j k h _).trans (two_smul _ _)
 
-/-- Frame brackets as operator equalities on the two-component core. -/
 theorem deriv_brackets :
     deriv 0 * deriv 1 - deriv 1 * deriv 0 = 2 * deriv 2 ∧
     deriv 1 * deriv 2 - deriv 2 * deriv 1 = 2 * deriv 0 ∧
@@ -308,8 +302,6 @@ theorem deriv_commute_pauli (k : Fin 3) (M : Matrix (Fin 2) (Fin 2) ℂ) :
 abbrev Dbl := 2 * (principal 0 + principal 1 + principal 2) - (3 : Module.End ℂ Spinor)
 
 set_option maxHeartbeats 1500000 in
-/-- The square before the spin-connection shift is the scalar Casimir
-plus twice the unshifted Weyl operator. -/
 theorem concrete_principal_square :
     (principal 0 + principal 1 + principal 2)^2 =
       -(deriv 0 * deriv 0 + deriv 1 * deriv 1 + deriv 2 * deriv 2) +
@@ -367,8 +359,6 @@ private theorem spin_smul_right (x y : Spinor) (c : ℂ) :
 private theorem spin_self (x : Spinor) : (inner ℂ x x).re = ‖x‖^2 :=
   inner_self_eq_norm_sq (𝕜 := ℂ) (E := Spinor) x
 
-/-- The shifted Weyl square and nonnegativity of the componentwise scalar
-Casimir exclude zero. No computation of the frequencies is needed. -/
 theorem dirac_no_zero (f : Spinor) (hz : dirac f = 0) : f = 0 := by
   have hD : Dbl f = 0 := by
     rw [doubled_eq, hz]
@@ -429,8 +419,6 @@ end FieldTheory.Vacuum.ConcreteWeyl
 end
 
 section
-/-! Phase evolution on the completed Hilbert sum of signed frequencies.
-The geometric spectral identification is not assumed by this definition. -/
 
 namespace FieldTheory.Vacuum.Evolution
 
@@ -516,8 +504,6 @@ end FieldTheory.Vacuum.Evolution
 end
 
 section
-/-! Constant structure coefficients in the round quaternion frame fix the
-Levi--Civita and spin connection terms without an elliptic theorem. -/
 namespace FieldTheory.Vacuum.KoszulFrame
 
 open Geometry
@@ -527,7 +513,6 @@ def eps (i j k : Fin 3) : ℤ :=
   else if (i,j,k) = (0,2,1) ∨ (i,j,k) = (1,0,2) ∨ (i,j,k) = (2,1,0) then -1
   else 0
 
-/-- Twice the connection coefficients from the constant-metric Koszul formula. -/
 def twiceKoszul (i j k : Fin 3) : ℤ := 2 * (eps i j k - eps j k i + eps k i j)
 
 theorem koszul (i j k : Fin 3) : twiceKoszul i j k = 2 * eps i j k := by
@@ -536,8 +521,6 @@ theorem koszul (i j k : Fin 3) : twiceKoszul i j k = 2 * eps i j k := by
 noncomputable def gamma (i : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
   ![spinA, spinB, spinC] i
 
-/-- Multiply the spin-lift coefficient by eight before summing so the
-only denominator is accounted for once. -/
 noncomputable def eightLift (i : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
   ∑ j, ∑ k, (twiceKoszul i j k : ℂ) • (gamma j * gamma k)
 
@@ -556,9 +539,6 @@ end FieldTheory.Vacuum.KoszulFrame
 end
 
 section
-/-! ## The round spin frame in conformal de Sitter time
-The geometric terms are computed in the orthonormal tetrad
-`e₀ = Ω⁻¹ ∂η`, `eᵢ = Ω⁻¹ Eᵢ`; no eigenmode or elliptic theorem is used. -/
 
 namespace FieldTheory.Vacuum.WeylBridge
 open Geometry ConcreteWeyl
@@ -568,8 +548,6 @@ noncomputable section
 abbrev W := Matrix (Fin 2) (Fin 2) ℂ
 abbrev C := Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ
 
-/-- Upper-index Clifford matrices, in the left/right Weyl splitting.
-The time matrix has square −1, the spatial matrices have square +1. -/
 def timeGamma : C := Matrix.fromBlocks 0 (-1) 1 0
 def spaceGamma (i : Fin 3) : C :=
   let s := Complex.I • clifford i
@@ -582,23 +560,18 @@ theorem spatialBlock_sq (i : Fin 3) : spatialBlock i * spatialBlock i = 1 := by
   fin_cases i <;> simp [spatialBlock,clifford,
     smul_smul, Complex.I_mul_I, aa,bb,cc]
 
-/-- Tetrad labels, time and three spatial axes. -/
 abbrev Tetrad := Unit ⊕ Fin 3
 def t₀ : Tetrad := Sum.inl ()
 def s (i : Fin 3) : Tetrad := Sum.inr i
 
 def gUp : Tetrad → C := Sum.elim (fun _ => timeGamma) spaceGamma
 
-/-- Lowered structure coefficients with `ρ=Ω⁻¹` and
-`v=Ω'/Ω²`. Differentiating eᵢ gives the mixed term.
-The quaternion bracket gives the spatial term. -/
 def loweredBracket (ρ v : ℂ) : Tetrad → Tetrad → Tetrad → ℂ
   | .inl _, .inr i, .inr j => if i=j then -v else 0
   | .inr i, .inl _, .inr j => if i=j then v else 0
   | .inr i, .inr j, .inr k => 2*ρ*(KoszulFrame.eps i j k : ℂ)
   | _, _, _ => 0
 
-/-- Twice the Levi–Civita coefficients: the metric in this frame is constant. -/
 def twiceConn (ρ v : ℂ) (a b c : Tetrad) : ℂ :=
   loweredBracket ρ v a b c - loweredBracket ρ v b c a + loweredBracket ρ v c a b
 
@@ -615,8 +588,6 @@ theorem twiceConn_space (ρ v : ℂ) (i j k : Fin 3) :
   simp [twiceConn,s,loweredBracket,KoszulFrame.twiceKoszul]
   ring
 
-/-- The left Weyl block of the spin lift in the Lorentz convention. The
-minus sign is the covector convention for upper Clifford slots. -/
 def leftLift (ρ v : ℂ) (a : Tetrad) : W :=
   (-1/8 : ℂ) • ∑ b, ∑ c, twiceConn ρ v a b c • (gUp b * gUp c).toBlocks₁₁
 
@@ -668,8 +639,6 @@ theorem leftLift_space (ρ v : ℂ) (i : Fin 3) :
   rw [spatial]
   module
 
-/-- Contract the spatial covariant derivatives with the raised space
-Clifford blocks. This is where the `3/2` conformal term is forced. -/
 theorem leftLift_contracted (ρ v : ℂ) :
     (∑ i, spatialBlock i * leftLift ρ v (s i)) =
       (-(3/2 : ℂ)*ρ*Complex.I + 3/2*v) • (1 : W) := by
@@ -699,9 +668,6 @@ private theorem pauli_scalar (a : ℂ) (x : Spinor) : pauli (a • (1:W)) x = a 
   simp [unpack_pauli,Matrix.smul_apply]
   rfl
 
-/-- The left-chiral Weyl equation before
-removal of the conformal weight. Contracting
-the spin lift gives its last term. -/
 def geometricCauchy (ρ v : ℂ) (ψ Ψ : Spinor) : Spinor :=
   ρ • (Ψ + Complex.I • (principal 0 ψ + principal 1 ψ + principal 2 ψ)) +
     pauli (∑ i, spatialBlock i * leftLift ρ v (s i)) ψ
@@ -714,9 +680,6 @@ theorem geometricCauchy_normal (ρ v : ℂ) (ψ Ψ : Spinor) :
     LinearMap.id_apply]
   module
 
-/-- On the marked de Sitter cylinder, the weight Ω^(−3/2)
-converts the geometric equation to the Cauchy equation u′
-+ i·dirac(u) = 0 on the polynomial core, and conversely. -/
 theorem deSitter_cauchy_equivalence {H η : ℝ} (Hpos : 0 < H) (cosPos : 0 < Real.cos η)
     {u : ℝ → Spinor} {u' : Spinor} (du : HasDerivAt u u' η) :
     let Ω := fun t => 1 / (H*Real.cos t)
@@ -764,9 +727,6 @@ end FieldTheory.Vacuum.WeylBridge
 end
 
 section
-/-! The completed Weyl Cauchy space has a concrete countable orthonormal
-basis of smooth eigenmodes. Diagonalizing the orthogonal differences
-of consecutive polynomial spaces constructs this basis. -/
 
 namespace FieldTheory.Vacuum.WeylBasis
 
@@ -943,8 +903,6 @@ theorem fullMode_dense : Dense (↑(Submodule.span ℂ (Set.range fullMode)) : S
   | add y z _ _ hy hz => rw [map_add]; exact Submodule.add_mem _ hy hz
   | smul a y _ hy => rw [map_smul]; exact Submodule.smul_mem _ _ hy
 
-/-- The completed Cauchy space, in its orthonormal frequency
-coordinates. -/
 def completedBasis : HilbertBasis Mode ℂ FullSpinor :=
   HilbertBasis.mk orthonormal_fullMode (by rw [Submodule.dense_iff_topologicalClosure_eq_top.mp fullMode_dense])
 

@@ -5,7 +5,6 @@ public import Physics.Cascade.PlaneRead
 
 @[expose] public section
 
-/-! ## Return of the amplitudes of the five modes and the complementary three -/
 namespace Physics.Clock
 noncomputable section
 open Matrix Gauge
@@ -108,8 +107,6 @@ theorem facts : Facts := by
 end
 end Physics.Clock
 
-/-! ## The two clocks on the exceptional lattice
-Coordinates are doubled, in colour, weak and family order. -/
 namespace Physics.TwoClocks
 noncomputable section
 
@@ -122,8 +119,6 @@ def low (x : Weight) := x 3 + x 4
 def K (x : Weight) := (5 * high x + 3 * low x) / 4
 def joint (x : Weight) := (x 5 + x 6 + x 7 + 3 * (x 0 % 2)) / 2
 def electric (x : Weight) := (∑ i, Gauge.charge i * x (i.castAdd 3)) / 2
-/-- For distinct j and k, the three complementary modes have frequency −4 at j, 5 at k and −1 at the
-remaining index. -/
 def spare (x : Weight) (j k : Fin 3) :=
   (6*x (k.natAdd 5) - 3*x (j.natAdd 5) - (x 5 + x 6 + x 7)) / 2
 
@@ -164,8 +159,6 @@ def spectrum (f : Weight → ℤ) (levels : List ℤ) :=
   let entries := List.replicate 8 0 ++ shell.map f
   levels.map fun n => entries.count n
 
-/-- Encode the occupation pattern or the two ordered masks (support, positive signs). Strict
-increase certifies distinctness with just 239 comparisons. -/
 def code (x : Weight) : ℤ :=
   if x 0 % 2 = 1 then ∑ i, if x i = 1 then (2:ℤ)^i.val else 0
   else -∑ i, (if x i = 0 then 0 else if x i > 0 then 257 else 256 : ℤ) * 2^(7-i.val)
@@ -244,6 +237,16 @@ structure Statement : Prop where
   bands : ∀ x ∈ shell, K x % 3 = 1 ↔ band (K x)
   cubic : ∀ a b c, band a → band b → band c → (a+b+c = 0 ↔ a ≠ b ∧ b ≠ c ∧ c ≠ a)
 
+theorem Statement.threeLevels (s : Statement) :
+    spectrum K [-5,1,4] = [27,27,27] ∧ (spectrum K [-5,1,4]).sum = 81 := by
+  have h := s.levels
+  simp only [spectrum,List.map_cons,List.map_nil,List.cons.injEq] at h
+  obtain ⟨_,_,a,_,_,_,_,b,_,c,_⟩ := h
+  have levels : spectrum K [-5,1,4] = [27,27,27] := by
+    simp only [spectrum,List.map_cons,List.map_nil,List.cons.injEq]
+    exact ⟨a,b,c,trivial⟩
+  exact ⟨levels,by rw [levels]; rfl⟩
+
 theorem proved (hc : Clock.Facts) (hg : Grade.Facts) : Statement := by
   have eq (a b : ℤ) (h : (a-b)%3 = 0) : Grade.omega3^a = Grade.omega3^b := by
     rw [show a = 3*((a-b)/3)+b by omega, zpow_add₀ (show Grade.omega3 ≠ 0 by
@@ -295,8 +298,6 @@ namespace Physics.Clock
 noncomputable section
 open Matrix
 
-/-- Complex matrices on the two triplets at gap 5/2. `highReturn` is the joint return restricted to
-them. -/
 abbrev Six := Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) ℂ
 def highReturn : Six := diagonal (Sum.elim
   (fun i : Fin 3 => visible period (-period) (i.castAdd 2) (i.castAdd 2))

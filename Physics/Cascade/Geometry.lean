@@ -9,12 +9,9 @@ noncomputable section
 open Single Equilibrium.Heat FieldTheory.Cartan FieldTheory.Cartan.Contractions
 open FieldTheory.Cartan.FieldVacuum (curvature levi Point)
 
-/-- Scalar curvature of the connection, traced in its Lorentz frame. -/
 def scalarCurvature (v : Patch) (x : Point) : ℝ :=
   ∑ i, mixedRicci (curvature v.E v.Γ x) i i
 
-/-- The local geometry is regular and lies in the vacuum set of every admissible four-dimensional
-response at scale H. -/
 def vacuumAt (H : ℝ) (v : Patch) : Prop :=
   ∃ hv : regular v, ∀ r : (RealContinuation.fourDimensional H).Response,
     (RealContinuation.fourDimensional H).admissible r → (RealContinuation.fourDimensional H).vacuum r ⟨v,hv⟩
@@ -62,7 +59,7 @@ theorem geometryFacts : GeometryFacts determinedLaw := by
     · intro p
       exact ⟨p.1, fun r hr => (Physics.RealContinuation.fourEquation h r hr ⟨v,p.1⟩).mpr p⟩
     · rintro ⟨hv,ok⟩
-      let r := (CanonicalResponse.bivector,CanonicalVector.vector h)
+      let r := Physics.Uniform.witness h
       exact (Physics.RealContinuation.fourEquation h r (Physics.RealContinuation.canonicalMatched h) ⟨v,hv⟩).mp
         (ok r (Physics.RealContinuation.canonicalMatched h))
   · intro h
@@ -151,7 +148,6 @@ private theorem undo (v : Patch) : move r⁻¹ (move r v) = v := by
     rw [Units.val_inv_eq_inv_val, smul_inv_smul₀ r.ne_zero]
   simp [move, eq, conn, Units.val_inv_eq_inv_val, inv_smul_smul₀ r.ne_zero]
 
-/-- The full multiplier action. At zero every unit fixes the family of local solutions. -/
 structure Transport (z : AllScales) : Prop where
   curvature : ∀ r E Γ x a b i j, FieldVacuum.curvature (frame r E) (conn r Γ) x a b i j =
     (r:ℝ)^2 * FieldVacuum.curvature E Γ x a b i j
@@ -216,13 +212,11 @@ theorem facts (H a : ℝ) (e : a = -(H^2)) : Facts H a := by
       norm_num
 end Physics.Tree
 
-/-! ## Time displacement on the ten generator labels -/
 namespace Physics.Adjoint
 noncomputable section
 open Single
 set_option maxHeartbeats 1800000
 
-/-- Time and the three spatial rotations, then three boosts and three spatial displacements. -/
 abbrev Slot := Fin 4 ⊕ Fin 3 ⊕ Fin 3
 
 def axes : Slot → Ix × Ix
@@ -237,8 +231,6 @@ def weight (H : ℝ) : Slot → ℝ
 
 def gen (H : ℝ) (i : Slot) := L (weight H i) (axis (axes i).1) (axis (axes i).2)
 
-/-- Column action of time displacement in the abstract ten-dimensional presentation.
-At zero the displacement matrices in the five-label representation vanish. -/
 def ad (a : ℝ) : Matrix Slot Slot ℝ
   | .inr (.inl i), .inr (.inr j) => if i = j then a else 0
   | .inr (.inr i), .inr (.inl j) => if i = j then -1 else 0
@@ -306,8 +298,6 @@ private theorem five_trace (H : ℝ) : (gen H (.inl 0) ^ 2).trace = 2 * H^2 := b
     axes, weight, L, sg, mark, FieldTheory.RealForm.sign, axis]
   ring
 
-/-- The time commutator determines a. The trace of its square is the time
-entry of the Killing form in this ten-generator presentation. -/
 structure Facts (H a : ℝ) : Prop where
   unique : ∀ b, represents H b ↔ b = a
   faithful : LinearIndependent ℝ (gen H) ↔ H ≠ 0
@@ -341,8 +331,6 @@ theorem facts (H a : ℝ) (e : a = -(H^2)) : Facts H a := by
 end
 end Physics.Adjoint
 
-/-! The time commutator at nonzero H determines a and the value -3a. Exactly one continuous function
-of H takes these values, and it is `vacuumLambda`. -/
 namespace Physics
 open Filter Topology FieldTheory.Projections
 

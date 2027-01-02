@@ -17,9 +17,9 @@ set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
 
 open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
+open Single
 open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
+open FrameBoost FrameBoost.Transport
 
 def localH (s : Finset Mode) : A := ∑ i ∈ s, (gap i : ℂ) • number i
 
@@ -114,9 +114,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The derivative at zero of conjugation by exp(isB). For a state fixed by the field evolution and
-a continuous input f, the first-order response at time t is i times the integral from 0 to t of f(u)
-times the commutator kernel at t − u. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -128,9 +125,9 @@ set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 150000
 
 open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
+open Single
 open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
+open FrameBoost FrameBoost.Transport
 
 open NormedSpace MeasureTheory
 
@@ -212,46 +209,6 @@ theorem response {φ : St} (fix : ∀ t x, φ (fieldEvolution t x) = φ x)
   rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ hi] at d
   simp only [map_smul,smul_eq_mul,stationary_kernel fix] at d
   exact d
-
-end
-end Equilibrium.Heat
-end
-
-section
-/-! The comparison written out for every inference system, with or without a valid step. -/
-namespace Equilibrium.Heat
-noncomputable section
-open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
-open scoped ComplexOrder Topology
-open Filter
-local notation "A" => FieldAlgebra
-local notation "St" => State FieldAlgebra
-set_option maxHeartbeats 1300000
-set_option synthInstance.maxHeartbeats 150000
-
-open FieldTheory.Vacuum.FieldEvolution FieldTheory.Vacuum.ConcreteWeyl FieldTheory.Vacuum.ModeReadings
-open Single hiding Report
-open Dynamics.SolutionLaw
-open FrameBoost FrameBoost.Slice FrameBoost.Transport
-
-open FieldTheory.Foundation Equilibrium.ThermalTable MeasureTheory
-
-variable {S : Type*} (valid : S → Prop) (entails : S → S → Prop)
-
-/-- Expand the entire comparison, including systems with no step. -/
-theorem case_iff (h : Cal) (n : ℕ) (p : Mat × Mat) (C : Cov)
-    (g : Geometry) (r : Report) (a : Profile) :
-    comparison valid entails h n p C g r a ↔
-      MU valid entails ∧ (Equilibrium.selectedLaw h).covers n p C g r ∧ a = resolved := by
-  have at_mu (m : MU valid entails) : fixedLaw ∈ answers valid entails :=
-    (Equilibrium.thermalDetermination valid entails m).1.symm ▸ Set.mem_singleton fixedLaw
-  constructor
-  · intro q
-    obtain ⟨_,_,_,_,⟨sf,_⟩,_⟩ := q.1.1
-    have m := necessary valid entails sf.2
-    exact ⟨m,((at_mu m).2 h n p C g r a).mp q⟩
-  · rintro ⟨m,k⟩
-    exact ((at_mu m).2 h n p C g r a).mpr k
 
 end
 end Equilibrium.Heat

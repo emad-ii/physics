@@ -5,9 +5,6 @@ public import Physics.Thermal.Spectrum
 @[expose] public section
 
 section
-/-! For a finite list of distinct modes the joint events are
-projections in the completed algebra. Evaluating a single state on those
-projections gives the joint distribution, including correlations. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -150,9 +147,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! On any finite list of distinct modes the joint event
-operators are orthogonal projections summing to the identity.
-This identity holds in the algebra for every choice of state. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -246,9 +240,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The expectation of every product of an odd number of mode operators vanishes for all nonnegative
-exchange odds. Only the finitely many modes in the product enter the proof. In particular this also
-determines the odd expectations in the equal-weight case. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -367,9 +358,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The result holds on all modes for all nonnegative exchange odds, including equality. Opposite
-orderings control products of even length and finite parity controls products of odd length. The
-argument requires no infinite-volume trace. -/
 namespace Equilibrium.Heat
 noncomputable section
 open FieldTheory.Vacuum FieldTheory.Vacuum.WeylBasis FieldTheory.Vacuum.WeylOccupation
@@ -587,8 +575,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! The diagonal energy tables that give the same finite measurements. The first result covers
-any two energy tables. Pair interactions give one specialization. -/
 namespace Equilibrium.ThermalTable
 noncomputable section
 open Finset
@@ -676,9 +662,6 @@ end Equilibrium.Heat
 end
 
 section
-/-! All reached finite observations of the determined tables. An embedding
-lists the live cells. Cells of zero likelihood are omitted. No observation
-or outcome is selected in the statement. -/
 namespace Equilibrium.ThermalTable
 noncomputable section
 open Finset
@@ -772,10 +755,6 @@ end Equilibrium.ThermalTable
 end
 
 section
-/-! Two-measurement work on a finite set with energies E and F.
-The transpose is the specified reverse protocol. The path identity is
-division-free in the path probabilities, so it includes forbidden paths.
-The work identity for every final spectrum tests the column sums exactly. -/
 namespace Equilibrium.Work
 noncomputable section
 open Equilibrium.ThermalTable Finset
@@ -822,9 +801,6 @@ theorem jarzynski (b : ℝ) (E F : ι → ℝ) {K : ι → ι → ℝ}
   rw [eq_div_iff (Z_pos _ _).ne',weighted_columns]
   simp only [cols,mul_one,Z]
 
-/-- At a fixed positive inverse temperature, the work identity holds for every final spectrum F
-exactly when every column of K sums to one. The proof uses only the zero spectrum and one
-perturbation per column. -/
 theorem jarzynski_iff {b : ℝ} (hb : 0 < b) (E : ι → ℝ) (K : ι → ι → ℝ) :
     (∀ F, exponentialMean b E F K = Z b F / Z b E) ↔ (∀ j, ∑ i, K i j = 1) := by
   classical

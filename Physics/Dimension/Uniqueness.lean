@@ -12,7 +12,7 @@ public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Topology.Baire.CompleteMetrizable
 public import Physics.Dimension.Fields
-public import Physics.Dimension.Torsion
+public import Physics.Dimension.Witness
 public import Physics.Scalar.Fock
 
 @[expose] public section
@@ -25,9 +25,6 @@ open FieldTheory.Cartan.RawRestrictions
 open FieldTheory.Cartan.HigherTorsionDetection
 open FieldTheory.Cartan.HigherDeSitter
 
-/-- The data compared in one dimension: responses, fields, the admissible responses, the vacuum
-fields of each response and the curved fields. Pass makes the same three statements for every
-such comparison. -/
 structure Comparison where
   Response : Type
   Field : Type
@@ -47,8 +44,6 @@ theorem disagree {C : Comparison} {r s : C.Response} {f : C.Field}
     (hv : C.vacuum r f) (hn : ¬ C.vacuum s f) : ¬ Pass C :=
   fun h => hn ((h.2.1 r s hr hs f).mp hv)
 
-/-- The inputs in two dimensions: a one-form and a two-form evaluated on one carrier slot.
-Vanishing of the diagonal two-form entry is a separate hypothesis. -/
 abbrev TwoInput := FieldTheory.Cartan.Naturality.Input (Fin 1) (Fin 2 → ℝ) (Fin 2 → Fin 2 → ℝ)
 
 theorem two (C : Comparison)
@@ -67,7 +62,6 @@ structure WeylThree where
   pairs : ∀ a b c d, W a b c d = W c d a b
   trace : ∀ b d, -W 0 b 0 d + W 1 b 1 d + W 2 b 2 d = 0
 
-/-- Applies to every trace-free curvature, with no Einstein premise. -/
 theorem three (C : Comparison) (tensor : C.Field → WeylThree)
     (curvature : ∀ f, C.curved f → ∃ a b c d, (tensor f).W a b c d ≠ 0) :
     ¬ Pass C := by
@@ -85,8 +79,6 @@ noncomputable def four (h : Cal) : Comparison where
   curved := fun v => ∃ x ∈ v.val.U, FieldVacuum.curvature v.val.E
     (FieldVacuum.levi v.val.E) x ≠ Contractions.constantCurvature (h.val ^ 2)
 
-/-- For every admissible four-dimensional response, a field is a vacuum exactly when its connection
-is Levi-Civita and its Ricci tensor is 3h² times the Lorentz metric. -/
 theorem fourVacuum (h : Cal) (r : (four h).Response) (hr : (four h).admissible r)
     (v : (four h).Field) :
     (four h).vacuum r v ↔ einstein ground (-(h.val ^ 2)) v.val := by
@@ -98,15 +90,13 @@ theorem fourVacuum (h : Cal) (r : (four h).Response) (hr : (four h).admissible r
     ⟨fun hv => ⟨v.property, hv⟩, And.right⟩
 
 theorem fourPass (h : Cal) : Pass (four h) := by
-  refine ⟨⟨(CanonicalResponse.bivector, CanonicalVector.vector h.val), canonical h.val⟩, ?_, ?_⟩
+  refine ⟨⟨Physics.Uniform.witness h.val, Physics.Uniform.canonical h.val⟩, ?_, ?_⟩
   · intro r s hr hs f
     exact (fourVacuum h r hr f).trans (fourVacuum h s hs f).symm
   · obtain ⟨v, he, hc⟩ := curved h
     obtain ⟨x,hx⟩ := he.1.2.1
     exact ⟨⟨v,he.1⟩, ⟨x,hx,hc x hx⟩, fun r hr => (fourVacuum h r hr ⟨v,he.1⟩).mpr he⟩
 
-/-- The calibrated flat-slicing coframe, rescaled by the constant c, has zero torsion at every
-point. -/
 def higherTorsionFree (m : ℕ) (H c : ℝ) : Prop :=
   ∀ p : Point (CarrierOrd m), ∀ a i j, solderTorsion H c p a i j = 0
 
@@ -121,9 +111,6 @@ def higherVacuum (m : ℕ) (H : ℝ) (r : Bool) (c : ℝ) : Prop :=
 def higherAdmissible (m : ℕ) (H : ℝ) (r : Bool) : Prop :=
   HigherClass m r ∧ ∃ c, higherTorsionFree m H c ∧ ¬ higherVectorZero m H r c
 
-/-- Pass holds for no comparison that admits both higher-dimensional responses
-and preserves their vacua among the rescaled fields. No assumptions
-about the rest of that comparison are needed. -/
 theorem higher (m : ℕ) (h : Cal) (C : Comparison)
     (resp : Bool → C.Response) (field : ℝ → C.Field)
     (admitsResponse : ∀ b, higherAdmissible m h.val b → C.admissible (resp b))
@@ -146,7 +133,6 @@ noncomputable def atTwo : Comparison where
   admissible := fun r => (∀ u, r ⟨u,0⟩ = 0) ∧ ∃ d : TwoInput,
     (∀ i, d.two i i = 0) ∧ r d ≠ 0
   vacuum := fun r f => r f.val = 0
-  -- Every field counts as curved, so curvature plays no part here.
   curved := fun _ => True
 
 def atThree : Comparison where
@@ -161,11 +147,8 @@ noncomputable def atHigher (m : ℕ) (h : Cal) : Comparison where
   Field := ℝ
   admissible := higherAdmissible m h.val
   vacuum := higherVacuum m h.val
-  -- Every field counts as curved, so curvature plays no part here.
   curved := fun _ => True
 
-/-- The dimension is d + 2 and the label count is d + 3. In higher
-dimensions the reference comparison uses two explicit response channels. -/
 noncomputable def reference (h : Cal) : ℕ → Comparison
   | 0 => atTwo
   | 1 => atThree
@@ -194,11 +177,6 @@ end Single.Dimension
 end
 
 section
-/-! The gauge anomaly of a Weyl multiplet in D = 2m dimensions has order m + 1.
-Here that order is a definition, for every D. In the determined dimension D = 4
-it is three, so the anomaly condition is the cubic one. For the classification
-that takes up the cubic anomaly, see From Chirality to the Standard Model,
-https://github.com/emad-ii/chirality-standard-model. -/
 
 namespace Equilibrium.Anomaly
 open Single Single.Dimension
@@ -207,16 +185,12 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {L : Type*}
 
 def order (D : ℕ) : ℕ := D / 2 + 1
 
-/-- The symmetrized trace of k matrices. -/
 noncomputable def symTrace {k : ℕ} (A : Fin k → Matrix ι ι ℂ) : ℂ :=
   ∑ σ : Equiv.Perm (Fin k), Matrix.trace (List.ofFn fun i => A (σ i)).prod
 
-/-- A generator decouples from the anomaly when the symmetrized trace is zero
-with it in one slot and any generators in the others. -/
 def Decouples (D : ℕ) (T : L → Matrix ι ι ℂ) (x : L) : Prop :=
   ∀ y : Fin (D / 2) → L, symTrace (k := order D) (Fin.cons (T x) fun i => T (y i)) = 0
 
-/-- The cubic trace d(A,B,C). -/
 noncomputable def cubicTrace (A B C : Matrix ι ι ℂ) : ℂ :=
   (1 / 2 : ℂ) * Matrix.trace (A * (B * C + C * B))
 
@@ -259,11 +233,6 @@ end Equilibrium.Anomaly
 end
 
 section
-/-! The dimension determined in any family of comparisons with `Coverage`. At d = 2 the fields
-correspond one-to-one with the regular four-dimensional local geometries, with the same vacua and
-curved fields. At d = 0 the family meets the hypotheses of the theorem `two`, at d = 1 those
-of the theorem `three`, and at every d ≥ 3 it contains the two higher-dimensional responses and
-their rescaled fields. -/
 namespace Equilibrium.Wide
 noncomputable section
 open FieldTheory.Cartan FieldTheory.Cartan.Contractions FieldTheory.Cartan.FieldVacuum

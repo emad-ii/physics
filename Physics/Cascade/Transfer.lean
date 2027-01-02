@@ -12,34 +12,22 @@ open scoped Matrix Kronecker
 open Complex (I)
 local notation "M" => Matrix (Fin 3) (Fin 3) ℂ
 
-/-- The clock `K` acting for a time `t` on the first triple. -/
 def turn (t : ℝ) : M := Matrix.diagonal fun j => Complex.exp (t * K j j * I)
 
-/-- The 15 inputs, the 45 outputs and the 21 zero directions of `Pairing.skew`. -/
 abbrev Coordinate := Pairing.Addr
 local notation "N" => Matrix Coordinate Coordinate ℂ
 
-/-- The clock on the 81 coordinates: input `k` and output `(j,i)` carry the phases of levels
-`k` and `j`, and the 21 zero directions have arbitrary frequencies `r`. -/
 def clock (r : Fin 21 → ℝ) (t : ℝ) : N :=
   Matrix.diagonal (Sum.elim (fun k => turn t k.1 k.1)
     (Sum.elim (fun j => turn t j.1.1 j.1.1) fun n => Complex.exp (t * r n * I)))
 
-/-- The Gram matrix of the pairing. Its eigenvalues are 0, 1 and 2 when S is `neutral U` with U
-unitary (`Pairing.Spectrum`). -/
 def strength (S : M) : N := (skew S)ᴴ * skew S
-/-- This polynomial in `strength S` is the projection on its eigenvalue 0 when 0, 1 and 2 are its
-only eigenvalues. -/
 def zero (S : M) : N := (1/2 : ℂ) • ((strength S - 1) * (strength S - 2))
-/-- This polynomial in `strength S` is the projection on its eigenvalue 2 when 0, 1 and 2 are its
-only eigenvalues. -/
 def two (S : M) : N := (1/2 : ℂ) • (strength S * (strength S - 1))
 
-/-- One weight for each level of the inputs and of the outputs, and any on the rest. -/
 def lev (x y : Fin 3 → ℂ) (z : Fin 21 → ℂ) : N :=
   Matrix.fromBlocks (Matrix.diagonal fun k => x k.1) 0 0
     (Matrix.diagonal (Sum.elim (fun j => y j.1.1) z))
-/-- The conjugate contraction as an operator from the inputs to the outputs. -/
 def B (U : M) : N := Matrix.fromBlocks 0 0 ((extended (neutral U)).map star) 0
 
 private theorem lev_mul (x y x' y' : Fin 3 → ℂ) (z z' : Fin 21 → ℂ) :
@@ -56,13 +44,11 @@ private theorem lev_star (x y : Fin 3 → ℂ) (z : Fin 21 → ℂ) :
   congr 2
   funext s; rcases s with s | s <;> rfl
 
-/-- The contraction of a neutral exchange, written out. -/
 private theorem table (U : M) (j i k : Fin 3) : L (neutral U) (j,i) k =
     (![![0,-U 2 i,0],![U 2 i,0,-U 0 i],![0,U 0 i,0]] : Fin 3 → Fin 3 → ℂ) j k := by
   fin_cases j <;> fin_cases k <;>
     simp [L,neutral,P,alt,Matrix.mul_apply,Fin.sum_univ_three,Matrix.sub_mul,Matrix.diagonal_apply]
 
-/-- Gram matrix of the contraction with a weight on each output level. -/
 private theorem weigh {U : M} (u : U * Uᴴ = 1) (x y : Fin 3 → ℂ) (z : Fin 21 → ℂ) :
     (B U)ᴴ * (lev x y z * B U) = lev ![y 1, y 0 + y 2, y 1] 0 0 := by
   have h (m m' : Fin 3) := congrFun (congrFun u m) m'
@@ -89,12 +75,10 @@ private theorem weigh {U : M} (u : U * Uᴴ = 1) (x y : Fin 3 → ℂ) (z : Fin 
       simp [Matrix.diagonal_mul,extended,Matrix.kroneckerMap_apply,Matrix.one_apply,e]
   · ext (s | s) (s' | s') <;> simp [Matrix.diagonal_apply]
 
-/-- The inputs of level 1, all inputs, and the sign separating the outputs of level -5 and 4. -/
 def p : N := lev ![0,1,0] 0 0
 def q : N := lev 1 0 0
 def J : N := lev 0 ![1,0,-1] 0
 
-/-- Input level 1 feeds the output levels -5 and 4, the other two inputs feed level 1. -/
 private theorem split (U : M) (x y : Fin 3 → ℂ) (z : Fin 21 → ℂ) :
     lev x y z * B U = y 1 • (B U * (q - p)) + ((y 0 + y 2)/2) • (B U * p) +
       ((y 0 - y 2)/2) • (J * (B U * p)) := by
@@ -146,8 +130,6 @@ private theorem relations {U : M} (u : U * Uᴴ = 1) :
     fin_cases k <;> simp
     norm_num
 
-/-- The moving states as images of the inputs of level 1, the projection on strength 0 and the
-projection on the moving states. -/
 def W (U : M) : N := J * (B U * p)
 def Z (U : M) : N := 1 - q - B U * (q - (1/2:ℂ) • p) * (B U)ᴴ
 def F (U : M) : N := (1/2:ℂ) • (W U * (W U)ᴴ)
@@ -213,7 +195,6 @@ theorem idem_rank {f : N} (h : IsIdempotentElem f) : (f.rank : ℂ) = f.trace :=
   rw [Matrix.rank,← (LinearMap.IsIdempotentElem.isProj_range _ e).trace]
   exact Matrix.trace_toLin'_eq f
 
-/-- The law for any phases `y` on the levels and any phases on the 21 zero directions. -/
 private theorem law {U : M} (u : U * Uᴴ = 1) {y : Fin 3 → ℂ} {ρ : Fin 21 → ℂ}
     (c : (lev y y ρ)ᴴ * lev y y ρ = 1) :
     let C := lev y y ρ
@@ -326,7 +307,6 @@ private theorem covariant (U : M) (r : Fin 21 → ℝ) (t : ℝ) :
   rcases x with ⟨k,v⟩ | ⟨⟨j,i⟩,v⟩ | n <;> rcases y with ⟨k',v'⟩ | ⟨⟨j',i'⟩,v'⟩ | n' <;>
     simp [skew,extended,Matrix.kroneckerMap_apply,q] <;> ring
 
-/-- `zero` and `two` project on squared strengths 0 and 2 once 0, 1, 2 are the only ones. -/
 private theorem projections {S : M} (h : strength S * (strength S * strength S) =
       (3:ℂ) • (strength S * strength S) - (2:ℂ) • strength S) :
     (IsStarProjection (zero S) ∧ ∀ v, zero S *ᵥ v = v ↔ strength S *ᵥ v = 0) ∧
@@ -390,11 +370,9 @@ private theorem moving {U : M} (u : U * Uᴴ = 1) : IsStarProjection (F U) ∧ (
   norm_num at e
   exact_mod_cast e
 
-/-- The moving part of the kernel, read by turning the exchange through π/9. -/
 def movingProjector (U : M) : N :=
   zero (neutral U) * two (neutral (turn (Real.pi/9) * U)) * zero (neutral U)
 
-/-- The diagonal frequencies generating the clock on all 81 coordinates. -/
 def generator (r : Fin 21 → ℝ) : N :=
   Matrix.diagonal (Sum.elim (fun k => K k.1 k.1)
     (Sum.elim (fun j => K j.1.1 j.1.1) fun n => (r n : ℂ)))
@@ -441,7 +419,6 @@ private theorem instantaneous {U : M} (u : U * Uᴴ = 1) (r : Fin 21 → ℝ) :
     Matrix.sub_mul,Matrix.mul_sub,f wp,f wq,F]
   module
 
-/-- The transfer law on all 81 coordinates, for arbitrary phases on the unused 21. -/
 def Law : Prop := (∀ t, turn t = Pairing.timed t) ∧ ∀ U : M, Uᴴ * U = 1 →
     let S := neutral U
     let R := movingProjector U

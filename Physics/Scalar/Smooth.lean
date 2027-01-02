@@ -10,8 +10,6 @@ public import Physics.Scalar.Spectrum
 @[expose] public section
 
 section
-/-! Smooth ambient functions belong to the closed round graph via the
-measured rotation flow. Compactness supplies the differentiation bound. -/
 namespace FieldTheory.Scalar.RoundSmoothFlow
 
 open MeasureTheory Filter Set MvPolynomial
@@ -108,8 +106,6 @@ theorem angular_smooth {f : A → ℂ} (hf : ContDiff ℝ ∞ f) (i j : Fin d) :
     ContDiff ℝ ∞ (angular i j f) := by
   exact (hf.fderiv_right (by simp)).clm_apply (LinearMap.toContinuousLinearMap (plane i j)).contDiff
 
-/-- Invariance of the round measure under rotations makes the
-integral of the corresponding smooth tangential derivative vanish. -/
 theorem integral_angular_zero {f : A → ℂ} (hf : ContDiff ℝ ∞ f) (i j : Fin d) :
     (∫ x : S, angular i j f x.val ∂ν) = 0 := by
   by_cases he : i=j
@@ -395,8 +391,6 @@ theorem smoothL_polynomial (p : Pol ℂ d) :
     angular_polynomial]
   rfl
 
-/-- A smooth ambient test and the result of applying the round
-differential operator to it form a point of the closed graph. -/
 theorem smooth_graph {f : A → ℂ} (hf : ContDiff ℝ ∞ f) :
     (ContinuousMap.toLp 2 ν ℂ (restrictSmooth f hf),
       ContinuousMap.toLp 2 ν ℂ (restrictSmooth (smoothL f) (smoothL_smooth hf))) ∈ closure coreGraph := by
@@ -427,8 +421,6 @@ end FieldTheory.Scalar.RoundSmoothFlow
 end
 
 section
-/-! The L² class of a smooth ambient function restricted to the sphere, and the real-valued tests in
-the northern L² space. -/
 namespace FieldTheory.Scalar.NorthDensity
 
 open Set Filter MeasureTheory
@@ -454,7 +446,6 @@ theorem restrictLp_ae (f : A → ℂ) (hf : ContDiff ℝ ∞ f) :
     restrictLp f hf =ᵐ[ν] fun x : S => f x.val :=
   ContinuousMap.coeFn_toLp (p := 2) (μ := ν) (𝕜 := ℂ) (restrictSmooth f hf)
 
-/-- The real-valued northern L² tests, represented inside complex L². -/
 abbrev RealNorth (a : Fin d) :=
   {f : North a // ∀ᵐ x ∂ν, (f.val x).im = 0}
 
@@ -463,9 +454,6 @@ end FieldTheory.Scalar.NorthDensity
 end
 
 section
-/-! The infinitesimal angular generator of the measured rotation pullback.
-We differentiate in the uniform norm first, then pass through the bounded
-restriction map to L². -/
 namespace FieldTheory.Scalar.RoundL2Derivative
 
 open MeasureTheory Filter Set Asymptotics
@@ -584,9 +572,6 @@ end FieldTheory.Scalar.RoundL2Derivative
 end
 
 section
-/-! The smooth coordinate cutoffs and the first two applications of the round operator to them are
-supported in the marked hemisphere, and consecutive ones form pairs in the closed round graph. They
-supply the sequences in `concrete_collar_test`. -/
 namespace FieldTheory.Scalar.RoundCollarWitness
 
 open MeasureTheory Filter
@@ -664,9 +649,6 @@ end FieldTheory.Scalar.RoundCollarWitness
 end
 
 section
-/-! Scalar correlations on the sphere whose precision is a polynomial
-in the round operator. Reflection positivity and nontriviality
-characterize the massive affine family within this class. -/
 namespace FieldTheory.Scalar.RoundDetermination
 
 open MeasureTheory Filter
@@ -723,8 +705,6 @@ private theorem pairing_smul (c : ℝ) (u v : H) :
   rw [inner_smul_right]
   simp [Complex.mul_re]
 
-/-- Reflection positivity and nontriviality determine precisely the
-positive massive affine precisions among the polynomial laws. -/
 theorem reflected_polynomial_iff (P : Polynomial ℝ) (hd : 2 ≤ d)
     (hpos : ∀ n, 0 < P.eval (lambda d n)) (a : Fin d)
     (M : ℝ) (hM : 0 ≤ M) (hb : ∀ k : Mode d, ‖(P.eval (eigenvalue k))⁻¹‖ ≤ M) :

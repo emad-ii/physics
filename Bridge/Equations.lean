@@ -2,184 +2,114 @@ module
 
 public import Bridge.Carriers
 public import Bridge.Systems
+public import Bridge.OneVacuum
 public import Determination
 
 @[expose] public section
 
-/-! Exact transport of native response sets, measurements of scalar field correlations on smooth
-functions and reflected actions. -/
 
 noncomputable section
-namespace Palomar
+namespace Palomar.Cartan
+open Physics (Uniform.Admissible Uniform.uniform)
+variable {n : ℕ}
 
-namespace Cartan
-open FieldTheory.Cartan FieldTheory.Cartan.RawRestrictions
-open FieldTheory.Cartan.ProperEquivariance
-
-/-- Identity on coordinates, including nonalternating data. -/
-def inputs {I U V : Type} : Input I U V ≃ Naturality.Input I U V where
+def inputs {I U V : Type} : Input I U V ≃ FieldTheory.Cartan.Naturality.Input I U V where
   toFun d := ⟨d.one,d.two⟩
   invFun d := ⟨d.one,d.two⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-def responses : Biv × VecRow ≃ RawBiv × RawVec where
+def responses : Biv n × VecRow n ≃ Physics.Uniform.Biv n × Physics.Uniform.Vec n where
   toFun r := (fun a b d => r.1 a b (inputs.symm d), fun a d => r.2 a (inputs.symm d))
   invFun r := (fun a b d => r.1 a b (inputs d), fun a d => r.2 a (inputs d))
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem natural_stock (F : Data → ℝ) :
-    natural F ↔ FieldTheory.Cartan.CoefficientExtraction.NaturalAlt (fun d : RawData => F (inputs.symm d)) := by
-  constructor
-  · intro e d
-    exact e (inputs.symm d)
-  · intro e d
-    exact e (inputs d)
-
-theorem proper_stock (M : Matrix4) (B : Biv) :
-    covariant M B ↔ OutputEqAt 2 M (fun i d => B (i 0) (i 1) (inputs.symm d)) := by
-  constructor
-  · intro e d
-    exact e (inputs.symm d)
-  · intro e d
-    exact e (inputs d)
-
-theorem volume_stock (r : Biv × VecRow) (T : Torsion) (K : Tensor) :
-    volumes r.1 r.2 T K = originalVolumes (responses r).1 (responses r).2 T K := rfl
-
-end Cartan
-
-namespace Higher
-open FieldTheory.Cartan.HigherTorsionDetection
-
-theorem class_stock (m : ℕ) (b : Bool) : Class m b ↔ HigherClass m b := by
-  constructor
-  · intro h
-    exact ⟨h.carrier,h.internal,h.skew,h.calibration,h.detects⟩
-  · intro h
-    exact ⟨h.carrier,h.internal,h.bivector_skew,h.calibration,h.detects⟩
-
-theorem torsion_stock (m : ℕ) (H c : ℝ) : torsionFree m H c ↔
-    ∀ p : FieldTheory.Cartan.HigherDeSitter.Point (CarrierOrd m), ∀ a i j,
-      FieldTheory.Cartan.HigherDeSitter.solderTorsion H c p a i j = 0 := Iff.rfl
-
-theorem zero_stock (m : ℕ) (H : ℝ) (b : Bool) (c : ℝ) : vanishes m H b c ↔
-    ∀ p probe : FieldTheory.Cartan.HigherDeSitter.Point (CarrierOrd m),
-      ∀ axes : CarrierOrd m → FieldTheory.Cartan.HigherDeSitter.Point (CarrierOrd m),
-      vectorRow m b (FieldTheory.Cartan.HigherDeSitter.testRows H c p probe axes)
-        (fun i j => FieldTheory.Cartan.HigherDeSitter.curvatureEval H p (axes i) (axes j)) = 0 :=
-  Iff.rfl
-
-end Higher
-end Palomar
-end
-
-namespace Palomar.Cartan
-open FieldTheory.Cartan.FourDimensions
-
-theorem response_stock (H : ℝ) (r : Biv × VecRow) :
-    Response H r.1 r.2 ↔ Admissible H (responses r).1 (responses r).2 := by
-  constructor
-  · intro e
-    exact ⟨fun a b => (natural_stock _).mp (e.bivector a b),
-      fun a => (natural_stock _).mp (e.vector a),
-      fun M h => (proper_stock _ _).mp (e.properB M h),
-      fun M h d => e.properV M h (inputs.symm d), e.detects,e.nonzero,e.calibrated⟩
-  · intro e
-    exact ⟨fun a b => (natural_stock _).mpr (e.bivector_natural a b),
-      fun a => (natural_stock _).mpr (e.vector_natural a),
-      fun M h => (proper_stock _ _).mpr (e.bivector_proper M h),
-      fun M h d => e.vector_proper M h (inputs d),e.detects,e.nonzero,e.calibrated⟩
-
-end Palomar.Cartan
-
-namespace Palomar.Native
-noncomputable section
-open Physics.RealContinuation
-open Single.Dimension (WeylThree)
-
-def weylEquiv : Weyl ≃ WeylThree where
-  toFun t := ⟨t.W,t.left,t.right,t.pairs,t.trace⟩
-  invFun t := ⟨t.W,t.left,t.right,t.pairs,t.trace⟩
+def fields (H : ℝ) : {v : Patch n // regular v} ≃ (Uniform.uniform n H).Field where
+  toFun v := ⟨⟨v.val.E,v.val.Γ,v.val.U⟩,v.property⟩
+  invFun v := ⟨⟨v.val.E,v.val.Γ,v.val.U⟩,v.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-def fields (H : ℝ) : ∀ d, (problem H d).field ≃ (formulation H d).Field
-  | 0 => ⟨fun w => ⟨Cartan.inputs w.val,w.property⟩,
-          fun w => ⟨Cartan.inputs.symm w.val,w.property⟩,fun _ => rfl,fun _ => rfl⟩
-  | 1 => weylEquiv
-  | 2 => ⟨fun w => ⟨patchEquiv w.val,w.property⟩,
-          fun w => ⟨patchEquiv.symm w.val,w.property⟩,fun _ => rfl,fun _ => rfl⟩
-  | _+3 => Equiv.refl ℝ
+theorem natural_stock (F : Data n → ℝ) :
+    natural F ↔ Physics.Uniform.Natural (fun d => F (inputs.symm d)) :=
+  ⟨fun e d => e (inputs.symm d),fun e d => e (inputs d)⟩
 
-def responses (H : ℝ) : ∀ d, (problem H d).response ≃ (formulation H d).Response
-  | 0 => ⟨fun r d => r (Cartan.inputs.symm d),fun r d => r (Cartan.inputs d),
-          fun _ => rfl,fun _ => rfl⟩
-  | 1 => ⟨fun r d => r (weylEquiv.symm d),fun r d => r (weylEquiv d),
-          fun _ => rfl,fun _ => rfl⟩
-  | 2 => Cartan.responses
-  | _+3 => Equiv.refl Bool
-
-theorem permits_stock (H : ℝ) (d : ℕ) (r : (problem H d).response) :
-    (problem H d).permits r ↔ (formulation H d).admissible (responses H d r) := by
-  match d with
-  | 0 =>
-    constructor
-    · rintro ⟨a,x,h,n⟩
-      exact ⟨a,Cartan.inputs x,h,n⟩
-    · rintro ⟨a,x,h,n⟩
-      exact ⟨a,Cartan.inputs.symm x,h,n⟩
-  | 1 => exact Iff.rfl
-  | 2 => exact (Cartan.response_stock H r).trans (Physics.Axes.matched H _ _).symm
-  | m+3 => exact and_congr (Higher.class_stock m r) Iff.rfl
-
-theorem vacuum_stock (H : ℝ) (d : ℕ) (r : (problem H d).response) (f : (problem H d).field) :
-    (problem H d).vacuum r f ↔
-      (formulation H d).vacuum (responses H d r) (fields H d f) := by
-  match d with
-  | 0 | 1 | 2 | _+3 => exact Iff.rfl
-
-/-- The two definitions agree on every set of fields, including the empty set. -/
-theorem realized_stock (H : ℝ) (d : ℕ) (V : Set (problem H d).field) :
-    realized (problem H d) V ↔
-      Physics.realized (formulation H d) ((fields H d).setCongr V) := by
-  apply (responses H d).exists_congr
-  intro r
-  refine and_congr (permits_stock H d r) ?_
-  rw [Set.ext_iff,Set.ext_iff]
-  apply (fields H d).forall_congr
-  intro f
-  simp only [Equiv.setCongr_apply, Equiv.image_eq_preimage_symm, Set.mem_preimage,
-    Equiv.symm_apply_apply, Set.mem_ofPred_eq, vacuum_stock]
-
-theorem unique_stock (H : ℝ) (d : ℕ) :
-    (∃! V, realized (problem H d) V) ↔ (∃! V, Physics.realized (formulation H d) V) :=
-  (fields H d).setCongr.existsUnique_congr (realized_stock H d)
-
-theorem accepts_stock (H : ℝ) (d : ℕ) (v : Patch) :
-    accepts H d v ↔ Physics.accepted H d v.stock := by
+theorem response_stock (H : ℝ) (r : Biv n × VecRow n) :
+    Response H r.1 r.2 ↔ Uniform.Admissible H (responses r).1 (responses r).2 := by
   constructor
-  · rintro ⟨u,f,hv,e,r,hr,z⟩
-    have one := (unique_stock H d).mp u
-    have hd := onlyFour H d one
-    subst d
-    have eq : f = (⟨v,hv⟩ : {w : Patch // Cartan.regular w}) := eq_of_heq e
-    subst f
-    exact ⟨one,fields H 2 ⟨v,hv⟩,rfl,responses H 2 r,
-      (permits_stock H 2 _).mp hr,(vacuum_stock H 2 _ _).mp z⟩
-  · rintro ⟨one,f,e,r,hr,z⟩
-    have hd := onlyFour H d one
-    subst d
-    let w := (fields H 2).symm f
-    have hv : w.val = v := patchEquiv.injective e
-    rw [← hv]
-    obtain ⟨s,rfl⟩ := (responses H 2).surjective r
-    exact ⟨(unique_stock H 2).mpr one,w,w.property,HEq.rfl,s,
-      (permits_stock H 2 _).mpr hr,(vacuum_stock H 2 s w).mpr z⟩
+  · intro e
+    exact ⟨fun a b => (natural_stock _).mp (e.bivector a b),fun a => (natural_stock _).mp (e.vector a),
+      fun M h d => e.properB M h (inputs.symm d),fun M h d => e.properV M h (inputs.symm d),
+      e.detects,e.nonzero,e.calibrated⟩
+  · intro e
+    exact ⟨fun a b => (natural_stock _).mpr (e.bivector_natural a b),
+      fun a => (natural_stock _).mpr (e.vector_natural a),
+      fun M h d => e.bivector_proper M h (inputs d),fun M h d => e.vector_proper M h (inputs d),
+      e.detects,e.nonzero,e.calibrated⟩
 
+theorem vacuum_stock (H : ℝ) (r : Biv n × VecRow n) (v : {v : Patch n // regular v}) :
+    vacuum r.1 r.2 v.val ↔ (Uniform.uniform n H).vacuum (responses r) (fields H v) := Iff.rfl
+
+theorem realized_stock (H : ℝ) (A : Set {v : Patch n // regular v}) :
+    realized H n A ↔ Physics.realized (Uniform.uniform n H) ((fields H).setCongr A) := by
+  refine Prod.exists'.symm.trans (responses.exists_congr fun r => and_congr (response_stock H r) ?_)
+  rw [Set.ext_iff,Set.ext_iff]
+  refine (fields H).forall_congr fun v => ?_
+  simp only [Equiv.setCongr_apply, Equiv.image_eq_preimage_symm, Set.mem_preimage,
+    Equiv.symm_apply_apply, Set.mem_ofPred_eq, vacuum_stock H]
+
+theorem unique_stock (H : ℝ) (n : ℕ) :
+    (∃! A, realized H n A) ↔ ∃! A, Physics.realized (Uniform.uniform n H) A :=
+  (fields H).setCongr.existsUnique_congr (realized_stock H)
+
+theorem onlyThree (H : ℝ) (n : ℕ) (one : ∃! A, realized H n A) : n = 3 :=
+  Physics.Uniform.onlyThree H n (fun _ => True) (fun _ _ _ => trivial)
+    (by simpa using (unique_stock H n).mp one)
+
+open Physics.RealContinuation
+
+def four (H : ℝ) : {v : Patch 3 // regular v} ≃ (formulation H 2).Field where
+  toFun v := ⟨⟨v.val.E,v.val.Γ,v.val.U⟩,v.property⟩
+  invFun v := ⟨⟨v.val.E,v.val.Γ,v.val.U⟩,v.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+theorem response_four (H : ℝ) (r : Biv 3 × VecRow 3) :
+    Response H r.1 r.2 ↔ (formulation H 2).admissible (responses r) :=
+  (response_stock H r).trans ((Physics.Uniform.atFour H _ _).trans (Physics.Axes.matched H _ _).symm)
+
+theorem vacuum_four (H : ℝ) (r : Biv 3 × VecRow 3) (hr : Response H r.1 r.2)
+    (v : {v : Patch 3 // regular v}) :
+    vacuum r.1 r.2 v.val ↔ (formulation H 2).vacuum (responses r) (four H v) :=
+  Physics.Uniform.vacuumAtFour H (fun r => Uniform.Admissible H r.1 r.2) (responses r)
+    ((response_stock H r).mp hr) (fields H v)
+
+theorem realized_four (H : ℝ) (A : Set {v : Patch 3 // regular v}) :
+    realized H 3 A ↔ Physics.realized (formulation H 2) ((four H).setCongr A) := by
+  refine Prod.exists'.symm.trans (responses.exists_congr fun r =>
+    (and_congr_right fun hr => ?_).trans (and_congr_left' (response_four H r)))
+  rw [Set.ext_iff,Set.ext_iff]
+  refine (four H).forall_congr fun v => ?_
+  simp only [Equiv.setCongr_apply, Equiv.image_eq_preimage_symm, Set.mem_preimage,
+    Equiv.symm_apply_apply, Set.mem_ofPred_eq, vacuum_four H r hr]
+
+theorem accepts_stock (H : ℝ) (v : Spacetime) :
+    accepts H v ↔ ∃ w, v = .lift w ∧ Physics.accepted H 2 w := by
+  have unique := (four H).setCongr.existsUnique_congr (realized_four H)
+  constructor
+  · rintro ⟨one,hv,B,V,hr,ok⟩
+    obtain ⟨n,v⟩ := v
+    obtain rfl : n = 3 := onlyThree H n one
+    exact ⟨⟨v.E,v.Γ,v.U⟩,rfl,unique.mp one,four H ⟨v,hv⟩,rfl,responses (B,V),
+      (response_four H (B,V)).mp hr,(vacuum_four H (B,V) hr ⟨v,hv⟩).mp ok⟩
+  · rintro ⟨w,rfl,one,f,rfl,r,hr,ok⟩
+    obtain ⟨⟨B,V⟩,rfl⟩ := responses.surjective r
+    have ha := (response_four H (B,V)).mpr hr
+    exact ⟨unique.mpr one,f.property,B,V,ha,(vacuum_four H (B,V) ha ((four H).symm f)).mpr ok⟩
+
+end Palomar.Cartan
 end
-end Palomar.Native
 
 namespace Palomar.Scalar
 open MeasureTheory
@@ -233,7 +163,6 @@ theorem iterate_stock (f : Space → ℂ) (j : ℕ) : iterate f j = iter f j := 
   | zero => rfl
   | succ j h => rw [iterate,iter,h]; rfl
 
-/-- Equality already holds on the smooth graph, before closure or inversion. -/
 theorem graph_stock {n} (c : Fin n → ℝ) : graph c = smoothGraph (d := 5) c := by
   ext q
   constructor
@@ -345,7 +274,6 @@ theorem commute {A B : Mat} {X Y : Alg 5}
   change X.val * Y.val - Y.val * X.val = _
   rw [e,f,commutator,wick_matrix_bracket]
 
-/-- The two agree for all p, C and R, with no hypothesis on scores, positivity or closure. -/
 theorem planes_stock (p : Mat × Mat) (C : Cov) (R : Planes) :
     planes p C R ↔ readPlanes p C R := by
   constructor
@@ -389,7 +317,6 @@ open Single (Z mark)
 open scoped InnerProductSpace
 attribute [local instance] LieRing.ofAssociativeRing
 
-/-- Matrix elements separate maps on the reflected quotient. -/
 theorem quotient_iff (X Y : Alg 5) (t : ℝ) (ht : 0 < t) :
     representation 0 t ht X = representation 0 t ht Y ↔
     ∀ f g : Single.NorthTest, B t ht f (action X.val g) = B t ht f (action Y.val g) := by
@@ -446,7 +373,6 @@ namespace Palomar
 universe u v
 variable {L : Type u} {G : Type v}
 
-/-- The hypothesis carries over for every amplitude, shift and scalar field correlation. -/
 theorem bracket_stock (H : ℝ) (C : Cov) (a : ℝ) :
     Planar.measured H C a ↔ Physics.measuredBracket H C a := by
   constructor
@@ -457,18 +383,29 @@ theorem bracket_stock (H : ℝ) (C : Cov) (a : ℝ) :
     have c := (Scalar.resolution_stock C b t hb ht).mp h
     exact (Planar.bracket_at H a hb ht c).mp (q b t hb ht c)
 
-theorem starts_stock (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat) (v : Patch) :
-    starts S H n p v ↔ Physics.starts (Equilibrium.Context.patterns S.stock) H n p v.stock := by
-  simp only [starts,Physics.starts,Native.accepts_stock,matchesScores_stock]
+theorem starts_stock (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat) (v : Spacetime) :
+    starts S H n p v ↔
+      ∃ w, v = .lift w ∧ Physics.starts (Equilibrium.Context.patterns S.stock) H n p w := by
+  simp only [starts,Physics.starts,Cartan.accepts_stock,matchesScores_stock]
+  constructor
+  · rintro ⟨d,hn,hd,⟨w,rfl,ok⟩,q⟩
+    obtain rfl : d = 2 := by change 3 = d+1 at hd; omega
+    exact ⟨w,rfl,2,hn,ok,q⟩
+  · rintro ⟨w,rfl,d,hn,ok,q⟩
+    obtain rfl := Physics.RealContinuation.onlyFour H d ok.choose
+    exact ⟨2,hn,rfl,⟨w,rfl,ok⟩,q⟩
 
 theorem relations_stock (S : Consequence L G) (H : ℝ) (n : ℕ) (p : Mat × Mat) (C : Cov) (g : Geometry) :
-    relations S H n p C g ↔
-      Physics.starts (Equilibrium.Context.patterns S.stock) H n p g.patch.stock ∧
-      Single.ScalarTest p C ∧ Physics.measuredBracket H C g.coefficient ∧ Single.readPlanes p C g.planes := by
-  refine and_congr (starts_stock S H n p g.patch) ?_
+    relations S H n p C g ↔ ∃ w : Single.Geometry, g = .lift w ∧
+      Physics.starts (Equilibrium.Context.patterns S.stock) H n p w.patch ∧
+      Single.ScalarTest p C ∧ Physics.measuredBracket H C w.coefficient ∧ Single.readPlanes p C w.planes := by
   have mirror : Planar.mirror p ∧ Scalar.accepts C ↔ Single.ScalarTest p C :=
     and_congr Iff.rfl (Scalar.accepts_stock C)
-  exact and_congr mirror
-    (and_congr (bracket_stock H C g.coefficient) (Planar.planes_stock p C g.planes))
+  rw [relations,starts_stock,mirror,bracket_stock,Planar.planes_stock]
+  constructor
+  · rintro ⟨⟨w,e,hs⟩,hc,hb,hp⟩
+    exact ⟨⟨g.coefficient,g.planes,w⟩,congrArg (Geometry.mk _ _) e,hs,hc,hb,hp⟩
+  · rintro ⟨w,rfl,hs,hc,hb,hp⟩
+    exact ⟨⟨w.patch,rfl,hs⟩,hc,hb,hp⟩
 
 end Palomar
