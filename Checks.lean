@@ -421,6 +421,7 @@ run_cmd do
     `Physics.VacuumBell.quantum, `Physics.VacuumBell.mixture,
     `Physics.CurvedField.conformal, `Physics.CurvedField.wave, `Physics.CurvedField.blackHole,
     `Physics.WarmField.everywhere, `Physics.WarmField.weighted, `Physics.WarmUniverse.temperature,
+    `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure, `Physics.WarmUniverse.measuredSource,
     `Physics.WarmUniverse.curved, `Physics.FromRotations.operator, `Physics.JoinedConnection.flat,
     `Physics.ThermalGauge.fromSolution, `Physics.ThermalGauge.centerFromSolution,
     `Physics.ThermalGauge.chargeLine, `Physics.ThermalGauge.latticeFromSolution,

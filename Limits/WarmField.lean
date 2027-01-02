@@ -120,7 +120,7 @@ theorem tr_T : T 0 0 + T 1 1 + T 2 2 = dirac := by
 
 /-- One shell: the modes of one layer with one frequency. -/
 def shell (n : ℕ) (ν : ℝ) : Finset (Fin (Module.finrank ℂ (layer piece n))) := Finset.univ.filter fun i => omega ⟨n,i⟩ = ν
-/-- Adding an operator's mean over the modes of a shell, one each. -/
+/-- The sum of the diagonal matrix elements over one shell. -/
 def sumOver (n : ℕ) (ν : ℝ) (A : Op) : ℂ := ∑ i ∈ shell n ν, inner ℂ (coreMode ⟨n,i⟩) (A (coreMode ⟨n,i⟩))
 theorem expand {n : ℕ} {ν : ℝ} {x : Spinor} (hx : x ∈ layer piece n) (e : dirac x = (ν:ℂ) • x) :
     x = ∑ i ∈ shell n ν, inner ℂ (coreMode ⟨n,i⟩) x • coreMode ⟨n,i⟩ := by
@@ -238,7 +238,7 @@ theorem isotropic (n ν) (i j : Fin 3) : sumOver n ν (T i j) = if i = j then su
   | 2, 1 => exact (congrArg _ (sym 2 1)).trans o12
   | 2, 0 => exact o20
   | 0, 2 => exact (congrArg _ (sym 0 2)).trans o20
-/-- The same for the whole layer with any weight that depends only on the frequency, so for every thermal state. -/
+/-- The same identity on one layer for any weight depending only on frequency. -/
 theorem weighted (n : ℕ) (w : ℝ → ℝ) (i j : Fin 3) :
     ∑ m, (w (omega ⟨n,m⟩) : ℂ) * inner ℂ (coreMode ⟨n,m⟩) (T i j (coreMode ⟨n,m⟩)) =
       if i = j then ((∑ m, w (omega ⟨n,m⟩) * omega ⟨n,m⟩ : ℝ) : ℂ) / 3 else 0 := by
@@ -413,7 +413,7 @@ theorem val_d {c} (h : unit3 c) {x : E} (hx : ‖x‖ = 1) (u : Scalar) (t : ℝ
   congr 1
   exact (ambientCoeffs_apply (right c) (circle c x t) i).symm
 open scoped ComplexConjugate
-/-- The mean of an operator over a full shell, read at one point. -/
+/-- The pointwise spinor pairing and its sum over a complete frequency shell. -/
 def pair (x y : Spinor) (p : E) : ℂ := conj (val (unpack x).1 p) * val (unpack y).1 p + conj (val (unpack x).2 p) * val (unpack y).2 p
 def here (n : ℕ) (ν : ℝ) (A : Op) (p : E) : ℂ := ∑ i ∈ shell n ν, pair (coreMode ⟨n,i⟩) (A (coreMode ⟨n,i⟩)) p
 theorem val_sum {y : E} (hy : ‖y‖ = 1) {ι : Type} (s : Finset ι) (f : ι → Scalar) : val (∑ i ∈ s, f i) y = ∑ i ∈ s, val (f i) y := by
@@ -451,7 +451,7 @@ theorem G_expand {c} (h : unit3 c) {n ν i} (hi : i ∈ shell n ν) : G c (coreM
   have e := LinearMap.congr_fun (G_dirac c) (coreMode ⟨n,i⟩)
   change G c (dirac _) = dirac (G c _) at e
   rw [← e, coreMode_frequency, (Finset.mem_filter.mp hi).2, map_smul]
-/-- Along the circle the mean of a full shell does not change. -/
+/-- The shell sum is constant along the circle. -/
 theorem still {c} (h : unit3 c) {x : E} (hx : ‖x‖ = 1) (n ν) {A : Op} (com : G c * A = A * G c) (t : ℝ) :
     HasDerivAt (fun s => here n ν A (circle c x s)) 0 t := by
   have d := HasDerivAt.fun_sum (u := shell n ν) fun i _ => pair_d h hx (coreMode ⟨n,i⟩) (A (coreMode ⟨n,i⟩)) t
@@ -518,7 +518,7 @@ theorem join {x y : E} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) : ∃ c, unit3 c �
   · linear_combination (exp := 1) (x 0)*h0 + x 3*h1 - x 2*h2
   · linear_combination (exp := 1) (-x 3)*h0 + x 0*h1 + x 1*h2
   · linear_combination (exp := 1) (x 2)*h0 - x 1*h1 + x 0*h2
-/-- The mean energy, flow and stress of a full shell are the same at every point of space. -/
+/-- For an operator commuting with the right rotations, the shell sum is spatially constant. -/
 theorem uniform (n ν) {A : Op} (com : ∀ c, G c * A = A * G c) {x y : E} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
     here n ν A x = here n ν A y := by
   obtain ⟨c, hc, t, e⟩ := join hx hy
@@ -530,7 +530,7 @@ theorem G_T (c i j) : G c * T i j = T i j * G c := by
   have n (k) : G c * nab k = nab k * G c := by unfold nab; rw [mul_add, add_mul, G_D, mul_smul_comm, smul_mul_assoc, G_C]
   have m (i j) : G c * (C i * nab j) = (C i * nab j) * G c := by rw [← mul_assoc, G_C, mul_assoc, n, mul_assoc]
   unfold T; rw [mul_smul_comm, smul_mul_assoc, mul_add, add_mul, m, m]
-/-- The mean over all of space is the integral of its values at the points. -/
+/-- The inner product is the integral of the pointwise pairing. -/
 theorem total (x y : Spinor) : inner ℂ x y = ∫ p : Round 4 1, pair x y p.val ∂μ := by
   have one (u v : Scalar) : inner ℂ u v = ∫ p : Round 4 1, conj (val u p.val) * val v p.val ∂μ := by
     have eu : (u : Lp ℂ 2 μ) = ContinuousMap.toLp 2 μ ℂ (PolynomialDensity.eval (roundCoord ℂ 4 1) (poly u)) := (Classical.choose_spec u.property).symm

@@ -56,8 +56,33 @@ theorem corner (H : ℝ) (E : Frame n) (Γ : Connection n) (x i j a b)
         (if a = j then Cartan.sign a else 0) * (if b = i then Cartan.sign b else 0)))) := by
     split_ifs <;> first | ring1 | (linear_combination (exp := 1) (H^2*Cartan.sign b)*s) | (linear_combination (exp := 1) (-H^2*Cartan.sign b)*s)
   linear_combination g - e
-/-- The single connection is flat exactly when there is no torsion and the curvature is the reference one. -/
-theorem flat {H : ℝ} (h : H ≠ 0) (E : Frame n) (Γ : Connection n) (x)
+/-- The last row for an arbitrary connection. -/
+theorem lastRow (H : ℝ) (E : Frame n) (Γ : Connection n) (x i j b) :
+    strength H E Γ x i j (.inr ()) (.inl b) =
+      H * (Γ x i b j - Γ x j b i + Cartan.bracket E x i j b) := by
+  simp only [strength, joined, Matrix.add_apply, Matrix.sub_apply, Matrix.of_apply,
+    Matrix.mul_apply, Matrix.sum_apply, Matrix.smul_apply, Fintype.sum_sum_type,
+    fromBlocks_apply₁₁, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Finset.univ_unique,
+    Finset.sum_singleton, Matrix.zero_apply, zero_mul, mul_zero, add_zero, ite_self, ite_mul, mul_ite,
+    Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, ite_true, smul_eq_mul, Cartan.along]
+  have k (c : ℝ) (v : Point n) : fderiv ℝ (fun _ : Point n => c) x v = 0 := by
+    rw [fderiv_const_apply]; rfl
+  simp only [k, sub_self, zero_add, raw_eq]
+  linear_combination H * Γ x i b j * sq j - H * Γ x j b i * sq i
+
+theorem lastEntry (H : ℝ) (E : Frame n) (Γ : Connection n) (x i j) :
+    strength H E Γ x i j (.inr ()) (.inr ()) = 0 := by
+  simp only [strength, joined, Matrix.add_apply, Matrix.sub_apply, Matrix.of_apply,
+    Matrix.mul_apply, Matrix.sum_apply, Matrix.smul_apply, Fintype.sum_sum_type,
+    fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Finset.univ_unique,
+    Finset.sum_singleton, Matrix.zero_apply, mul_zero, add_zero, ite_mul,
+    smul_eq_mul]
+  by_cases e : i = j
+  · subst j; simp
+  simp [e,Ne.symm e,Cartan.along]
+
+/-- For nonzero H the frame rows alone detect torsion and the curvature residual. -/
+theorem frameRows {H : ℝ} (h : H ≠ 0) (E : Frame n) (Γ : Connection n) (x)
     (d : ∀ i b a, DifferentiableAt ℝ (fun y => Γ y i b a) x) :
     (∀ i j a b, strength H E Γ x i j (.inl a) b = 0) ↔
       Cartan.torsion E Γ x = 0 ∧ Cartan.curvature E Γ x = Cartan.reference H := by
@@ -76,6 +101,42 @@ theorem flat {H : ℝ} (h : H ≠ 0) (E : Frame n) (Γ : Connection n) (x)
   · rintro ⟨t, c⟩ i j a (b|⟨⟩)
     · rw [corner H E Γ x i j a b d, c, sub_self, mul_zero]
     · rw [edge, t]; simp
+
+/-- Skewness of the lowered connection determines the last row.
+    At zero scale the frame term vanishes, leaving exactly the curvature equation. -/
+theorem flat (H : ℝ) (E : Frame n) (Γ : Connection n) (x : Point n)
+    (d : ∀ i b a, DifferentiableAt ℝ (fun y => Γ y i b a) x)
+    (sk : ∀ i j k, Γ x i j k = -Γ x i k j) :
+    (∀ i j, strength H E Γ x i j = 0) ↔
+      (H = 0 ∨ Cartan.torsion E Γ x = 0) ∧
+      Cartan.curvature E Γ x = Cartan.reference H := by
+  constructor
+  · intro f
+    by_cases h : H = 0
+    · refine ⟨Or.inl h, ?_⟩
+      funext a b i j
+      have e := corner H E Γ x i j a b d
+      rw [f, Matrix.zero_apply, eq_comm] at e
+      exact sub_eq_zero.mp ((mul_eq_zero.mp e).resolve_left (by unfold Cartan.sign; split <;> norm_num))
+    have t := (frameRows h E Γ x d).mp (by intros; rw [f, Matrix.zero_apply])
+    exact ⟨Or.inr t.1, t.2⟩
+  rintro ⟨t,c⟩ i j
+  ext (a|⟨⟩) (b|⟨⟩)
+  · rw [corner H E Γ x i j a b d,c,sub_self,mul_zero]; rfl
+  · rw [edge]
+    rcases t with h | h
+    · rw [h,zero_mul]; rfl
+    rw [h]; simp
+  · rw [lastRow]
+    rcases t with h | h
+    · rw [h,zero_mul]; rfl
+    have u := congrFun (congrFun (congrFun h b) i) j
+    change Cartan.sign b * (Γ x i j b - Γ x j i b - Cartan.bracket E x i j b) = 0 at u
+    have e := (mul_eq_zero.mp u).resolve_left (by unfold Cartan.sign; split <;> norm_num)
+    rw [Matrix.zero_apply,sk i b j,sk j b i]
+    linear_combination -H * e
+  · exact lastEntry _ _ _ _ _ _
+
 /-- Labels whose rotations are filled exactly by frame and connection: one more than the dimension. -/
 theorem labels {N m : ℕ} (hm : 0 < m) : N*(N-1) = 2*m + m*(m-1) ↔ N = m+1 := by
   constructor
@@ -84,7 +145,7 @@ theorem labels {N m : ℕ} (hm : 0 < m) : N*(N-1) = 2*m + m*(m-1) ↔ N = m+1 :=
     rcases N with _|N
     · simp only [Nat.add_sub_cancel, zero_mul] at e; omega
     simp only [Nat.add_sub_cancel] at e ⊢
-    nlinarith [e, lt_trichotomy N (k+1)] 
+    nlinarith [e, lt_trichotomy N (k+1)]
   · rintro rfl
     obtain ⟨k, rfl⟩ : ∃ k, m = k+1 := ⟨m-1, by omega⟩
     simp only [Nat.add_sub_cancel]; ring

@@ -197,7 +197,7 @@ theorem scalar (m : Scale) (p : Point) :
   norm_num [scalarCurvature,patch,ricci,Fin.sum_univ_four]
   ring
 
-/-- Radiation of density ρ: isotropic and traceless, as for every massless field. -/
+/-- The mixed stress tensor of isotropic radiation with density ρ and pressure ρ/3. -/
 def radiation (ρ : ℝ) (i j : Idx) : ℝ := if i = j then (if i = 0 then -ρ else ρ/3) else 0
 
 /-- Einstein's equation at scale H with radiation as source is the Friedmann pair, for every radius. -/
@@ -328,8 +328,8 @@ theorem hot {H K : ℝ} (hH : 0 < H) (hK : 1 < 4*H^2*K) : ∃ y y1 : ℝ → ℝ
     change 0 < 2*H*C*Real.cosh _
     positivity
 
-/-- Every amount of radiation has its own exact universe. Up to the critical amount its size stays positive.
-Above that amount it starts from zero size and always grows. -/
+/-- For each K this construction gives a solution with positive squared radius when 4H²K ≤ 1.
+For 4H²K > 1 the squared radius vanishes at zero and increases strictly. -/
 theorem every {H : ℝ} (hH : 0 < H) (K : ℝ) : ∃ y y1 : ℝ → ℝ, ContDiff ℝ 2 y ∧
     (∀ t, HasDerivAt y (y1 t) t) ∧ (∀ t, HasDerivAt y1 (4*H^2*y t - 2) t) ∧
     (∀ t, y1 t^2 = 4*H^2*y t^2 - 4*y t + 4*K) ∧ ((∀ t, 0 < y t) ∧ 4*H^2*K ≤ 1 ∨ y 0 = 0 ∧ StrictMono y ∧ 1 < 4*H^2*K) := by
