@@ -2,8 +2,11 @@ module
 
 public import Limits.Alike
 public import Limits.AmbientCurrent
+public import Limits.CurvedField
 public import Limits.FrameSigns
+public import Limits.FromRotations
 public import Limits.HorizonRoots
+public import Limits.JoinedConnection
 public import Limits.JointReadings
 public import Limits.MassReading
 public import Limits.Operators
@@ -11,6 +14,8 @@ public import Limits.PlaneSpectrum
 public import Limits.Recovered
 public import Limits.ScalarReadout
 public import Limits.ThermalReconstruction
+public import Limits.WarmField
+public import Limits.WarmUniverse
 
 @[expose] public section
 

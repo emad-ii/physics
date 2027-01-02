@@ -182,7 +182,19 @@ def applicationRoots : Array Name := #[
     `Physics.Operators.rateBound, `Physics.ThermalReturn.free_energy, `Physics.ThermalReturn.returns,
     `Physics.ThermalReconstruction.pairReadings, `Physics.ThermalReconstruction.rigidity, `Physics.ThermalReconstruction.characterization,
     `Physics.ThermalReconstruction.uniqueFamily, `Physics.ThermalReconstruction.family_iff, `Physics.ThermalReconstruction.run_iff,
-    `Physics.ThermalReconstruction.public_iff, `Physics.FlowSymmetry.clock_and_pairs, `Physics.FlowSymmetry.state_iff]
+    `Physics.ThermalReconstruction.public_iff, `Physics.FlowSymmetry.clock_and_pairs, `Physics.FlowSymmetry.state_iff,
+    `Physics.AnySpacetime.law, `Physics.AnySpacetime.conformal, `Physics.AnySpacetime.split,
+    `Physics.CurvedField.labels, `Physics.CurvedField.conformal, `Physics.CurvedField.wave,
+    `Physics.CurvedField.blackHole, `Physics.JoinedConnection.edge, `Physics.JoinedConnection.corner,
+    `Physics.JoinedConnection.lastRow, `Physics.JoinedConnection.lastEntry, `Physics.JoinedConnection.frameRows,
+    `Physics.JoinedConnection.flat, `Physics.JoinedConnection.labels, `Physics.FromRotations.operator,
+    `Physics.FromRotations.no_first, `Physics.FromRotations.cold, `Physics.FromRotations.orbit,
+    `Physics.WarmField.no_flow, `Physics.WarmField.weighted, `Physics.WarmField.uniform,
+    `Physics.WarmField.everywhere, `Physics.RoundUniverse.regular, `Physics.RoundUniverse.friedmann,
+    `Physics.RoundUniverse.exact, `Physics.RoundUniverse.every, `Physics.WarmUniverse.occupation,
+    `Physics.WarmUniverse.temperature, `Physics.WarmUniverse.curved, `Physics.WarmUniverse.energy,
+    `Physics.WarmUniverse.total, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.pressure,
+    `Physics.WarmUniverse.measuredSource]
 
 def results : Array (Array Name) := #[
   #[`Physics.Result.informative],
@@ -232,6 +244,9 @@ def results : Array (Array Name) := #[
   #[`Limits.Static.slow_limit],
   #[`Limits.Static.poisson_from_tree],
   #[`Physics.Gravity.kottler],
+  #[`Physics.CurvedField.conformal, `Physics.CurvedField.wave, `Physics.CurvedField.blackHole],
+  #[`Physics.WarmField.everywhere, `Physics.WarmUniverse.measuredTemperature, `Physics.WarmUniverse.measuredSource],
+  #[`Physics.FromRotations.operator, `Physics.JoinedConnection.flat],
   #[`Limits.Slow.spin_to_slow],
   #[`Limits.Particle.trajectory_iff]]
 
@@ -292,8 +307,8 @@ def localEntries (env : Environment) : IO Owners := do
           throw <| IO.userError s!"unexpected challenge object {f}"
         continue
       unless modules.contains m do throw <| IO.userError s!"object without a source {f}"
-  unless modules.size == 238 do
-    throw <| IO.userError s!"expected 238 proof modules, found {modules.size}"
+  unless modules.size == 245 do
+    throw <| IO.userError s!"expected 245 proof modules, found {modules.size}"
   let populated := owners.valuesArray
   for m in modules do
     unless populated.contains m do
@@ -554,8 +569,8 @@ def inspect (env : Kernel.Environment) (owners : Owners) : IO Unit := do
       else if cascadeRoots.contains n || n == `Physics.Cascade.fourDimensions then `Cascade
       else `Limits.Applications
     unless owners[n]? == some owner do throw <| IO.userError s!"unexpected owner of {n}"
-  unless results.size == 42 && results.toList.eraseDups.length == 42 && results.all (fun row => !row.isEmpty) do
-    throw <| IO.userError "expected 42 distinct nonempty results"
+  unless results.size == 45 && results.toList.eraseDups.length == 45 && results.all (fun row => !row.isEmpty) do
+    throw <| IO.userError "expected 45 distinct nonempty results"
   for n in results.flatten do
     let some (.thmInfo _) := env.find? n | throw <| IO.userError s!"missing theorem {n}"
   let _ ← stats env owners s!"{results.size} results" results.flatten
